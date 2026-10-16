@@ -1,0 +1,25 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: {
+    default: "미니게임 놀이터",
+    template: "%s · 미니게임 놀이터",
+  },
+  description: "쉬는 시간에 가볍게 즐기는 웹 미니게임 모음",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f1226",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="ko">
+      <body>{children}</body>
+    </html>
+  );
+}
