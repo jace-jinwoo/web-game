@@ -8,6 +8,9 @@ export const metadata: Metadata = {
     template: "%s · 미니게임 놀이터",
   },
   description: "쉬는 시간에 가볍게 즐기는 웹 미니게임 모음",
+  verification: {
+    google: "1bHbH5-Aa-wk74CWkqUWQGRmZ6KMkvRetikjf8rLAnQ",
+  },
 };
 
 export const viewport: Viewport = {
