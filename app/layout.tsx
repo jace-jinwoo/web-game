@@ -9,7 +9,10 @@ export const metadata: Metadata = {
   },
   description: "쉬는 시간에 가볍게 즐기는 웹 미니게임 모음",
   verification: {
-    google: "1bHbH5-Aa-wk74CWkqUWQGRmZ6KMkvRetikjf8rLAnQ",
+    google: "1bHbH5-Aa-wk74CWkqUWQGRmZ6KMkvRetikjf8rLAnQ",    
+  },
+  other: {
+    'google-adsense-account': 'ca-pub-4185652173034768',
   },
 };
 
