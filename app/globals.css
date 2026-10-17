@@ -759,3 +759,529 @@ input {
 .stage-bar .field {
   min-width: 0;
 }
+
+/* ======================================================================
+   새 게임 11종 (스도쿠 · 메모리카드 · 색 채우기 · 초성퀴즈 · 행맨 ·
+   틀린그림찾기 · 반응속도 · 비행기 슈팅 · 벽돌깨기 · 오목 · 리버시)
+   ====================================================================== */
+
+/* ---------- 스도쿠 ---------- */
+.sd-wrap {
+  display: flex;
+  justify-content: center;
+}
+.sd-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  width: min(468px, 100%);
+  border: 3px solid var(--text);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #11142f;
+}
+.sd-cell {
+  aspect-ratio: 1;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: #161a3d;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font-size: clamp(16px, 4.6vw, 24px);
+  font-weight: 700;
+  color: var(--accent);
+}
+.sd-cell.given {
+  color: var(--text);
+  font-weight: 800;
+  background: #1d2250;
+}
+.sd-cell.br {
+  border-right: 3px solid var(--text);
+}
+.sd-cell.bb {
+  border-bottom: 3px solid var(--text);
+}
+.sd-cell:nth-child(9n) {
+  border-right-width: 1px;
+}
+.sd-cell:nth-child(n + 73) {
+  border-bottom-width: 1px;
+}
+.sd-cell.near {
+  background: #232a63;
+}
+.sd-cell.same {
+  background: #35408f;
+}
+.sd-cell.sel {
+  background: var(--accent);
+  color: #0d1030;
+}
+.sd-cell.err {
+  color: var(--bad);
+  background: rgba(255, 107, 129, 0.2);
+}
+.sd-cell.sel.err {
+  color: #7a0018;
+}
+.sd-pad {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px;
+  width: min(468px, 100%);
+  margin: 0 auto;
+}
+.sd-pad .btn {
+  flex-direction: column;
+  gap: 0;
+  padding: 8px 0;
+  font-size: 20px;
+}
+.sd-pad .btn small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ---------- 메모리카드 ---------- */
+.mm-grid {
+  display: grid;
+  gap: 10px;
+  width: min(560px, 100%);
+  margin: 0 auto;
+}
+.mm-card {
+  aspect-ratio: 1;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, var(--panel2), #2d3380);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  font-size: clamp(22px, 6vw, 40px);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.mm-card:hover {
+  border-color: var(--accent);
+}
+.mm-card.open {
+  background: #fff;
+  border-color: var(--accent);
+  transform: rotateY(0deg) scale(1.02);
+}
+.mm-card.matched {
+  background: #d8f8e8;
+  border-color: var(--ok);
+  opacity: 0.85;
+}
+.mm-face {
+  line-height: 1;
+}
+
+/* ---------- 색 채우기 ---------- */
+.fl-board {
+  display: grid;
+  gap: 2px;
+  width: min(480px, 100%);
+  margin: 0 auto;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.fl-board i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  transition: background 0.15s ease;
+}
+.fl-board i.origin {
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.85);
+}
+.fl-pad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.fl-pad button {
+  width: 56px;
+  height: 56px;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+}
+.fl-pad button:hover:not(:disabled) {
+  border-color: #fff;
+  transform: scale(1.08);
+}
+.fl-pad button:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* ---------- 초성퀴즈 ---------- */
+.cq-cho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.cq-cho span {
+  min-width: 56px;
+  padding: 10px 12px;
+  background: var(--panel2);
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  font-size: clamp(30px, 8vw, 46px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.cq-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.cq-marks span {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-weight: 800;
+}
+.cq-marks .ok {
+  background: rgba(61, 220, 151, 0.2);
+  color: var(--ok);
+}
+.cq-marks .skip,
+.cq-marks .fail {
+  background: rgba(255, 107, 129, 0.2);
+  color: var(--bad);
+}
+
+/* ---------- 행맨 ---------- */
+.hm-stage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  justify-content: center;
+}
+.hm-figure {
+  width: 170px;
+  height: auto;
+}
+.hm-word {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.hm-ch {
+  width: 58px;
+  height: 72px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  border-bottom: 4px solid var(--line);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+}
+.hm-ch.on {
+  border-color: var(--ok);
+}
+.hm-ch.reveal {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+.hm-ch small {
+  font-size: 16px;
+  color: var(--muted);
+}
+.hm-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.hm-key {
+  width: 46px;
+  height: 46px;
+  background: var(--panel2);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  font-size: 20px;
+  font-weight: 800;
+}
+.hm-key:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.hm-key.hit {
+  background: rgba(61, 220, 151, 0.2);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.hm-key.miss {
+  background: rgba(255, 107, 129, 0.15);
+  border-color: var(--bad);
+  color: var(--bad);
+  text-decoration: line-through;
+}
+.hm-key:disabled {
+  cursor: default;
+}
+
+/* ---------- 틀린그림찾기 ---------- */
+.sp-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.sp-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: crosshair;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  touch-action: manipulation;
+}
+.sp-found {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 4;
+}
+.sp-reveal {
+  fill: none;
+  stroke: var(--bad);
+  stroke-width: 4;
+  stroke-dasharray: 8 6;
+}
+.sp-hint {
+  fill: none;
+  stroke: var(--warn);
+  stroke-width: 3;
+  animation: sp-pulse 0.9s ease-in-out infinite;
+}
+.sp-miss {
+  fill: rgba(255, 107, 129, 0.35);
+  stroke: var(--bad);
+  stroke-width: 2;
+  animation: sp-fade 0.6s ease-out forwards;
+}
+@keyframes sp-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes sp-fade {
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+@media (max-width: 720px) {
+  .sp-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- 반응속도 테스트 ---------- */
+.rt-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 300px;
+  padding: 24px;
+  color: #fff;
+  text-align: center;
+  background: var(--panel2);
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.rt-pad strong {
+  font-size: clamp(28px, 7vw, 46px);
+}
+.rt-pad span {
+  color: rgba(255, 255, 255, 0.8);
+}
+.rt-pad.wait {
+  background: #c0392b;
+  border-color: #e74c3c;
+}
+.rt-pad.go {
+  background: #1fbf6b;
+  border-color: #3ddc97;
+}
+.rt-pad.early {
+  background: #7a4a00;
+  border-color: var(--warn);
+}
+.rt-pad.result,
+.rt-pad.done {
+  background: #2c3a8f;
+  border-color: var(--accent);
+}
+
+/* ---------- 아케이드(슈팅·벽돌깨기) ---------- */
+.arcade-wrap {
+  position: relative;
+  width: min(480px, 100%);
+  margin: 0 auto;
+  line-height: 0;
+  border: 3px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.arcade-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.arcade-wrap .overlay {
+  pointer-events: none;
+}
+
+/* ---------- 오목 ---------- */
+.gm-wrap {
+  display: flex;
+  justify-content: center;
+}
+.gm-board {
+  display: grid;
+  width: min(600px, 100%);
+  padding: 2%;
+  background: #d9a85b;
+  border: 3px solid #8a5a1c;
+  border-radius: 10px;
+}
+.gm-cell {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.gm-cell::before,
+.gm-cell::after {
+  content: "";
+  position: absolute;
+  background: #5a3a10;
+}
+.gm-cell::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+}
+.gm-cell::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+.gm-cell.l::before {
+  left: 50%;
+}
+.gm-cell.r::before {
+  right: 50%;
+}
+.gm-cell.t::after {
+  top: 50%;
+}
+.gm-cell.b::after {
+  bottom: 50%;
+}
+.gm-cell:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+.gm-stone {
+  position: absolute;
+  z-index: 1;
+  inset: 8%;
+  border-radius: 50%;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+.gm-stone.s1 {
+  background: radial-gradient(circle at 35% 30%, #666, #050505);
+}
+.gm-stone.s2 {
+  background: radial-gradient(circle at 35% 30%, #fff, #bbb);
+}
+.gm-stone.last {
+  outline: 3px solid #ff3b5c;
+  outline-offset: -3px;
+}
+.gm-stone.win {
+  outline: 4px solid #3ddc97;
+  outline-offset: 1px;
+}
+
+/* ---------- 리버시 ---------- */
+.rv-wrap {
+  display: flex;
+  justify-content: center;
+}
+.rv-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  width: min(520px, 100%);
+  padding: 6px;
+  background: #0d4d2c;
+  border: 3px solid #08331d;
+  border-radius: 12px;
+}
+.rv-cell {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  background: #178a4d;
+  border: 0;
+  border-radius: 4px;
+}
+.rv-cell.last {
+  box-shadow: inset 0 0 0 3px #ffd166;
+}
+.rv-cell.can::after {
+  content: "";
+  position: absolute;
+  inset: 38%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+}
+.rv-cell.can:hover {
+  background: #1ea35a;
+}
+.rv-cell:disabled {
+  cursor: default;
+}
+.rv-disc {
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+  transition: background 0.25s ease;
+}
+.rv-disc.d1 {
+  background: radial-gradient(circle at 35% 30%, #555, #060606);
+}
+.rv-disc.d2 {
+  background: radial-gradient(circle at 35% 30%, #fff, #c9c9c9);
+}

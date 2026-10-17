@@ -1,0 +1,137 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { H, ShooterEngine, W, type Hud } from "./engine";
+
+const BEST_KEY = "minigames:shooter:best";
+
+export default function Shooter() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const engRef = useRef<ShooterEngine | null>(null);
+  const [hud, setHud] = useState<Hud>({ score: 0, lives: 3, wave: 0, power: 1, status: "ready" });
+  const [best, setBest] = useState(0);
+
+  useEffect(() => {
+    try {
+      const v = Number(window.localStorage.getItem(BEST_KEY) ?? 0);
+      if (Number.isFinite(v)) setBest(v);
+    } catch {
+      /* 무시 */
+    }
+
+    const eng = new ShooterEngine();
+    engRef.current = eng;
+    eng.onChange = setHud;
+
+    let raf = 0;
+    let last = performance.now();
+    const loop = (now: number) => {
+      eng.tick(now - last);
+      last = now;
+      const ctx = canvasRef.current?.getContext("2d");
+      if (ctx) eng.draw(ctx);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+    const keys = new Set<string>();
+    const sync = () => {
+      eng.keyX = (keys.has("ArrowRight") || keys.has("d") ? 1 : 0) - (keys.has("ArrowLeft") || keys.has("a") ? 1 : 0);
+      eng.keyY = (keys.has("ArrowDown") || keys.has("s") ? 1 : 0) - (keys.has("ArrowUp") || keys.has("w") ? 1 : 0);
+    };
+    const onDown = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "d", "w", "s"].includes(e.key)) {
+        keys.add(e.key);
+        sync();
+      } else if ((e.key === " " || e.key === "Enter") && eng.status !== "play") eng.start();
+      else return;
+      e.preventDefault();
+    };
+    const onUp = (e: KeyboardEvent) => {
+      keys.delete(e.key);
+      sync();
+    };
+    window.addEventListener("keydown", onDown);
+    window.addEventListener("keyup", onUp);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("keydown", onDown);
+      window.removeEventListener("keyup", onUp);
+      eng.onChange = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (hud.status !== "over") return;
+    setBest((prev) => {
+      if (hud.score <= prev) return prev;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(hud.score));
+      } catch {
+        /* 무시 */
+      }
+      return hud.score;
+    });
+  }, [hud.status, hud.score]);
+
+  const aim = (clientX: number, clientY: number, touch: boolean) => {
+    const c = canvasRef.current;
+    if (!c) return;
+    const rect = c.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * W;
+    const y = ((clientY - rect.top) / rect.height) * H;
+    // 터치할 때는 손가락에 기체가 가려지지 않도록 조금 위에 둬요
+    engRef.current?.setTarget(x, touch ? y - 50 : y);
+  };
+
+  return (
+    <div className="stack">
+      <div className="stats">
+        <span className="stat">
+          점수 <b>{hud.score}</b>
+        </span>
+        <span className="stat">
+          웨이브 <b>{hud.wave}</b>
+        </span>
+        <span className="stat">
+          목숨 <b>{"❤️".repeat(Math.max(0, hud.lives)) || "—"}</b>
+        </span>
+        <span className="stat">
+          화력 <b>{"★".repeat(hud.power)}</b>
+        </span>
+        <span className="stat">
+          최고 <b>{best}</b>
+        </span>
+      </div>
+
+      <div
+        className="arcade-wrap"
+        onPointerMove={(e) => aim(e.clientX, e.clientY, e.pointerType === "touch")}
+        onPointerDown={(e) => {
+          aim(e.clientX, e.clientY, e.pointerType === "touch");
+          const eng = engRef.current;
+          if (eng && eng.status !== "play") eng.start();
+        }}
+      >
+        <canvas ref={canvasRef} width={W} height={H} className="arcade-canvas" aria-label="비행기 슈팅 화면" />
+        {hud.status !== "play" && (
+          <div className="overlay">
+            <h2>{hud.status === "over" ? "게임 오버" : "🚀 비행기 슈팅"}</h2>
+            {hud.status === "over" && (
+              <p className="muted">
+                점수 {hud.score} · 웨이브 {hud.wave}
+              </p>
+            )}
+            <p className="muted">화면을 누르거나 스페이스바를 눌러 {hud.status === "over" ? "다시 시작" : "시작"}!</p>
+          </div>
+        )}
+      </div>
+      <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+        조작: 마우스/터치로 이동 · 방향키 또는 WASD. 총알은 자동 발사예요. ⭐을 먹으면 화력이 오르고 💖은 목숨을 채워요. 5웨이브마다 보스가 나와요.
+      </p>
+    </div>
+  );
+}

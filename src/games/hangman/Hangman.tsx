@@ -1,0 +1,122 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { HANGMAN_WORDS, type HangmanWord } from "./data";
+import { CONSONANTS, MAX_WRONG, VOWELS, decompose, lettersOf, syllableShown } from "./logic";
+import { pickUnseen } from "../../../lib/seen";
+
+const SEEN_KEY = "minigames:hangman:seen";
+
+function Figure({ wrong }: { wrong: number }) {
+  const stroke = { stroke: "currentColor", strokeWidth: 4, strokeLinecap: "round" as const, fill: "none" };
+  return (
+    <svg viewBox="0 0 200 220" className="hm-figure" role="img" aria-label={`틀린 횟수 ${wrong}번`}>
+      <g {...stroke} style={{ color: "var(--muted)" }}>
+        <path d="M20 205 H120 M50 205 V15 H140 V40" />
+        <path d="M50 50 L75 15" />
+      </g>
+      <g {...stroke} style={{ color: "var(--bad)" }}>
+        {wrong >= 1 && <circle cx="140" cy="58" r="18" />}
+        {wrong >= 2 && <path d="M140 76 V130" />}
+        {wrong >= 3 && <path d="M140 88 L116 112" />}
+        {wrong >= 4 && <path d="M140 88 L164 112" />}
+        {wrong >= 5 && <path d="M140 130 L120 170" />}
+        {wrong >= 6 && <path d="M140 130 L160 170" />}
+        {wrong >= 7 && <path d="M132 54 l6 6 M138 54 l-6 6 M142 54 l6 6 M148 54 l-6 6 M133 68 q7 -5 14 0" strokeWidth={3} />}
+      </g>
+    </svg>
+  );
+}
+
+export default function Hangman() {
+  const [item, setItem] = useState<HangmanWord | null>(null);
+  const [guessed, setGuessed] = useState<Set<string>>(new Set());
+  const [wins, setWins] = useState(0);
+  const [plays, setPlays] = useState(0);
+
+  const next = () => {
+    setItem(pickUnseen(HANGMAN_WORDS, (w) => w.word, 1, SEEN_KEY)[0]);
+    setGuessed(new Set());
+  };
+
+  useEffect(next, []);
+
+  if (!item) return <div className="panel center muted">낱말을 고르는 중…</div>;
+
+  const needed = lettersOf(item.word);
+  const wrong = [...guessed].filter((g) => !needed.has(g));
+  const won = [...item.word].every((ch) => syllableShown(ch, guessed));
+  const lost = wrong.length >= MAX_WRONG;
+  const over = won || lost;
+
+  const guess = (j: string) => {
+    if (over || guessed.has(j)) return;
+    const g = new Set(guessed).add(j);
+    setGuessed(g);
+    const nowWrong = [...g].filter((x) => !needed.has(x)).length;
+    const nowWon = [...item.word].every((ch) => syllableShown(ch, g));
+    if (nowWon) {
+      setWins((w) => w + 1);
+      setPlays((p) => p + 1);
+    } else if (nowWrong >= MAX_WRONG) setPlays((p) => p + 1);
+  };
+
+  const key = (j: string) => {
+    const used = guessed.has(j);
+    const hit = used && needed.has(j);
+    return (
+      <button key={j} className={`hm-key${used ? (hit ? " hit" : " miss") : ""}`} disabled={used || over} onClick={() => guess(j)}>
+        {j}
+      </button>
+    );
+  };
+
+  return (
+    <div className="stack">
+      <div className="stats">
+        <span className="stat">
+          분류 <b>{item.cat}</b>
+        </span>
+        <span className="stat">
+          남은 기회 <b>{MAX_WRONG - wrong.length}</b> / {MAX_WRONG}
+        </span>
+        <span className="stat">
+          전적 <b>{wins}</b>승 {plays - wins}패
+        </span>
+      </div>
+
+      <div className="panel hm-stage">
+        <Figure wrong={wrong.length} />
+        <div className="hm-word" aria-label="낱말 맞히기 판">
+          {[...item.word].map((ch, i) => {
+            const shown = syllableShown(ch, guessed) || lost;
+            const parts = decompose(ch) ?? [];
+            return (
+              <span key={i} className={`hm-ch${shown ? " on" : ""}${lost && !syllableShown(ch, guessed) ? " reveal" : ""}`}>
+                {shown ? ch : <small>{parts.filter((p) => guessed.has(p)).join("") || " "}</small>}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+
+      {over ? (
+        <div className="result">
+          <h2>{won ? "🎉 맞혔어요!" : "😭 아쉬워요"}</h2>
+          <p style={{ fontSize: 22, fontWeight: 800, margin: "0 0 12px" }}>정답: {item.word}</p>
+          <button className="btn primary" onClick={next}>
+            다음 낱말
+          </button>
+        </div>
+      ) : (
+        <div className="stack">
+          <div className="hm-keys">{CONSONANTS.map(key)}</div>
+          <div className="hm-keys">{VOWELS.map(key)}</div>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+            자음과 모음을 하나씩 골라 보세요. 글자가 낱말에 들어 있으면 해당하는 칸이 채워지고(쌍자음·겹모음은 기본 글자 둘로 나눠 세요), 없으면 그림이 한 칸씩 그려져요.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

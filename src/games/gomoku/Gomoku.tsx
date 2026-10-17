@@ -1,0 +1,130 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { N, aiMove, emptyBoard, isFull, winLine, type Board } from "./logic";
+
+type Result = null | { who: 1 | 2 | 0; line: number[] };
+
+export default function Gomoku() {
+  const [board, setBoard] = useState<Board>(emptyBoard);
+  const [last, setLast] = useState<number | null>(null);
+  const [result, setResult] = useState<Result>(null);
+  const [thinking, setThinking] = useState(false);
+  const [humanFirst, setHumanFirst] = useState(true);
+  const timer = useRef<number | null>(null);
+
+  const reset = (first: boolean) => {
+    if (timer.current) window.clearTimeout(timer.current);
+    setHumanFirst(first);
+    const b = emptyBoard();
+    setResult(null);
+    setLast(null);
+    if (first) {
+      setBoard(b);
+      setThinking(false);
+    } else {
+      const m = aiMove(b, 2);
+      b[m] = 2;
+      setBoard(b);
+      setLast(m);
+      setThinking(false);
+    }
+  };
+
+  useEffect(() => {
+    reset(true);
+    return () => {
+      if (timer.current) window.clearTimeout(timer.current);
+    };
+  }, []);
+
+  const play = (i: number) => {
+    if (result || thinking || board[i]) return;
+    const b = [...board] as Board;
+    b[i] = 1;
+    const line = winLine(b, i);
+    setBoard(b);
+    setLast(i);
+    if (line) return setResult({ who: 1, line });
+    if (isFull(b)) return setResult({ who: 0, line: [] });
+
+    setThinking(true);
+    timer.current = window.setTimeout(() => {
+      const m = aiMove(b, 2);
+      const nb = [...b] as Board;
+      nb[m] = 2;
+      setBoard(nb);
+      setLast(m);
+      setThinking(false);
+      const l2 = winLine(nb, m);
+      if (l2) setResult({ who: 2, line: l2 });
+      else if (isFull(nb)) setResult({ who: 0, line: [] });
+    }, 350);
+  };
+
+  const lineSet = new Set(result?.line ?? []);
+  const stones = board.filter(Boolean).length;
+
+  return (
+    <div className="stack">
+      <div className="stats">
+        <span className="stat">
+          나 <b>● 흑</b>
+        </span>
+        <span className="stat">
+          컴퓨터 <b>○ 백</b>
+        </span>
+        <span className="stat">
+          {result ? "게임 끝" : thinking ? "컴퓨터 생각 중…" : "내 차례"} · 수 <b>{stones}</b>
+        </span>
+      </div>
+
+      <div className="gm-wrap">
+        <div className="gm-board" style={{ gridTemplateColumns: `repeat(${N}, 1fr)` }} role="grid" aria-label="오목판">
+          {board.map((v, i) => {
+            const r = Math.floor(i / N);
+            const c = i % N;
+            return (
+              <button
+                key={i}
+                className={`gm-cell${r === 0 ? " t" : ""}${r === N - 1 ? " b" : ""}${c === 0 ? " l" : ""}${c === N - 1 ? " r" : ""}`}
+                onClick={() => play(i)}
+                disabled={!!result || thinking || v !== 0}
+                aria-label={`${r + 1}행 ${c + 1}열 ${v === 1 ? "흑돌" : v === 2 ? "백돌" : "빈칸"}`}
+              >
+                {v !== 0 && (
+                  <span className={`gm-stone s${v}${last === i ? " last" : ""}${lineSet.has(i) ? " win" : ""}`} />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {result && (
+        <div className="result">
+          <h2>{result.who === 1 ? "🎉 오목 완성! 내가 이겼어요" : result.who === 2 ? "🤖 컴퓨터가 이겼어요" : "🤝 무승부"}</h2>
+          <div className="row" style={{ justifyContent: "center" }}>
+            <button className="btn primary" onClick={() => reset(true)}>
+              내가 먼저
+            </button>
+            <button className="btn" onClick={() => reset(false)}>
+              컴퓨터가 먼저
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!result && (
+        <div className="row">
+          <button className="btn small" onClick={() => reset(humanFirst)}>
+            🔄 다시 시작
+          </button>
+          <span className="muted" style={{ fontSize: 14 }}>
+            가로·세로·대각선으로 먼저 5개를 이으면 이겨요.
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}

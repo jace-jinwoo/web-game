@@ -8,6 +8,14 @@ import { buildPuzzle } from "../lib/crosswords";
 import { REPLY_QUESTIONS, BLANK } from "../lib/replyData";
 import { CATEGORIES, TWENTY_TOTAL } from "../lib/twentyData";
 import { setupStage, STAGE_COUNT } from "../lib/tetris";
+import { CHOSEONG_ITEMS } from "../src/games/choseong/data";
+import { toChoseong } from "../src/games/choseong/logic";
+import { HANGMAN_WORDS } from "../src/games/hangman/data";
+import { isPlayable } from "../src/games/hangman/logic";
+import { makePuzzle, countSolutions, CLUES, type Level } from "../src/games/sudoku/logic";
+import { makeScene, hitDiff, DIFF_COUNT } from "../src/games/spot/logic";
+import { FLOOD_LEVELS, newGame, greedyMoves } from "../src/games/flood/logic";
+import { initialBoard, aiMove as reversiAi, legalMoves, place } from "../src/games/reversi/logic";
 
 let problems = 0;
 const bad = (msg: string) => {
@@ -114,6 +122,91 @@ for (const c of CATEGORIES) {
   console.log(`  ${c.name}: 정체 ${c.items.length}개, 질문 ${c.questions.length}개, 최적 질문 시 최대 ${worst}번이면 해결`);
 }
 console.log(`  총 정체 ${TWENTY_TOTAL}개`);
+
+// ── 5) 초성퀴즈 ───────────────────────────────────────────────
+console.log("[초성퀴즈]");
+{
+  const seen = new Set<string>();
+  for (const it of CHOSEONG_ITEMS) {
+    if (!it.cat || !it.answer || !it.hint) bad(`빈 칸이 있는 줄: ${it.answer}`);
+    if (!/^[가-힣]{2,5}$/.test(it.answer)) bad(`2~5글자 한글이 아님: ${it.answer}`);
+    if (seen.has(it.answer)) bad(`중복 낱말: ${it.answer}`);
+    seen.add(it.answer);
+    if (it.hint.includes(it.answer)) bad(`힌트에 정답이 그대로 들어 있음: ${it.answer}`);
+    if (!/^[ㄱ-ㅎ]+$/.test(toChoseong(it.answer))) bad(`초성 변환 실패: ${it.answer}`);
+  }
+  console.log(`  낱말 ${CHOSEONG_ITEMS.length}개`);
+}
+
+// ── 6) 행맨 ───────────────────────────────────────────────────
+console.log("[행맨]");
+{
+  const seen = new Set<string>();
+  for (const w of HANGMAN_WORDS) {
+    if (!isPlayable(w.word)) bad(`자판으로 표현할 수 없는 낱말: ${w.word}`);
+    if (seen.has(w.word)) bad(`중복 낱말: ${w.word}`);
+    seen.add(w.word);
+  }
+  console.log(`  낱말 ${HANGMAN_WORDS.length}개`);
+}
+
+// ── 7) 스도쿠 ─────────────────────────────────────────────────
+console.log("[스도쿠]");
+for (const lv of ["easy", "normal", "hard"] as Level[]) {
+  const N = 40;
+  let ok = 0;
+  for (let i = 0; i < N; i++) {
+    const { puzzle } = makePuzzle(lv);
+    if (countSolutions(puzzle, 2) === 1 && puzzle.filter(Boolean).length <= CLUES[lv]) ok += 1;
+  }
+  if (ok !== N) bad(`${lv}: 유일해가 아니거나 힌트 수가 맞지 않는 퍼즐 ${N - ok}개`);
+  console.log(`  ${lv}: ${N}개 생성, 모두 유일해 ${ok === N ? "✓" : "✗"}`);
+}
+
+// ── 8) 틀린그림찾기 · 색 채우기 · 리버시 ─────────────────────
+console.log("[틀린그림찾기]");
+{
+  const N = 300;
+  for (let seed = 1; seed <= N; seed++) {
+    const sc = makeScene(seed);
+    if (sc.diffs.length !== DIFF_COUNT) bad(`seed ${seed}: 틀린 곳 수 ${sc.diffs.length}`);
+    const found = new Set<number>();
+    for (const d of sc.diffs) {
+      const it = sc.items.find((i) => i.id === d.id)!;
+      if (hitDiff(sc, found, it.x, it.y) !== d.id) bad(`seed ${seed}: 클릭 판정 오류`);
+      found.add(d.id);
+    }
+  }
+  console.log(`  장면 ${N}개 검사 완료`);
+}
+console.log("[색 채우기]");
+for (const lv of FLOOD_LEVELS) {
+  let worst = 0;
+  for (let i = 0; i < 100; i++) {
+    const { board, limit } = newGame(lv);
+    const g = greedyMoves(board, lv.size, lv.colors);
+    if (g > limit) bad(`${lv.key}: 제한 ${limit} 보다 풀이 ${g}번이 더 걸려요`);
+    worst = Math.max(worst, limit);
+  }
+  console.log(`  ${lv.label}: 100판 모두 제한 안에 풀림 (최대 제한 ${worst}번)`);
+}
+console.log("[리버시]");
+{
+  let b = initialBoard();
+  let turn: 1 | 2 = 1;
+  let passes = 0;
+  while (passes < 2) {
+    const m = reversiAi(b, turn, "normal");
+    if (m < 0) passes += 1;
+    else {
+      passes = 0;
+      if (!legalMoves(b, turn).includes(m)) bad("컴퓨터가 둘 수 없는 곳을 골랐어요");
+      b = place(b, m, turn);
+    }
+    turn = turn === 1 ? 2 : 1;
+  }
+  console.log("  컴퓨터끼리 한 판 정상 종료");
+}
 
 console.log(problems === 0 ? "\n모든 데이터 검사 통과 ✅" : `\n문제 ${problems}건 ❌`);
 process.exit(problems === 0 ? 0 : 1);
