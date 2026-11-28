@@ -28,6 +28,8 @@ export class BreakoutEngine {
   level = 1;
   status: Status = "ready";
   keyDir = 0;
+  /** 게임 오버가 된 시각(ms). 끝나자마자 연타로 바로 재시작되는 것을 막아요. */
+  endedAt = 0;
   onChange: ((h: Hud) => void) | null = null;
   rand: () => number;
 
@@ -67,6 +69,10 @@ export class BreakoutEngine {
     this.ballX = this.paddleX;
     this.ballY = PAD_Y - BALL_R - 1;
     this.emit();
+  }
+
+  canRestart(): boolean {
+    return this.status !== "over" || Date.now() - this.endedAt > 700;
   }
 
   newGame() {
@@ -184,6 +190,7 @@ export class BreakoutEngine {
       this.lives -= 1;
       if (this.lives <= 0) {
         this.status = "over";
+        this.endedAt = Date.now();
         this.emit();
       } else this.resetBall();
     }

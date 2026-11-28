@@ -48,6 +48,8 @@ export class ShooterEngine {
   waveDelay = 0;
   spawnQueue: { at: number; kind: EnemyKind; x: number }[] = [];
   clock = 0;
+  /** 게임 오버가 된 시각(ms). 끝나자마자 연타로 바로 재시작되는 것을 막아요. */
+  endedAt = 0;
   onChange: ((h: Hud) => void) | null = null;
   rand: () => number;
 
@@ -61,6 +63,10 @@ export class ShooterEngine {
   }
   private emit() {
     this.onChange?.(this.hud());
+  }
+
+  canRestart(): boolean {
+    return this.status !== "over" || Date.now() - this.endedAt > 700;
   }
 
   start() {
@@ -162,6 +168,7 @@ export class ShooterEngine {
     this.enemyBullets = [];
     if (this.lives <= 0) {
       this.status = "over";
+      this.endedAt = Date.now();
     } else {
       this.invuln = INVULN_MS;
     }

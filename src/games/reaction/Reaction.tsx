@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useBest } from "../../../lib/useBest";
 
 type Phase = "idle" | "wait" | "go" | "early" | "result" | "done";
 
@@ -19,17 +20,11 @@ export default function Reaction() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [times, setTimes] = useState<number[]>([]);
   const [last, setLast] = useState(0);
-  const [best, setBest] = useState<number | null>(null);
+  const { best, submit } = useBest(BEST_KEY, "min");
   const startAt = useRef(0);
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
-    try {
-      const v = window.localStorage.getItem(BEST_KEY);
-      if (v) setBest(Number(v));
-    } catch {
-      /* 무시 */
-    }
     return () => {
       if (timer.current) window.clearTimeout(timer.current);
     };
@@ -59,16 +54,7 @@ export default function Reaction() {
       const all = [...times, ms];
       setTimes(all);
       if (all.length >= ROUNDS) {
-        const fastest = Math.min(...all);
-        setBest((prev) => {
-          if (prev !== null && prev <= fastest) return prev;
-          try {
-            window.localStorage.setItem(BEST_KEY, String(fastest));
-          } catch {
-            /* 무시 */
-          }
-          return fastest;
-        });
+        submit(Math.min(...all));
         setPhase("done");
       } else setPhase("result");
     } else if (phase === "early" || phase === "result") {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { H, ShooterEngine, W, type Hud } from "./engine";
+import { useBest } from "../../../lib/useBest";
 
 const BEST_KEY = "minigames:shooter:best";
 
@@ -9,16 +10,9 @@ export default function Shooter() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engRef = useRef<ShooterEngine | null>(null);
   const [hud, setHud] = useState<Hud>({ score: 0, lives: 3, wave: 0, power: 1, status: "ready" });
-  const [best, setBest] = useState(0);
+  const { best, submit } = useBest(BEST_KEY);
 
   useEffect(() => {
-    try {
-      const v = Number(window.localStorage.getItem(BEST_KEY) ?? 0);
-      if (Number.isFinite(v)) setBest(v);
-    } catch {
-      /* 무시 */
-    }
-
     const eng = new ShooterEngine();
     engRef.current = eng;
     eng.onChange = setHud;
@@ -39,24 +33,35 @@ export default function Shooter() {
       eng.keyX = (keys.has("ArrowRight") || keys.has("d") ? 1 : 0) - (keys.has("ArrowLeft") || keys.has("a") ? 1 : 0);
       eng.keyY = (keys.has("ArrowDown") || keys.has("s") ? 1 : 0) - (keys.has("ArrowUp") || keys.has("w") ? 1 : 0);
     };
+    // Caps Lock 이나 Shift 가 눌려 있어도 같은 키로 보도록 소문자로 맞춰요
+    const norm = (k: string) => (k.length === 1 ? k.toLowerCase() : k);
     const onDown = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "d", "w", "s"].includes(e.key)) {
-        keys.add(e.key);
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = norm(e.key);
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "d", "w", "s"].includes(k)) {
+        keys.add(k);
         sync();
-      } else if ((e.key === " " || e.key === "Enter") && eng.status !== "play") eng.start();
-      else return;
+      } else if ((k === " " || k === "Enter") && eng.status !== "play") {
+        if (eng.canRestart()) eng.start();
+      } else return;
       e.preventDefault();
     };
     const onUp = (e: KeyboardEvent) => {
-      keys.delete(e.key);
+      keys.delete(norm(e.key));
+      sync();
+    };
+    const onBlur = () => {
+      keys.clear();
       sync();
     };
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);
+    window.addEventListener("blur", onBlur);
 
     return () => {
+      window.removeEventListener("blur", onBlur);
       cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
@@ -65,17 +70,8 @@ export default function Shooter() {
   }, []);
 
   useEffect(() => {
-    if (hud.status !== "over") return;
-    setBest((prev) => {
-      if (hud.score <= prev) return prev;
-      try {
-        window.localStorage.setItem(BEST_KEY, String(hud.score));
-      } catch {
-        /* 무시 */
-      }
-      return hud.score;
-    });
-  }, [hud.status, hud.score]);
+    if (hud.status === "over") submit(hud.score);
+  }, [hud.status, hud.score, submit]);
 
   const aim = (clientX: number, clientY: number, touch: boolean) => {
     const c = canvasRef.current;
@@ -103,7 +99,7 @@ export default function Shooter() {
           화력 <b>{"★".repeat(hud.power)}</b>
         </span>
         <span className="stat">
-          최고 <b>{best}</b>
+          최고 <b>{best ?? 0}</b>
         </span>
       </div>
 
@@ -113,7 +109,7 @@ export default function Shooter() {
         onPointerDown={(e) => {
           aim(e.clientX, e.clientY, e.pointerType === "touch");
           const eng = engRef.current;
-          if (eng && eng.status !== "play") eng.start();
+          if (eng && eng.status !== "play" && eng.canRestart()) eng.start();
         }}
       >
         <canvas ref={canvasRef} width={W} height={H} className="arcade-canvas" aria-label="비행기 슈팅 화면" />

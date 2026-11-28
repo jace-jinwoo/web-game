@@ -62,7 +62,7 @@ export default function Sudoku() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!state) return;
+      if (!state || e.ctrlKey || e.metaKey || e.altKey) return;
       if (/^[1-9]$/.test(e.key)) input(Number(e.key));
       else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") input(0);
       else if (sel !== null) {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BreakoutEngine, H, W, type Hud } from "./engine";
+import { useBest } from "../../../lib/useBest";
 
 const BEST_KEY = "minigames:breakout:best";
 
@@ -9,16 +10,9 @@ export default function Breakout() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engRef = useRef<BreakoutEngine | null>(null);
   const [hud, setHud] = useState<Hud>({ score: 0, lives: 3, level: 1, status: "ready", bricks: 0 });
-  const [best, setBest] = useState(0);
+  const { best, submit } = useBest(BEST_KEY);
 
   useEffect(() => {
-    try {
-      const v = Number(window.localStorage.getItem(BEST_KEY) ?? 0);
-      if (Number.isFinite(v)) setBest(v);
-    } catch {
-      /* 무시 */
-    }
-
     const eng = new BreakoutEngine();
     engRef.current = eng;
     eng.onChange = setHud;
@@ -43,7 +37,7 @@ export default function Breakout() {
       else if (e.key === " " || e.key === "Enter") {
         if (eng.status === "ready") eng.launch();
         else if (eng.status === "clear") eng.nextLevel();
-        else if (eng.status === "over") eng.newGame();
+        else if (eng.status === "over" && eng.canRestart()) eng.newGame();
       } else return;
       e.preventDefault();
     };
@@ -52,8 +46,13 @@ export default function Breakout() {
     };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
+    const onBlur = () => {
+      eng.keyDir = 0;
+    };
+    window.addEventListener("blur", onBlur);
 
     return () => {
+      window.removeEventListener("blur", onBlur);
       cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
@@ -62,17 +61,8 @@ export default function Breakout() {
   }, []);
 
   useEffect(() => {
-    if (hud.status !== "over") return;
-    setBest((prev) => {
-      if (hud.score <= prev) return prev;
-      try {
-        window.localStorage.setItem(BEST_KEY, String(hud.score));
-      } catch {
-        /* 무시 */
-      }
-      return hud.score;
-    });
-  }, [hud.status, hud.score]);
+    if (hud.status === "over") submit(hud.score);
+  }, [hud.status, hud.score, submit]);
 
   const pointer = (clientX: number) => {
     const c = canvasRef.current;
@@ -86,7 +76,7 @@ export default function Breakout() {
     if (!e) return;
     if (e.status === "ready") e.launch();
     else if (e.status === "clear") e.nextLevel();
-    else if (e.status === "over") e.newGame();
+    else if (e.status === "over" && e.canRestart()) e.newGame();
   };
 
   return (
@@ -102,7 +92,7 @@ export default function Breakout() {
           목숨 <b>{"❤️".repeat(Math.max(0, hud.lives)) || "—"}</b>
         </span>
         <span className="stat">
-          최고 <b>{best}</b>
+          최고 <b>{best ?? 0}</b>
         </span>
       </div>
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { dealCards, MEM_LEVELS, type Card, type MemLevel } from "./logic";
+import { useBest } from "../../../lib/useBest";
 
 const BEST_KEY = "minigames:memory:best:";
 
@@ -10,7 +11,7 @@ export default function Memory() {
   const [cards, setCards] = useState<Card[]>([]);
   const [picked, setPicked] = useState<number[]>([]);
   const [tries, setTries] = useState(0);
-  const [best, setBest] = useState<number | null>(null);
+  const { best, submit } = useBest(BEST_KEY + level.key, "min");
   const lock = useRef(false);
   const timer = useRef<number | null>(null);
 
@@ -21,12 +22,6 @@ export default function Memory() {
     setCards(dealCards(lv.cols, lv.rows));
     setPicked([]);
     setTries(0);
-    try {
-      const v = window.localStorage.getItem(BEST_KEY + lv.key);
-      setBest(v ? Number(v) : null);
-    } catch {
-      setBest(null);
-    }
   };
 
   useEffect(() => {
@@ -40,17 +35,8 @@ export default function Memory() {
   const done = cards.length > 0 && matchedCount === cards.length;
 
   useEffect(() => {
-    if (!done) return;
-    setBest((prev) => {
-      if (prev !== null && prev <= tries) return prev;
-      try {
-        window.localStorage.setItem(BEST_KEY + level.key, String(tries));
-      } catch {
-        /* 무시 */
-      }
-      return tries;
-    });
-  }, [done, tries, level.key]);
+    if (done) submit(tries);
+  }, [done, tries, submit]);
 
   const flip = (id: number) => {
     if (lock.current) return;

@@ -11,6 +11,8 @@ npm run dev      # http://localhost:3000
 
 배포용 빌드: `npm run build && npm start`
 
+데이터·게임 로직 검사: `npm run check` (낱말·퍼즐 데이터 검증 + 벽돌깨기·슈팅·리버시·오목 등 엔진 시뮬레이션)
+
 ## 게임 목록
 
 | 경로 | 게임 | 내용 |
