@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { GAMES } from "../lib/games";
-import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from "../lib/seo";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from "../lib/seo";
 
 /** 검색 결과에서 사이트 이름과 게임 목록을 잘 이해하도록 돕는 구조화 데이터 */
 const jsonLd = {
@@ -40,6 +40,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   keywords: SITE_KEYWORDS,
   alternates: { canonical: "/" },
+  icons: { icon: "/icon.png", apple: "/icon.png" },
   openGraph: {
     type: "website",
     locale: "ko_KR",
@@ -47,8 +48,9 @@ export const metadata: Metadata = {
     url: "/",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    images: [OG_IMAGE],
   },
-  twitter: { card: "summary", title: SITE_TITLE, description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: [OG_IMAGE.url] },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1 } },
   verification: {
     google: "1bHbH5-Aa-wk74CWkqUWQGRmZ6KMkvRetikjf8rLAnQ",

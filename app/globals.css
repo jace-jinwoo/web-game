@@ -1285,3 +1285,11 @@ input {
 .rv-disc.d2 {
   background: radial-gradient(circle at 35% 30%, #fff, #c9c9c9);
 }
+
+/* ---------- SEO 설명 글 ---------- */
+.guide { margin: 40px auto 0; max-width: 760px; color: #c9cde6; line-height: 1.75; font-size: 15px; }
+.guide h2 { font-size: 18px; margin: 28px 0 8px; color: #fff; }
+.guide ol, .guide ul { padding-left: 20px; margin: 0; }
+.guide dt { font-weight: 700; color: #fff; margin-top: 10px; }
+.guide dd { margin: 2px 0 0; }
+.guide a { color: inherit; text-decoration: underline; }

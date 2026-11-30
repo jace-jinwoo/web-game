@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { GameMeta } from "../lib/games";
+import GameGuide from "./GameGuide";
 
 export default function GameShell({
   game,
@@ -24,6 +25,7 @@ export default function GameShell({
         <p>{game.howto}</p>
       </header>
       <section className="shell-body">{children}</section>
+      <GameGuide game={game} />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { GAMES } from "../lib/games";
+import { GROUPS, GUIDES, HOME_FAQ } from "../lib/seoContent";
 
 export default function Home() {
   return (
@@ -33,6 +34,54 @@ export default function Home() {
           </Link>
         ))}
       </nav>
+
+      <section className="guide" aria-label="미니게임 놀이터 소개">
+        <h2>미니게임 놀이터는 어떤 곳인가요?</h2>
+        <p>
+          미니게임 놀이터는 설치와 회원가입 없이 브라우저에서 바로 즐기는 무료 온라인 게임 모음이에요. 스도쿠, 오목,
+          리버시(오델로), 블록 쌓기, 벽돌깨기, 비행기 슈팅, 초성퀴즈, 낱말 크로스처럼 짧게 한 판 하기 좋은 {GAMES.length}가지
+          미니게임을 PC와 스마트폰에서 모두 할 수 있어요.
+        </p>
+        {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((k) => (
+          <div key={k}>
+            <h2>{GROUPS[k].title}</h2>
+            <p>{GROUPS[k].desc}</p>
+            <ul className="guide-links">
+              {GAMES.filter((g) => GUIDES[g.slug]?.group === k).map((g) => (
+                <li key={g.slug}>
+                  <Link href={`/${g.slug}`}>
+                    {g.emoji} {g.title}
+                  </Link>{" "}
+                  – {g.tagline}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <h2>자주 묻는 질문</h2>
+        <dl>
+          {HOME_FAQ.map(([q, a]) => (
+            <div key={q}>
+              <dt>{q}</dt>
+              <dd>{a}</dd>
+            </div>
+          ))}
+        </dl>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: HOME_FAQ.map(([q, a]) => ({
+                "@type": "Question",
+                name: q,
+                acceptedAnswer: { "@type": "Answer", text: a },
+              })),
+            }),
+          }}
+        />
+      </section>
     </main>
   );
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getGame } from "./games";
 
+export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "미니게임 놀이터 – 무료 온라인 게임" };
+
 export const SITE_NAME = "미니게임 놀이터";
 export const SITE_TITLE = "미니게임 놀이터 – 무료 온라인 게임 모음 | 설치 없이 바로 하는 웹 미니게임";
 export const SITE_DESCRIPTION =
@@ -59,7 +61,8 @@ export function gameMetadata(slug: string): Metadata {
       url: path,
       title: `${g.title} · ${SITE_NAME}`,
       description,
+      images: [OG_IMAGE],
     },
-    twitter: { card: "summary", title: `${g.title} · ${SITE_NAME}`, description },
+    twitter: { card: "summary_large_image", title: `${g.title} · ${SITE_NAME}`, description, images: [OG_IMAGE.url] },
   };
 }
