@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import GameShell from "../../components/GameShell";
 import Flood from "../../src/games/flood/Flood";
 import { getGame } from "../../lib/games";
+import { gameMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "색 채우기",
-  description: getGame("flood").tagline,
-};
+export const metadata: Metadata = gameMetadata("flood");
 
 export default function Page() {
   return (

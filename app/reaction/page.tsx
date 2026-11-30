@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import GameShell from "../../components/GameShell";
 import Reaction from "../../src/games/reaction/Reaction";
 import { getGame } from "../../lib/games";
+import { gameMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "반응속도 테스트",
-  description: getGame("reaction").tagline,
-};
+export const metadata: Metadata = gameMetadata("reaction");
 
 export default function Page() {
   return (

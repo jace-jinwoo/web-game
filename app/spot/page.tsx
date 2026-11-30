@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import GameShell from "../../components/GameShell";
 import Spot from "../../src/games/spot/Spot";
 import { getGame } from "../../lib/games";
+import { gameMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "틀린그림찾기",
-  description: getGame("spot").tagline,
-};
+export const metadata: Metadata = gameMetadata("spot");
 
 export default function Page() {
   return (
