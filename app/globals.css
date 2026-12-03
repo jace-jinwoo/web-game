@@ -1293,3 +1293,5 @@ input {
 .guide dt { font-weight: 700; color: #fff; margin-top: 10px; }
 .guide dd { margin: 2px 0 0; }
 .guide a { color: inherit; text-decoration: underline; }
+.site-footer { margin: 48px auto 24px; padding: 0 16px; text-align: center; font-size: 13px; color: #9aa0c3; }
+.site-footer a { color: inherit; }

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import "./globals.css";
 import { GAMES } from "../lib/games";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from "../lib/seo";
@@ -79,6 +80,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
+        <footer className="site-footer">
+          <Link href="/">{SITE_NAME}</Link> · <Link href="/about">사이트 소개</Link> · <Link href="/privacy">개인정보처리방침</Link>
+        </footer>
       </body>
     </html>
   );
