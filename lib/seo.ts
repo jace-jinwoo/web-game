@@ -4,9 +4,9 @@ import { getGame } from "./games";
 export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "미니게임 놀이터 – 무료 온라인 게임" };
 
 export const SITE_NAME = "미니게임 놀이터";
-export const SITE_TITLE = "미니게임 놀이터 – 무료 온라인 게임 모음 | 설치 없이 바로 하는 웹 미니게임";
+export const SITE_TITLE = "미니게임 놀이터 – 무료 온라인 게임";
 export const SITE_DESCRIPTION =
-  "미니게임 놀이터는 설치·가입 없이 바로 즐기는 무료 온라인 게임 모음이에요. 스도쿠, 오목, 리버시, 테트리스, 벽돌깨기, 초성퀴즈, 메모리카드, 스무고개 등 16가지 미니게임을 PC와 모바일에서 놀아 보세요.";
+  "설치·가입 없이 바로 즐기는 무료 온라인 미니게임 16종. 스도쿠, 오목, 리버시, 블록 쌓기, 벽돌깨기, 초성퀴즈 등을 PC·모바일에서 즐겨 보세요.";
 
 /** 사이트 주소. 도메인을 연결하면 Netlify 환경 변수 NEXT_PUBLIC_SITE_URL 로 바꿔 주세요. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://stellular-pothos-6d79c8.netlify.app").replace(/\/$/, "");
