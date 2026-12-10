@@ -64,6 +64,7 @@ export const metadata: Metadata = {
   },
   other: {
     "google-adsense-account": "ca-pub-4185652173034768",
+    "appbasket-verify": "ab-31fefe671182c08438",
   },
 };
 
