@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
-import { SITE_NAME } from "../../lib/seo";
+import { pageMetadata, SITE_NAME } from "../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "개인정보처리방침",
-  description: `${SITE_NAME}의 개인정보 처리, 쿠키와 광고(구글 애드센스) 이용에 관한 안내예요.`,
-  alternates: { canonical: "/privacy" },
-};
+export const metadata: Metadata = pageMetadata("/privacy", "개인정보처리방침", `${SITE_NAME}의 개인정보 처리, 쿠키와 광고(구글 애드센스) 이용에 관한 안내예요.`);
 
 export default function Privacy() {
   return (

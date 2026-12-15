@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GAMES } from "../../lib/games";
-import { SITE_NAME } from "../../lib/seo";
+import { pageMetadata, SITE_NAME } from "../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "사이트 소개",
-  description: `${SITE_NAME}는 설치·가입 없이 브라우저에서 바로 즐기는 무료 온라인 미니게임 모음이에요. 운영 방침과 게임 구성을 소개합니다.`,
-  alternates: { canonical: "/about" },
-};
+export const metadata: Metadata = pageMetadata("/about", "사이트 소개", `${SITE_NAME}는 설치·가입 없이 브라우저에서 바로 즐기는 무료 온라인 미니게임 모음이에요. 운영 방침과 게임 구성을 소개합니다.`);
 
 export default function About() {
   return (

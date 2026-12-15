@@ -2,10 +2,19 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import "./globals.css";
-import { GAMES } from "../lib/games";
-import { OG_IMAGE, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from "../lib/seo";
+import {
+  EXTRA_VERIFICATION,
+  IS_PRODUCTION,
+  OG_IMAGE,
+  PUBLISHER,
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "../lib/seo";
 
-/** 검색 결과에서 사이트 이름과 게임 목록을 잘 이해하도록 돕는 구조화 데이터 */
+/** 모든 페이지에 들어가는 사이트·운영자 정보 (검색 결과의 사이트 이름, AI 검색의 출처 표시에 쓰여요) */
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -14,19 +23,18 @@ const jsonLd = {
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
-      alternateName: ["미니게임", "놀이터", "온라인 게임"],
+      alternateName: ["미니게임", "놀이터", "온라인 게임", "Minigame Playground"],
       description: SITE_DESCRIPTION,
       inLanguage: "ko-KR",
+      publisher: { "@id": `${SITE_URL}/#organization` },
     },
     {
-      "@type": "ItemList",
-      name: `${SITE_NAME} 게임 목록`,
-      itemListElement: GAMES.map((g, i) => ({
-        "@type": "ListItem",
-        position: i + 1,
-        name: g.title,
-        url: `${SITE_URL}/${g.slug}`,
-      })),
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: PUBLISHER.name,
+      url: PUBLISHER.url,
+      logo: { "@type": "ImageObject", url: PUBLISHER.logo, width: 512, height: 512 },
+      sameAs: PUBLISHER.sameAs,
     },
   ],
 };
@@ -40,7 +48,6 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: SITE_KEYWORDS,
-  alternates: { canonical: "/" },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },
@@ -58,10 +65,20 @@ export const metadata: Metadata = {
     images: [OG_IMAGE],
   },
   twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: [OG_IMAGE.url] },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1 } },
+  // 미리보기 배포(deploy-preview 등)는 색인하지 않아 운영 주소와 중복되지 않게 해요.
+  robots: IS_PRODUCTION
+    ? {
+        index: true,
+        follow: true,
+        googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 },
+      }
+    : { index: false, follow: false },
   verification: {
     google: "1bHbH5-Aa-wk74CWkqUWQGRmZ6KMkvRetikjf8rLAnQ",
+    other: EXTRA_VERIFICATION,
   },
+  category: "games",
+  alternates: { canonical: "/", types: { "text/plain": "/llms.txt" } },
   other: {
     "google-adsense-account": "ca-pub-4185652173034768",
     "appbasket-verify": "ab-31fefe671182c08438",
