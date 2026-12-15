@@ -2,10 +2,27 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { GAMES } from "../lib/games";
 import { GROUPS, GUIDES, HOME_FAQ } from "../lib/seoContent";
+import { SITE_NAME, SITE_URL } from "../lib/seo";
+
+/** 홈 화면 게임 목록 (검색 결과·AI 답변에서 "어떤 게임이 있나"를 바로 읽을 수 있게) */
+const listJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: `${SITE_NAME} 무료 온라인 게임 목록`,
+  numberOfItems: GAMES.length,
+  itemListElement: GAMES.map((g, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    url: `${SITE_URL}/${g.slug}`,
+    name: g.title,
+    description: g.tagline,
+  })),
+};
 
 export default function Home() {
   return (
     <main className="container">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listJsonLd) }} />
       <header className="hero">
         <p className="eyebrow">가볍게 한 판</p>
         <h1>미니게임 놀이터</h1>

@@ -49,3 +49,12 @@ npm run dev      # http://localhost:3000
 - 행맨: `src/games/hangman/data.ts` 의 `RAW` 해당 분류 줄에 `|낱말` 추가
 
 수정 후에는 `npm run check` 로 데이터를 검사하세요.
+
+## 검색 노출 (SEO·GEO·AEO)
+
+- 메타·공유 카드: `lib/seo.ts` (`gameMetadata`, `pageMetadata`), 게임 설명·FAQ: `lib/seoContent.ts`
+- 자동 생성: `/sitemap.xml`, `/robots.txt`(AI 크롤러 허용), `/llms.txt`·`/llms-full.txt`(AI 검색용 요약)
+- 구조화 데이터: WebSite·Organization(전 페이지), ItemList·FAQPage(홈), VideoGame·HowTo·FAQPage·BreadcrumbList(게임)
+- 콘텐츠를 고치면 `lib/seo.ts` 의 `CONTENT_UPDATED` 날짜도 바꿔 주세요.
+- Netlify 환경 변수: `NEXT_PUBLIC_SITE_URL`(도메인 연결 시), `NEXT_PUBLIC_NAVER_VERIFICATION`, `NEXT_PUBLIC_BING_VERIFICATION`
+- 미리보기 배포(deploy-preview)는 자동으로 noindex 처리돼요.

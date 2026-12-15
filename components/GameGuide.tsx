@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { GAMES } from "../lib/games";
 import type { GameMeta } from "../lib/games";
-import { GUIDES } from "../lib/seoContent";
-import { SITE_NAME, SITE_URL } from "../lib/seo";
+import { GROUPS, GUIDES } from "../lib/seoContent";
+import { CONTENT_UPDATED, OG_IMAGE, SITE_NAME, SITE_URL } from "../lib/seo";
 
 /** 게임 화면 아래에 붙는, 검색엔진과 사람이 모두 읽는 설명 글 (서버에서 그려져요) */
 export default function GameGuide({ game }: { game: GameMeta }) {
@@ -10,6 +10,15 @@ export default function GameGuide({ game }: { game: GameMeta }) {
   if (!g) return null;
   const related = g.related.map((s) => GAMES.find((x) => x.slug === s)).filter(Boolean) as GameMeta[];
   const url = `${SITE_URL}/${game.slug}`;
+  const genre = GROUPS[g.group].title;
+  /** AI 답변·추천 스니펫이 그대로 인용하기 좋은 핵심 정보 */
+  const facts: [string, string][] = [
+    ["분류", genre],
+    ["콘텐츠", game.variety],
+    ["가격", "무료 (회원가입·설치 필요 없음)"],
+    ["기기", "PC·스마트폰·태블릿 웹 브라우저"],
+    ["기록 저장", "이용 중인 기기의 브라우저에만 저장"],
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -23,16 +32,29 @@ export default function GameGuide({ game }: { game: GameMeta }) {
       },
       {
         "@type": "VideoGame",
+        "@id": `${url}#game`,
         name: game.title,
         url,
         description: g.intro,
+        abstract: game.tagline,
+        image: `${SITE_URL}${OG_IMAGE.url}`,
         inLanguage: "ko-KR",
-        genre: "미니게임",
-        gamePlatform: "Web Browser",
-        applicationCategory: "Game",
+        genre: [genre, "미니게임", "캐주얼 게임"],
+        gamePlatform: ["Web Browser", "PC", "Mobile"],
+        applicationCategory: "GameApplication",
         operatingSystem: "Any",
+        playMode: "SinglePlayer",
         isAccessibleForFree: true,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+        dateModified: CONTENT_UPDATED,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "KRW", availability: "https://schema.org/InStock" },
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+      {
+        "@type": "HowTo",
+        name: `${game.title} 하는 방법`,
+        inLanguage: "ko-KR",
+        step: g.steps.map((t, i) => ({ "@type": "HowToStep", position: i + 1, text: t })),
       },
       {
         "@type": "FAQPage",
@@ -50,6 +72,15 @@ export default function GameGuide({ game }: { game: GameMeta }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <h2>{game.title} 소개</h2>
       <p>{g.intro}</p>
+      <h2>{game.title} 한눈에 보기</h2>
+      <dl>
+        {facts.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
       <h2>{game.title} 하는 방법</h2>
       <ol>
         {g.steps.map((t) => (
