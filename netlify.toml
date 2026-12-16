@@ -1,0 +1,7 @@
+# 사이트를 Vercel(https://minigame.jshowcase.com)로 옮겼어요.
+# 옛 Netlify 주소로 오는 요청은 모두 새 도메인으로 영구 이동(301)시켜 검색 순위를 넘겨줘요.
+[[redirects]]
+  from = "/*"
+  to = "https://minigame.jshowcase.com/:splat"
+  status = 301
+  force = true
