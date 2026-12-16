@@ -35,12 +35,13 @@ jobs:
         run: |
           [ -f indexnow-result.md ] || echo "IndexNow 제출 실패 (키 파일 또는 사이트맵 확인 필요). 실행 로그: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > indexnow-result.md
           cat indexnow-result.md >> "$GITHUB_STEP_SUMMARY"
-          num=$(gh issue list --state all --search "IndexNow 제출 기록 in:title" --json number --jq '.[0].number')
+          # 검색은 반영이 늦을 수 있어 목록 API로 찾고, 없으면 만든 이슈 번호를 바로 써요.
+          num=$(gh api "repos/${{ github.repository }}/issues?state=all&per_page=100" --jq '[.[] | select(.title == "IndexNow 제출 기록" and (.pull_request | not))][0].number // empty')
           if [ -z "$num" ]; then
-            gh issue create --title "IndexNow 제출 기록" --body "배포 때마다 IndexNow(네이버·Bing) 제출 결과가 댓글로 쌓여요." >/dev/null
-            num=$(gh issue list --state all --search "IndexNow 제출 기록 in:title" --json number --jq '.[0].number')
+            url=$(gh issue create --repo "${{ github.repository }}" --title "IndexNow 제출 기록" --body "배포 때마다 IndexNow(네이버·Bing) 제출 결과가 댓글로 쌓여요.")
+            num=${url##*/}
           fi
-          gh issue comment "$num" --body-file indexnow-result.md
+          gh issue comment "$num" --repo "${{ github.repository }}" --body-file indexnow-result.md
       - name: 실패 표시
         if: steps.submit.outcome == 'failure'
         run: exit 1
