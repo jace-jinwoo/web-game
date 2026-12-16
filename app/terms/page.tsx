@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { POLICY_DATE, SITE_NAME, SITE_URL, pageMetadata } from "../../lib/seo";
+import { COMPANY, POLICY_DATE, SITE_NAME, SITE_URL, pageMetadata } from "../../lib/seo";
 
 export const metadata: Metadata = pageMetadata(
   "/terms",
@@ -14,7 +14,7 @@ export default function Terms() {
       <article className="guide">
         <h1>이용약관</h1>
         <p>
-          이 약관은 {SITE_NAME}(이하 &quot;사이트&quot;, {SITE_URL})가 제공하는 무료 온라인 미니게임 서비스의 이용 조건을
+          이 약관은 {COMPANY.name}(이하 &quot;회사&quot;)가 운영하는 {SITE_NAME}(이하 &quot;사이트&quot;, {SITE_URL})가 제공하는 무료 온라인 미니게임 서비스의 이용 조건을
           정해요. 사이트를 이용하면 이 약관에 동의한 것으로 봐요.
         </p>
         <h2>1. 서비스 내용</h2>
@@ -30,7 +30,7 @@ export default function Terms() {
         </ul>
         <h2>3. 저작권</h2>
         <p>
-          사이트의 게임, 문제, 설명 글, 디자인에 대한 권리는 운영자에게 있어요. 개인적인 학습·감상 목적의 이용과 출처를
+          사이트의 게임, 문제, 설명 글, 디자인에 대한 권리는 회사({COMPANY.name})에 있어요. 개인적인 학습·감상 목적의 이용과 출처를
           밝힌 링크 공유는 자유롭게 할 수 있어요.
         </p>
         <h2>4. 광고</h2>
@@ -41,7 +41,7 @@ export default function Terms() {
         </p>
         <h2>5. 서비스 변경과 중단</h2>
         <p>
-          운영자는 더 나은 서비스를 위해 게임과 콘텐츠를 추가·변경·종료할 수 있어요. 점검이나 장애로 서비스가 잠시 멈출 수
+          회사는 더 나은 서비스를 위해 게임과 콘텐츠를 추가·변경·종료할 수 있어요. 점검이나 장애로 서비스가 잠시 멈출 수
           있으며, 브라우저 저장소를 지우면 기기에 저장된 기록도 함께 지워져요.
         </p>
         <h2>6. 면책</h2>
@@ -53,9 +53,12 @@ export default function Terms() {
         <p>약관을 바꿀 때는 이 페이지에 바뀐 내용과 시행일을 알려요.</p>
         <h2>8. 문의</h2>
         <p>
-          약관에 관한 문의는 <Link href="/contact">문의하기</Link> 페이지의 방법으로 보내 주세요.
+          약관에 관한 문의는 <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> 또는 <Link href="/contact">문의하기</Link> 페이지의
+          방법으로 보내 주세요.
         </p>
-        <p className="muted small">시행일: {POLICY_DATE}</p>
+        <p className="muted small">
+          운영: {COMPANY.name} · 사업자등록번호 {COMPANY.bizNo} · 시행일: {POLICY_DATE}
+        </p>
       </article>
     </main>
   );

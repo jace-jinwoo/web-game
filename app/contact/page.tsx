@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CONTACT_EMAIL, CONTACT_ISSUES_URL, SITE_NAME, pageMetadata } from "../../lib/seo";
+import { COMPANY, SITE_NAME, pageMetadata } from "../../lib/seo";
 
 export const metadata: Metadata = pageMetadata(
   "/contact",
@@ -19,15 +19,17 @@ export default function Contact() {
         </p>
         <h2>연락 방법</h2>
         <ul>
-          {CONTACT_EMAIL && (
-            <li>
-              이메일: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> (광고·제휴, 개인정보, 저작권 관련 문의)
-            </li>
-          )}
           <li>
-            오류 제보·게임 제안: <a href={CONTACT_ISSUES_URL}>GitHub 이슈 게시판</a>에 글을 남겨 주세요. 누구나 볼 수 있는
-            공개 게시판이니 개인정보는 적지 말아 주세요.
+            이메일: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> (오류 제보, 게임 제안, 광고·제휴, 개인정보, 저작권 문의)
           </li>
+          <li>
+            전화: <a href={`tel:${COMPANY.phone}`}>{COMPANY.phone}</a> (평일 10:00~18:00)
+          </li>
+        </ul>
+        <h2>운영 회사</h2>
+        <ul>
+          <li>상호: {COMPANY.name}</li>
+          <li>사업자등록번호: {COMPANY.bizNo}</li>
         </ul>
         <h2>오류를 제보할 때 알려 주시면 좋은 정보</h2>
         <ul>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CONTACT_EMAIL, POLICY_DATE, SITE_NAME, pageMetadata } from "../../lib/seo";
+import { COMPANY, POLICY_DATE, SITE_NAME, pageMetadata } from "../../lib/seo";
 
 export const metadata: Metadata = pageMetadata(
   "/privacy",
@@ -14,7 +14,7 @@ export default function Privacy() {
       <article className="guide">
         <h1>개인정보처리방침</h1>
         <p>
-          {SITE_NAME}(이하 &quot;사이트&quot;)는 이용자의 개인정보를 소중히 여기며, 「개인정보 보호법」 등 관련 법령을 지켜요.
+          {COMPANY.name}(이하 &quot;회사&quot;)가 운영하는 {SITE_NAME}(이하 &quot;사이트&quot;)는 이용자의 개인정보를 소중히 여기며, 「개인정보 보호법」 등 관련 법령을 지켜요.
           이 방침은 사이트가 어떤 정보를 어떻게 다루는지 알려 드려요.
         </p>
         <h2>1. 수집하는 개인정보</h2>
@@ -66,15 +66,19 @@ export default function Privacy() {
         <p>사이트는 이용자의 개인정보를 직접 보관하지 않으므로, 제3자에게 제공하거나 판매하지 않아요.</p>
         <h2>5. 아동의 개인정보</h2>
         <p>사이트는 만 14세 미만 아동을 포함한 누구의 개인정보도 직접 수집하지 않아요.</p>
-        <h2>6. 문의</h2>
+        <h2>6. 개인정보 보호책임자 및 문의</h2>
+        <ul>
+          <li>개인정보 보호책임자: {COMPANY.name}</li>
+          <li>
+            이메일: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+          </li>
+          <li>
+            연락처: <a href={`tel:${COMPANY.phone}`}>{COMPANY.phone}</a>
+          </li>
+        </ul>
         <p>
-          개인정보에 관한 문의는{" "}
-          {CONTACT_EMAIL ? (
-            <>
-              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> 또는{" "}
-            </>
-          ) : null}
-          <Link href="/contact">문의하기</Link> 페이지의 방법으로 보내 주세요.
+          개인정보 침해에 대한 신고나 상담은 개인정보분쟁조정위원회(1833-6972), 개인정보침해신고센터(국번 없이 118)에도 할 수
+          있어요.
         </p>
         <h2>7. 방침 변경</h2>
         <p>

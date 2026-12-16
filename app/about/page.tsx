@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GAMES } from "../../lib/games";
 import { GROUPS, GUIDES } from "../../lib/seoContent";
-import { CONTENT_UPDATED, SITE_NAME, pageMetadata } from "../../lib/seo";
+import { COMPANY, CONTENT_UPDATED, SITE_NAME, pageMetadata } from "../../lib/seo";
 
 export const metadata: Metadata = pageMetadata(
   "/about",
@@ -55,9 +55,10 @@ export default function About() {
             </ul>
           </div>
         ))}
-        <h2>문의</h2>
+        <h2>운영 회사</h2>
         <p>
-          오류 제보, 게임 제안, 제휴 문의는 <Link href="/contact">문의하기</Link> 페이지를 이용해 주세요.
+          {SITE_NAME}는 {COMPANY.name}(사업자등록번호 {COMPANY.bizNo})가 운영해요. 오류 제보, 게임 제안, 제휴 문의는{" "}
+          <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> 또는 <Link href="/contact">문의하기</Link> 페이지를 이용해 주세요.
         </p>
         <p className="muted small">최종 업데이트: {CONTENT_UPDATED}</p>
       </article>

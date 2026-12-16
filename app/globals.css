@@ -1323,3 +1323,5 @@ input {
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
 .week-day { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
 .code-box { width: 100%; box-sizing: border-box; font: 12px/1.4 ui-monospace, monospace; padding: 10px; border-radius: 10px; background: #0b0e20; color: #c9cde6; border: 1px solid rgba(255, 255, 255, 0.15); resize: vertical; word-break: break-all; }
+.site-footer .company { margin: 0 0 4px; line-height: 1.8; }
+.site-footer .company a { color: inherit; }
