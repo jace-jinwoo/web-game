@@ -12,5 +12,8 @@
     // 네이버 확인 요청만 워커 코드가 처리하고, 나머지는 정적 파일로 바로 응답 (무료·무제한)
     "run_worker_first": ["/naver*"]
   },
+  // 운영 도메인 (Cloudflare 커스텀 도메인). 미리보기용 workers.dev 주소는 _headers 에서 noindex 처리
+  "routes": [{ "pattern": "minigame.jshowcase.com", "custom_domain": true }],
+  "workers_dev": true,
   "observability": { "enabled": true }
 }
