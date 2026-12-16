@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useBest } from "../../../lib/useBest";
+import ShareButton from "../../../components/ShareButton";
 import { conflicts, isComplete, makePuzzle, peers, type Grid, type Level } from "./logic";
 
 const LEVELS: { key: Level; label: string }[] = [
@@ -11,6 +13,35 @@ const LEVELS: { key: Level; label: string }[] = [
 
 type State = { level: Level; puzzle: Grid; solution: Grid; cur: Grid };
 
+type Saved = State & { seconds: number; hints: number };
+
+/** 난이도마다 풀던 판을 따로 저장해요. 새로고침하거나 다른 난이도를 다녀와도 이어서 풀 수 있어요. */
+const SAVE_KEY = (level: Level) => `minigames:sudoku:save:${level}`;
+const LAST_LEVEL_KEY = "minigames:sudoku:level";
+
+function loadSaved(level: Level): Saved | null {
+  try {
+    const raw = window.localStorage.getItem(SAVE_KEY(level));
+    if (!raw) return null;
+    const v = JSON.parse(raw) as Saved;
+    const okGrid = (g: unknown) => Array.isArray(g) && g.length === 81 && g.every((n) => Number.isInteger(n) && n >= 0 && n <= 9);
+    if (v.level !== level || !okGrid(v.puzzle) || !okGrid(v.solution) || !okGrid(v.cur)) return null;
+    return v;
+  } catch {
+    return null;
+  }
+}
+
+function writeSave(v: Saved | null, level: Level) {
+  try {
+    if (v) window.localStorage.setItem(SAVE_KEY(level), JSON.stringify(v));
+    else window.localStorage.removeItem(SAVE_KEY(level));
+    window.localStorage.setItem(LAST_LEVEL_KEY, level);
+  } catch {
+    /* 저장소를 못 쓰는 환경에서는 저장 없이 진행 */
+  }
+}
+
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 export default function Sudoku() {
@@ -19,19 +50,49 @@ export default function Sudoku() {
   const [seconds, setSeconds] = useState(0);
   const [hints, setHints] = useState(0);
   const [won, setWon] = useState(false);
+  const [resumed, setResumed] = useState(false);
+  const { best, submit } = useBest(`minigames:sudoku:best:${state?.level ?? "easy"}`, "min");
 
-  const start = (level: Level) => {
-    const { puzzle, solution } = makePuzzle(level);
-    setState({ level, puzzle, solution, cur: [...puzzle] });
+  /** fresh 가 아니면 저장된 판을 이어서 풀어요. */
+  const start = (level: Level, fresh = false) => {
+    const saved = fresh ? null : loadSaved(level);
+    if (saved) {
+      setState({ level, puzzle: saved.puzzle, solution: saved.solution, cur: saved.cur });
+      setSeconds(saved.seconds);
+      setHints(saved.hints);
+      setResumed(saved.cur.some((v, i) => v !== saved.puzzle[i]));
+    } else {
+      const { puzzle, solution } = makePuzzle(level);
+      setState({ level, puzzle, solution, cur: [...puzzle] });
+      setSeconds(0);
+      setHints(0);
+      setResumed(false);
+    }
     setSel(null);
-    setSeconds(0);
-    setHints(0);
     setWon(false);
   };
 
   useEffect(() => {
-    start("easy");
+    let level: Level = "easy";
+    try {
+      const v = window.localStorage.getItem(LAST_LEVEL_KEY);
+      if (v === "easy" || v === "normal" || v === "hard") level = v;
+    } catch {
+      /* 무시 */
+    }
+    start(level);
   }, []);
+
+  // 풀던 판 자동 저장 (끝난 판은 지워요)
+  useEffect(() => {
+    if (!state) return;
+    writeSave(won ? null : { ...state, seconds, hints }, state.level);
+  }, [state, seconds, hints, won]);
+
+  // 힌트 없이 푼 기록만 최고 기록으로 남겨요
+  useEffect(() => {
+    if (won && hints === 0) submit(seconds);
+  }, [won]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!state || won) return;
@@ -108,7 +169,11 @@ export default function Sudoku() {
         <span className="stat">
           남은 칸 <b>{state.cur.filter((v) => !v).length}</b>
         </span>
+        <span className="stat">
+          최고 <b>{best !== null ? fmt(best) : "-"}</b>
+        </span>
       </div>
+      {resumed && !won && <p className="muted" style={{ margin: 0, fontSize: 14 }}>💾 풀던 판을 이어서 불러왔어요. 진행 상황은 자동으로 저장돼요.</p>}
 
       <div className="sd-wrap">
         <div className="sd-grid" role="grid" aria-label="스도쿠 판">
@@ -139,10 +204,14 @@ export default function Sudoku() {
           <h2>🎉 스도쿠 완성!</h2>
           <p className="muted">
             {fmt(seconds)} 걸렸고 힌트는 {hints}번 썼어요.
+            {hints === 0 && best === seconds ? " 🏆 최고 기록!" : hints > 0 ? " (힌트 없이 풀면 최고 기록에 남아요)" : ""}
           </p>
-          <button className="btn primary" onClick={() => start(state.level)}>
-            새 퍼즐
-          </button>
+          <div className="row" style={{ justifyContent: "center" }}>
+            <button className="btn primary" onClick={() => start(state.level, true)}>
+              새 퍼즐
+            </button>
+            <ShareButton text={`스도쿠(${LEVELS.find((l) => l.key === state.level)?.label}) ${fmt(seconds)}에 풀었어요! 힌트 ${hints}번`} path="/sudoku" />
+          </div>
         </div>
       ) : (
         <>
@@ -161,12 +230,12 @@ export default function Sudoku() {
             <button className="btn small" onClick={hint}>
               💡 힌트
             </button>
-            <button className="btn small" onClick={() => start(state.level)}>
+            <button className="btn small" onClick={() => start(state.level, true)}>
               🔄 새 퍼즐
             </button>
           </div>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-            칸을 누르고 숫자를 고르세요. 키보드 숫자·방향키도 쓸 수 있어요. 규칙에 어긋나는 칸은 빨갛게 표시돼요.
+            칸을 누르고 숫자를 고르세요. 키보드 숫자·방향키도 쓸 수 있어요. 규칙에 어긋나는 칸은 빨갛게 표시되고, 풀던 판은 난이도별로 자동 저장돼요.
           </p>
         </>
       )}

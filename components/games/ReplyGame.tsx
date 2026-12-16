@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ShareButton from "../ShareButton";
 import type { ReactNode } from "react";
 import { BLANK, REPLY_QUESTIONS, type ReplyQuestion } from "../../lib/replyData";
 import { shuffle } from "../../lib/utils";
@@ -18,6 +19,8 @@ export default function ReplyGame() {
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
+  /** 문제마다 고른 답 (결과 화면에서 틀린 문제를 다시 보여 줘요) */
+  const [answers, setAnswers] = useState<{ q: ReplyQuestion; picked: string; ok: boolean }[]>([]);
 
   const start = () => {
     // 최근에 안 본 문제를 우선으로 뽑아요. (모두 보면 처음부터 다시 섞어요)
@@ -31,13 +34,16 @@ export default function ReplyGame() {
     setIdx(0);
     setPicked(null);
     setScore(0);
+    setAnswers([]);
     setPhase("play");
   };
 
   const choose = (i: number) => {
     if (picked !== null) return;
     setPicked(i);
-    if (deck[idx].opts[i].correct) setScore((s) => s + 1);
+    const ok = deck[idx].opts[i].correct;
+    if (ok) setScore((s) => s + 1);
+    setAnswers((a) => [...a, { q: deck[idx].q, picked: deck[idx].opts[i].text, ok }]);
   };
 
   const next = () => {
@@ -76,9 +82,29 @@ export default function ReplyGame() {
         <p className="muted">
           {ROUND}문제 중 {score}문제 정답
         </p>
-        <button className="btn primary" onClick={start}>
-          다시 도전
-        </button>
+        <div className="row" style={{ justifyContent: "center" }}>
+          <button className="btn primary" onClick={start}>
+            다시 도전
+          </button>
+          <ShareButton text={`딱 한마디 문해력 퀴즈 ${ROUND}문제 중 ${score}문제 정답! ${title}`} path="/reply" />
+        </div>
+        {answers.some((a) => !a.ok) && (
+          <div className="stack" style={{ textAlign: "left", marginTop: 16 }}>
+            <h3 style={{ margin: 0 }}>틀린 문제 다시 보기</h3>
+            {answers
+              .filter((a) => !a.ok)
+              .map((a) => (
+                <div key={a.q.id} className="panel stack" style={{ gap: 6 }}>
+                  <div className="muted" style={{ fontSize: 14 }}>📍 {a.q.situation}</div>
+                  <div>
+                    ❌ 내 답: <span className="muted">{a.picked}</span>
+                  </div>
+                  <div>⭕ 정답: {a.q.options[0]}</div>
+                  <div className="muted" style={{ fontSize: 14 }}>{a.q.explain}</div>
+                </div>
+              ))}
+          </div>
+        )}
       </div>
     );
   }

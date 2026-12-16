@@ -1,5 +1,6 @@
 "use client";
 
+import { SCROLL_KEYS, gameAreaInView } from "../../../lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { H, ShooterEngine, W, type Hud } from "./engine";
 import { useBest } from "../../../lib/useBest";
@@ -45,6 +46,8 @@ export default function Shooter() {
         sync();
       } else if ((k === " " || k === "Enter") && eng.status !== "play") {
         if (eng.canRestart()) eng.start();
+      } else if (SCROLL_KEYS.has(e.key) && gameAreaInView()) {
+        // 게임 중 스페이스 등을 눌러도 페이지가 내려가지 않게 해요
       } else return;
       e.preventDefault();
     };

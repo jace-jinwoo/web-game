@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import ShareButton from "../../../components/ShareButton";
 import { dealCards, MEM_LEVELS, type Card, type MemLevel } from "./logic";
 import { useBest } from "../../../lib/useBest";
 
@@ -105,9 +106,12 @@ export default function Memory() {
         <div className="result">
           <h2>🎉 모든 짝을 찾았어요!</h2>
           <p className="muted">{tries}번 만에 끝냈어요.</p>
-          <button className="btn primary" onClick={() => start(level)}>
-            다시 하기
-          </button>
+          <div className="row" style={{ justifyContent: "center" }}>
+            <button className="btn primary" onClick={() => start(level)}>
+              다시 하기
+            </button>
+            <ShareButton text={`메모리카드 ${level.label} 단계를 ${tries}번 만에 끝냈어요! 🃏`} path="/memory" />
+          </div>
         </div>
       )}
     </div>

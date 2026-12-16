@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ShareButton from "../ShareButton";
 import type { FormEvent } from "react";
 import { shuffle } from "../../lib/utils";
 
@@ -151,9 +152,12 @@ export default function NumberStrike() {
         <div className="result">
           <h2>🎉 홈런! 정답 {secret}</h2>
           <p className="muted">{guesses.length}번 만에 맞혔어요.</p>
-          <button className="btn primary" onClick={() => setPhase("setup")}>
-            다시 하기
-          </button>
+          <div className="row" style={{ justifyContent: "center" }}>
+            <button className="btn primary" onClick={() => setPhase("setup")}>
+              다시 하기
+            </button>
+            <ShareButton text={`숫자 스트라이크 ${digits}자리를 ${guesses.length}번 만에 맞혔어요! ⚾`} path="/strike" />
+          </div>
         </div>
       )}
 

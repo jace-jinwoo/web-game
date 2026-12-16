@@ -141,7 +141,9 @@ export default function TwentyQuestions() {
       {phase === "lost" && (
         <div className="result">
           <h2>😵 아쉬워요! 정체는 “{secret.name}”</h2>
-          <p className="muted">20번의 기회를 모두 사용했어요.</p>
+          <p className="muted">
+            {logs.length >= MAX ? "20번의 기회를 모두 사용했어요." : `${logs.length}번 만에 포기했어요. 다음엔 끝까지 추리해 봐요!`}
+          </p>
           <div className="row" style={{ justifyContent: "center" }}>
             <button className="btn primary" onClick={() => begin(cat)}>
               같은 주제로 한 번 더

@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import ShareButton from "../../../components/ShareButton";
 import { useBest } from "../../../lib/useBest";
 
-type Phase = "idle" | "wait" | "go" | "early" | "result" | "done";
+type Phase = "idle" | "wait" | "go" | "early" | "fast" | "result" | "done";
+/** 사람이 시각 신호에 반응하는 데는 보통 100ms 이상 걸려요. 그보다 빠르면 미리 누른 것으로 봐요. */
+const MIN_HUMAN_MS = 100;
 
 const ROUNDS = 5;
 const BEST_KEY = "minigames:reaction:best";
@@ -50,6 +53,10 @@ export default function Reaction() {
       setPhase("early");
     } else if (phase === "go") {
       const ms = Math.round(performance.now() - startAt.current);
+      if (ms < MIN_HUMAN_MS) {
+        setPhase("fast");
+        return;
+      }
       setLast(ms);
       const all = [...times, ms];
       setTimes(all);
@@ -57,7 +64,7 @@ export default function Reaction() {
         submit(Math.min(...all));
         setPhase("done");
       } else setPhase("result");
-    } else if (phase === "early" || phase === "result") {
+    } else if (phase === "early" || phase === "fast" || phase === "result") {
       arm();
     }
   };
@@ -69,6 +76,7 @@ export default function Reaction() {
     wait: { big: "기다리세요…", small: "초록색이 되기 전에 누르면 실패예요" },
     go: { big: "지금!", small: "" },
     early: { big: "너무 일찍 눌렀어요 😅", small: "다시 누르면 같은 라운드를 이어서 해요" },
+    fast: { big: "너무 빨라요 ⚡", small: `${MIN_HUMAN_MS}ms 미만은 신호를 보기 전에 누른 것으로 보고 기록하지 않아요. 다시 누르면 이어서 해요` },
     result: { big: `${last} ms`, small: `${times.length}/${ROUNDS} 완료 · 눌러서 다음 측정` },
     done: { big: `평균 ${avg} ms`, small: "" },
   };
@@ -119,15 +127,18 @@ export default function Reaction() {
           <p className="muted">
             평균 {avg}ms · 가장 빠른 기록 {Math.min(...times)}ms
           </p>
-          <button
-            className="btn primary"
-            onClick={() => {
-              setTimes([]);
-              setPhase("idle");
-            }}
-          >
-            다시 측정
-          </button>
+          <div className="row" style={{ justifyContent: "center" }}>
+            <button
+              className="btn primary"
+              onClick={() => {
+                setTimes([]);
+                setPhase("idle");
+              }}
+            >
+              다시 측정
+            </button>
+            <ShareButton text={`내 반응속도는 평균 ${avg}ms! (가장 빠른 기록 ${Math.min(...times)}ms) 너도 재 볼래?`} path="/reaction" />
+          </div>
         </div>
       )}
     </div>
