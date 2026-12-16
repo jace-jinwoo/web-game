@@ -62,6 +62,8 @@ export default function Gomoku() {
     }, 350);
   };
 
+  /** 먼저 두는 쪽이 흑(s1)이에요. v: 1 = 나, 2 = 컴퓨터 */
+  const colorOf = (v: number) => ((v === 1) === humanFirst ? 1 : 2);
   const lineSet = new Set(result?.line ?? []);
   const stones = board.filter(Boolean).length;
 
@@ -69,10 +71,10 @@ export default function Gomoku() {
     <div className="stack">
       <div className="stats">
         <span className="stat">
-          나 <b>● 흑</b>
+          나 <b>{humanFirst ? "● 흑" : "○ 백"}</b>
         </span>
         <span className="stat">
-          컴퓨터 <b>○ 백</b>
+          컴퓨터 <b>{humanFirst ? "○ 백" : "● 흑"}</b>
         </span>
         <span className="stat">
           {result ? "게임 끝" : thinking ? "컴퓨터 생각 중…" : "내 차례"} · 수 <b>{stones}</b>
@@ -90,10 +92,10 @@ export default function Gomoku() {
                 className={`gm-cell${r === 0 ? " t" : ""}${r === N - 1 ? " b" : ""}${c === 0 ? " l" : ""}${c === N - 1 ? " r" : ""}`}
                 onClick={() => play(i)}
                 disabled={!!result || thinking || v !== 0}
-                aria-label={`${r + 1}행 ${c + 1}열 ${v === 1 ? "흑돌" : v === 2 ? "백돌" : "빈칸"}`}
+                aria-label={`${r + 1}행 ${c + 1}열 ${v === 0 ? "빈칸" : colorOf(v) === 1 ? "흑돌" : "백돌"}`}
               >
                 {v !== 0 && (
-                  <span className={`gm-stone s${v}${last === i ? " last" : ""}${lineSet.has(i) ? " win" : ""}`} />
+                  <span className={`gm-stone s${colorOf(v)}${last === i ? " last" : ""}${lineSet.has(i) ? " win" : ""}`} />
                 )}
               </button>
             );

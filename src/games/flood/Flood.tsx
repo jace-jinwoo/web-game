@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ShareButton from "../../../components/ShareButton";
 import { FLOOD_LEVELS, PALETTE, fill, isFlooded, newGame, type FloodLevel } from "./logic";
 
 export default function Flood() {
@@ -58,9 +59,12 @@ export default function Flood() {
         <div className="result">
           <h2>{won ? "🎉 한 가지 색으로 통일!" : "😭 횟수를 모두 썼어요"}</h2>
           <p className="muted">{won ? `${moves}번 만에 성공했어요. (제한 ${limit}번)` : "다시 도전해 보세요. 매번 풀 수 있는 판이에요."}</p>
-          <button className="btn primary" onClick={() => start(level)}>
-            새 판
-          </button>
+          <div className="row" style={{ justifyContent: "center" }}>
+            <button className="btn primary" onClick={() => start(level)}>
+              새 판
+            </button>
+            {won && <ShareButton text={`색 채우기 ${level.label}를 ${moves}번 만에 성공! (제한 ${limit}번) 🎨`} path="/flood" />}
+          </div>
         </div>
       ) : (
         <>

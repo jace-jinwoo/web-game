@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import ShareButton from "../../../components/ShareButton";
 import type { FormEvent } from "react";
 import { CHOSEONG_ITEMS, type ChoseongItem } from "./data";
 import { isCorrect, toChoseong } from "./logic";
@@ -110,9 +111,12 @@ export default function Choseong() {
             </span>
           ))}
         </div>
-        <button className="btn primary" onClick={start}>
-          다시 하기
-        </button>
+        <div className="row" style={{ justifyContent: "center" }}>
+          <button className="btn primary" onClick={start}>
+            다시 하기
+          </button>
+          <ShareButton text={`초성퀴즈 ${score}점! (${ROUNDS}문제 중 ${ok}문제 정답) ${marks.map((m) => (m === "ok" ? "⭕" : m === "skip" ? "➖" : "❌")).join("")}`} path="/choseong" />
+        </div>
       </div>
     );
   }

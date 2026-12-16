@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { SCROLL_KEYS, gameAreaInView } from "../../lib/utils";
 import { CELL, COLS, ROWS, STAGE_COUNT, TetrisEngine, type Hud } from "../../lib/tetris";
 
 const NEXT_SIZE = 120;
@@ -62,6 +63,9 @@ export default function BlockStack() {
         if (e.key === "Enter") {
           e.preventDefault();
           eng.start();
+        } else if (SCROLL_KEYS.has(e.key) && gameAreaInView()) {
+          // 게임 오버 뒤 계속 누르던 키 때문에 페이지가 내려가 결과 화면을 놓치지 않게 해요
+          e.preventDefault();
         }
         return;
       }
