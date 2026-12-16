@@ -7,5 +7,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 
 # 미리보기 주소(workers.dev)는 검색에 노출하지 않아요
-https://:subdomain.workers.dev/*
+https://web-game.yourjmarketer.workers.dev/*
+  X-Robots-Tag: noindex
+https://*.web-game.yourjmarketer.workers.dev/*
   X-Robots-Tag: noindex
