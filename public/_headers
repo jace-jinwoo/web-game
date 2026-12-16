@@ -1,0 +1,11 @@
+# Cloudflare Workers 정적 자산 응답 헤더
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+# 미리보기 주소(workers.dev)는 검색에 노출하지 않아요
+https://:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

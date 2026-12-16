@@ -1,4 +1,8 @@
-import { shuffle } from "../../../lib/utils";
+import { mulberry32, shuffleWith } from "../../../lib/rng";
+
+/** 퍼즐 생성에 쓰는 난수. 오늘의 퍼즐은 날짜 시드로 바꿔서 모두에게 같은 판이 나오게 해요. */
+let rand: () => number = Math.random;
+const shuffle = <T,>(arr: readonly T[]) => shuffleWith(arr, rand);
 
 export type Grid = number[]; // 81칸, 0 = 빈칸
 export type Level = "easy" | "normal" | "hard";
@@ -104,7 +108,16 @@ function carve(solution: Grid, target: number): Grid {
 }
 
 /** 유일해를 유지하면서 칸을 비워 문제를 만든다. 목표 힌트 수에 못 미치면 몇 번 더 시도한다. */
-export function makePuzzle(level: Level): { puzzle: Grid; solution: Grid } {
+export function makePuzzle(level: Level, seed?: number): { puzzle: Grid; solution: Grid } {
+  rand = seed === undefined ? Math.random : mulberry32(seed);
+  try {
+    return makePuzzleInner(level);
+  } finally {
+    rand = Math.random;
+  }
+}
+
+function makePuzzleInner(level: Level): { puzzle: Grid; solution: Grid } {
   const target = CLUES[level];
   let best: { puzzle: Grid; solution: Grid } | null = null;
   let bestClues = 82;

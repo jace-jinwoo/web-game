@@ -9,24 +9,24 @@ export const SITE_TITLE = "미니게임 놀이터 – 무료 온라인 게임";
 export const SITE_DESCRIPTION =
   "설치·가입 없이 바로 즐기는 무료 온라인 미니게임 16종. 스도쿠, 오목, 리버시, 블록 쌓기, 벽돌깨기, 초성퀴즈 등을 PC·모바일에서 즐겨 보세요.";
 
-/** 운영 도메인 (Vercel). 다른 주소로 바꿀 때만 Vercel 환경 변수 NEXT_PUBLIC_SITE_URL 을 쓰세요. */
+/** 운영 도메인 (Cloudflare). 다른 주소로 바꿀 때만 빌드 환경 변수 NEXT_PUBLIC_SITE_URL 을 쓰세요. */
 export const SITE_HOST = "minigame.jshowcase.com";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? `https://${SITE_HOST}`).replace(/\/$/, "");
 
 /** 콘텐츠를 마지막으로 크게 고친 날 (sitemap lastmod, 구조화 데이터 dateModified). 게임·설명을 고치면 같이 바꿔 주세요. */
 export const CONTENT_UPDATED = "2026-12-16";
 
-/**
- * 운영(프로덕션) 배포인지 여부. Vercel은 빌드 때 VERCEL_ENV(production / preview / development)를 넣어 줘요.
- * 미리보기 주소가 검색에 색인돼 중복 페이지가 되는 걸 막는 데 써요.
- */
-export const IS_PRODUCTION = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : true;
+/** 운영 배포인지 여부. 검색 노출을 막아야 하는 시험 빌드에서만 NEXT_PUBLIC_NOINDEX=1 로 빌드해요. */
+export const IS_PRODUCTION = process.env.NEXT_PUBLIC_NOINDEX !== "1";
 
 /** IndexNow 키 (public/<키>.txt 와 같아야 해요). 네이버·Bing 등에 새 주소를 바로 알릴 때 써요. */
 export const INDEXNOW_KEY = "2a4c684dcacc51947704f81042803d4f";
 
-/** 문의 이메일. Vercel 환경 변수 NEXT_PUBLIC_CONTACT_EMAIL 에 넣으면 문의·개인정보 페이지에 표시돼요. */
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "";
+/** 문의 이메일. Cloudflare 이메일 라우팅으로 운영자 메일함에 전달돼요(개인 주소는 공개되지 않아요). */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "contact@jshowcase.com";
+
+/** Cloudflare Web Analytics 토큰 (쿠키 없는 방문 통계). 공개용 값이라 코드에 둬도 돼요. 비어 있으면 넣지 않아요. */
+export const CF_BEACON_TOKEN = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN ?? "";
 /** 오류 제보·문의 게시판 (GitHub 이슈) */
 export const CONTACT_ISSUES_URL = "https://github.com/jace-jinwoo/web-game/issues";
 /** 운영 정책 시행일 */
@@ -42,7 +42,7 @@ export const PUBLISHER = {
 
 /**
  * 검색엔진 소유 확인 코드. 네이버 서치어드바이저·빙 웹마스터 도구에서 받은 값을
- * Vercel 환경 변수 NEXT_PUBLIC_NAVER_VERIFICATION / NEXT_PUBLIC_BING_VERIFICATION 에 넣으면 메타 태그가 생겨요.
+ * 빌드 환경 변수 NEXT_PUBLIC_NAVER_VERIFICATION / NEXT_PUBLIC_BING_VERIFICATION 에 넣으면 메타 태그가 생겨요.
  */
 export const EXTRA_VERIFICATION: Record<string, string> = Object.fromEntries(
   [

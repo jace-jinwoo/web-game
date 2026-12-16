@@ -58,9 +58,9 @@ npm run dev      # http://localhost:3000
 - 네이버 소유 확인 파일: `public/naver31fe95b8c53d5394d78b87c620d0f5a2.html` (지우지 마세요)
 - 구조화 데이터: WebSite·Organization(전 페이지), ItemList·FAQPage(홈), VideoGame·HowTo·FAQPage·BreadcrumbList(게임)
 - 콘텐츠를 고치면 `lib/seo.ts` 의 `CONTENT_UPDATED` 날짜도 바꿔 주세요.
-- 배포: Vercel (운영 주소 https://minigame.jshowcase.com). main 에 올리면 자동 배포돼요.
-- Vercel 환경 변수(선택): `NEXT_PUBLIC_SITE_URL`(주소를 바꿀 때만), `NEXT_PUBLIC_NAVER_VERIFICATION`, `NEXT_PUBLIC_BING_VERIFICATION`
-- 미리보기 배포(preview)는 자동으로 noindex 처리되고, 운영 배포의 `*.vercel.app` 주소와 옛 Netlify 주소는 운영 도메인으로 301 이동해요.
+- 배포: Cloudflare Workers 무료 플랜(정적 자산, 상업적 이용 가능). main 에 올리면 Workers Builds 가 `pnpm run build` → `npx wrangler deploy` 로 자동 배포해요. 설정은 `wrangler.jsonc`, 보안 헤더는 `public/_headers`, 네이버 소유 확인은 `worker/index.ts`.
+- 빌드 환경 변수(선택): `NEXT_PUBLIC_SITE_URL`(주소를 바꿀 때만), `NEXT_PUBLIC_NAVER_VERIFICATION`, `NEXT_PUBLIC_BING_VERIFICATION`, `NEXT_PUBLIC_NOINDEX=1`(시험 빌드)
+- `*.workers.dev` 미리보기 주소는 noindex, 옛 Netlify 주소는 운영 도메인으로 301 이동해요.
 
 ## 애드센스·콘텐츠 운영 메모
 
@@ -68,5 +68,7 @@ npm run dev      # http://localhost:3000
 - 게임별 검색 제목: `lib/seo.ts` 의 `SEO_TITLES`, 공유 이미지: `public/og/<slug>.png` (`scripts/make-og.py` 로 다시 만들 수 있어요)
 - 필수 페이지: `/about`, `/contact`, `/privacy`(구글 광고·쿠키 고지), `/terms` — 모든 페이지 푸터에 링크
 - 광고 자리: `components/AdSlot.tsx` (설명 글 중간·끝, 홈 게임 목록 아래). 게임 판·조작 버튼 근처에는 두지 않아요.
-  Vercel 환경 변수 `NEXT_PUBLIC_ADS_ENABLED=1` 전에는 화면에 아무것도 그리지 않아요.
-- Vercel 환경 변수(선택): `NEXT_PUBLIC_CONTACT_EMAIL` 을 넣으면 문의·개인정보 페이지에 이메일이 표시돼요.
+  빌드 환경 변수 `NEXT_PUBLIC_ADS_ENABLED=1` 전에는 화면에 아무것도 그리지 않아요.
+- 문의: `contact@jshowcase.com` (Cloudflare 이메일 라우팅으로 운영자 메일함에 전달)
+- 방문 통계: Cloudflare Web Analytics(쿠키 없음), 토큰은 `lib/seo.ts` 의 `CF_BEACON_TOKEN`
+- 재방문 기능(로그인 없음, 기기 저장): 오늘의 스도쿠·초성퀴즈(날짜 시드), 연속 기록, `/my` 내 기록·백업 코드 (`lib/daily.ts`)

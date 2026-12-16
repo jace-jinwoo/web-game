@@ -24,6 +24,8 @@ const AI_AND_SEARCH_BOTS = [
   "DuckAssistBot",
 ];
 
+export const dynamic = "force-static";
+
 export default function robots(): MetadataRoute.Robots {
   if (!IS_PRODUCTION) {
     return { rules: { userAgent: "*", disallow: "/" } };

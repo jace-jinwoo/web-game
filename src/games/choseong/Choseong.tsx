@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ShareButton from "../../../components/ShareButton";
 import type { FormEvent } from "react";
 import { CHOSEONG_ITEMS, type ChoseongItem } from "./data";
 import { isCorrect, toChoseong } from "./logic";
 import { pickUnseen } from "../../../lib/seen";
+import { mulberry32, shuffleWith } from "../../../lib/rng";
+import { dailySeed, getDaily, saveDaily, todayKST } from "../../../lib/daily";
 
 const ROUNDS = 10;
 const SEEN_KEY = "minigames:choseong:seen";
@@ -26,9 +28,29 @@ export default function Choseong() {
   const [marks, setMarks] = useState<Mark[]>([]);
   const [shake, setShake] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  /** 오늘의 초성퀴즈: 날짜마다 모두에게 같은 10문제 */
+  const [daily, setDaily] = useState(false);
+  const [todayDone, setTodayDone] = useState<Record<string, number | string> | null>(null);
+  useEffect(() => {
+    setTodayDone(getDaily("choseong"));
+    if (window.location.hash === "#daily" && !getDaily("choseong")) start(true);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const start = () => {
-    setQuiz(pickUnseen(CHOSEONG_ITEMS, (it) => it.answer, ROUNDS, SEEN_KEY));
+  // 오늘의 초성퀴즈를 끝내면 오늘 결과로 저장해요 (하루 한 번)
+  useEffect(() => {
+    if (phase !== "done" || !daily || getDaily("choseong")) return;
+    const result = { score, ok: marks.filter((m) => m === "ok").length };
+    saveDaily("choseong", result);
+    setTodayDone(result);
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const start = (isDaily = false) => {
+    setDaily(isDaily);
+    setQuiz(
+      isDaily
+        ? shuffleWith(CHOSEONG_ITEMS, mulberry32(dailySeed(todayKST(), "choseong"))).slice(0, ROUNDS)
+        : pickUnseen(CHOSEONG_ITEMS, (it) => it.answer, ROUNDS, SEEN_KEY),
+    );
     setIdx(0);
     setScore(0);
     setMarks([]);
@@ -85,10 +107,17 @@ export default function Choseong() {
           <br />
           힌트를 쓰거나 틀리면 점수가 줄어요. (문제 {CHOSEONG_ITEMS.length}개 중에서 출제)
         </p>
-        <div>
-          <button className="btn primary" onClick={start}>
+        <div className="row" style={{ justifyContent: "center" }}>
+          <button className="btn primary" onClick={() => start(false)}>
             게임 시작
           </button>
+          {todayDone ? (
+            <span className="muted">📅 오늘의 초성퀴즈 완료 · {String(todayDone.score)}점</span>
+          ) : (
+            <button className="btn" onClick={() => start(true)}>
+              📅 오늘의 초성퀴즈
+            </button>
+          )}
         </div>
       </div>
     );
@@ -96,6 +125,7 @@ export default function Choseong() {
 
   if (phase === "done") {
     const ok = marks.filter((m) => m === "ok").length;
+
     return (
       <div className="result">
         <h2>
@@ -112,10 +142,10 @@ export default function Choseong() {
           ))}
         </div>
         <div className="row" style={{ justifyContent: "center" }}>
-          <button className="btn primary" onClick={start}>
+          <button className="btn primary" onClick={() => start(false)}>
             다시 하기
           </button>
-          <ShareButton text={`초성퀴즈 ${score}점! (${ROUNDS}문제 중 ${ok}문제 정답) ${marks.map((m) => (m === "ok" ? "⭕" : m === "skip" ? "➖" : "❌")).join("")}`} path="/choseong" />
+          <ShareButton text={`${daily ? `📅 ${todayKST()} 오늘의 ` : ""}초성퀴즈 ${score}점! (${ROUNDS}문제 중 ${ok}문제 정답) ${marks.map((m) => (m === "ok" ? "⭕" : m === "skip" ? "➖" : "❌")).join("")}`} path={daily ? "/choseong#daily" : "/choseong"} />
         </div>
       </div>
     );

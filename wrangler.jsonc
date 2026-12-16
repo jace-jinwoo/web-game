@@ -1,0 +1,16 @@
+{
+  // Cloudflare Workers 무료 플랜 배포 설정 (상업적 이용 가능)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "web-game",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // 네이버 확인 요청만 워커 코드가 처리하고, 나머지는 정적 파일로 바로 응답 (무료·무제한)
+    "run_worker_first": ["/naver*"]
+  },
+  "observability": { "enabled": true }
+}

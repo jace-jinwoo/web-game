@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useBest } from "../../../lib/useBest";
 import ShareButton from "../../../components/ShareButton";
+import { dailySeed, getDaily, saveDaily, todayKST } from "../../../lib/daily";
 import { conflicts, isComplete, makePuzzle, peers, type Grid, type Level } from "./logic";
 
 const LEVELS: { key: Level; label: string }[] = [
@@ -11,32 +12,37 @@ const LEVELS: { key: Level; label: string }[] = [
   { key: "hard", label: "어려움" },
 ];
 
-type State = { level: Level; puzzle: Grid; solution: Grid; cur: Grid };
+/** 난이도 3가지 + 오늘의 퍼즐(날짜마다 모두에게 같은 '보통' 판) */
+type Mode = Level | "daily";
+type State = { mode: Mode; level: Level; date: string; puzzle: Grid; solution: Grid; cur: Grid };
 
 type Saved = State & { seconds: number; hints: number };
 
-/** 난이도마다 풀던 판을 따로 저장해요. 새로고침하거나 다른 난이도를 다녀와도 이어서 풀 수 있어요. */
-const SAVE_KEY = (level: Level) => `minigames:sudoku:save:${level}`;
+/** 모드마다 풀던 판을 따로 저장해요. 새로고침하거나 다른 난이도를 다녀와도 이어서 풀 수 있어요. */
+const SAVE_KEY = (mode: Mode) => `minigames:sudoku:save:${mode}`;
 const LAST_LEVEL_KEY = "minigames:sudoku:level";
+const isMode = (v: unknown): v is Mode => v === "easy" || v === "normal" || v === "hard" || v === "daily";
 
-function loadSaved(level: Level): Saved | null {
+function loadSaved(mode: Mode): Saved | null {
   try {
-    const raw = window.localStorage.getItem(SAVE_KEY(level));
+    const raw = window.localStorage.getItem(SAVE_KEY(mode));
     if (!raw) return null;
     const v = JSON.parse(raw) as Saved;
     const okGrid = (g: unknown) => Array.isArray(g) && g.length === 81 && g.every((n) => Number.isInteger(n) && n >= 0 && n <= 9);
-    if (v.level !== level || !okGrid(v.puzzle) || !okGrid(v.solution) || !okGrid(v.cur)) return null;
-    return v;
+    const savedMode = v.mode ?? v.level; // 이전 버전 저장분 호환
+    if (savedMode !== mode || !okGrid(v.puzzle) || !okGrid(v.solution) || !okGrid(v.cur)) return null;
+    if (mode === "daily" && v.date !== todayKST()) return null; // 지난 날의 오늘의 퍼즐은 버려요
+    return { ...v, mode, level: mode === "daily" ? "normal" : mode, date: v.date ?? todayKST() };
   } catch {
     return null;
   }
 }
 
-function writeSave(v: Saved | null, level: Level) {
+function writeSave(v: Saved | null, mode: Mode) {
   try {
-    if (v) window.localStorage.setItem(SAVE_KEY(level), JSON.stringify(v));
-    else window.localStorage.removeItem(SAVE_KEY(level));
-    window.localStorage.setItem(LAST_LEVEL_KEY, level);
+    if (v) window.localStorage.setItem(SAVE_KEY(mode), JSON.stringify(v));
+    else window.localStorage.removeItem(SAVE_KEY(mode));
+    window.localStorage.setItem(LAST_LEVEL_KEY, mode);
   } catch {
     /* 저장소를 못 쓰는 환경에서는 저장 없이 진행 */
   }
@@ -51,47 +57,69 @@ export default function Sudoku() {
   const [hints, setHints] = useState(0);
   const [won, setWon] = useState(false);
   const [resumed, setResumed] = useState(false);
+  /** 오늘의 퍼즐을 이미 끝낸 상태로 열었는지 */
+  const [dailyDone, setDailyDone] = useState(false);
   const { best, submit } = useBest(`minigames:sudoku:best:${state?.level ?? "easy"}`, "min");
 
   /** fresh 가 아니면 저장된 판을 이어서 풀어요. */
-  const start = (level: Level, fresh = false) => {
-    const saved = fresh ? null : loadSaved(level);
+  const start = (mode: Mode, fresh = false) => {
+    const level: Level = mode === "daily" ? "normal" : mode;
+    const date = todayKST();
+    const make = () => (mode === "daily" ? makePuzzle("normal", dailySeed(date, "sudoku")) : makePuzzle(level));
+    setSel(null);
+    setDailyDone(false);
+    if (mode === "daily" && !fresh) {
+      const done = getDaily("sudoku", date);
+      if (done) {
+        const { puzzle, solution } = make();
+        setState({ mode, level, date, puzzle, solution, cur: [...solution] });
+        setSeconds(Number(done.seconds) || 0);
+        setHints(Number(done.hints) || 0);
+        setResumed(false);
+        setDailyDone(true);
+        setWon(true);
+        return;
+      }
+    }
+    const saved = fresh ? null : loadSaved(mode);
     if (saved) {
-      setState({ level, puzzle: saved.puzzle, solution: saved.solution, cur: saved.cur });
+      setState({ mode, level, date: saved.date, puzzle: saved.puzzle, solution: saved.solution, cur: saved.cur });
       setSeconds(saved.seconds);
       setHints(saved.hints);
       setResumed(saved.cur.some((v, i) => v !== saved.puzzle[i]));
     } else {
-      const { puzzle, solution } = makePuzzle(level);
-      setState({ level, puzzle, solution, cur: [...puzzle] });
+      const { puzzle, solution } = make();
+      setState({ mode, level, date, puzzle, solution, cur: [...puzzle] });
       setSeconds(0);
       setHints(0);
       setResumed(false);
     }
-    setSel(null);
     setWon(false);
   };
 
   useEffect(() => {
-    let level: Level = "easy";
+    let mode: Mode = "easy";
     try {
-      const v = window.localStorage.getItem(LAST_LEVEL_KEY);
-      if (v === "easy" || v === "normal" || v === "hard") level = v;
+      // 주소가 /sudoku#daily 이면 오늘의 퍼즐로 열어요 (홈 화면의 '오늘의 도전' 링크)
+      const v = window.location.hash === "#daily" ? "daily" : window.localStorage.getItem(LAST_LEVEL_KEY);
+      if (isMode(v)) mode = v;
     } catch {
       /* 무시 */
     }
-    start(level);
+    start(mode);
   }, []);
 
   // 풀던 판 자동 저장 (끝난 판은 지워요)
   useEffect(() => {
-    if (!state) return;
-    writeSave(won ? null : { ...state, seconds, hints }, state.level);
-  }, [state, seconds, hints, won]);
+    if (!state || dailyDone) return;
+    writeSave(won ? null : { ...state, seconds, hints }, state.mode);
+  }, [state, seconds, hints, won, dailyDone]);
 
-  // 힌트 없이 푼 기록만 최고 기록으로 남겨요
+  // 끝냈을 때: 힌트 없이 푼 기록만 최고 기록으로, 오늘의 퍼즐이면 오늘 결과로 남겨요
   useEffect(() => {
-    if (won && hints === 0) submit(seconds);
+    if (!won || !state || dailyDone) return;
+    if (hints === 0) submit(seconds);
+    if (state.mode === "daily" && !getDaily("sudoku", state.date)) saveDaily("sudoku", { seconds, hints });
   }, [won]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -153,10 +181,13 @@ export default function Sudoku() {
     <div className="stack">
       <div className="tabs" style={{ marginBottom: 0 }}>
         {LEVELS.map((l) => (
-          <button key={l.key} className={`tab ${state.level === l.key ? "on" : ""}`} onClick={() => start(l.key)}>
+          <button key={l.key} className={`tab ${state.mode === l.key ? "on" : ""}`} onClick={() => start(l.key)}>
             {l.label}
           </button>
         ))}
+        <button className={`tab ${state.mode === "daily" ? "on" : ""}`} onClick={() => start("daily")}>
+          📅 오늘의 퍼즐
+        </button>
       </div>
 
       <div className="stats">
@@ -201,16 +232,30 @@ export default function Sudoku() {
 
       {won ? (
         <div className="result">
-          <h2>🎉 스도쿠 완성!</h2>
+          <h2>{state.mode === "daily" ? `📅 ${state.date} 오늘의 퍼즐 완료!` : "🎉 스도쿠 완성!"}</h2>
           <p className="muted">
             {fmt(seconds)} 걸렸고 힌트는 {hints}번 썼어요.
-            {hints === 0 && best === seconds ? " 🏆 최고 기록!" : hints > 0 ? " (힌트 없이 풀면 최고 기록에 남아요)" : ""}
+            {hints === 0 && best === seconds && !dailyDone ? " 🏆 최고 기록!" : hints > 0 ? " (힌트 없이 풀면 최고 기록에 남아요)" : ""}
           </p>
+          {state.mode === "daily" && <p className="muted" style={{ margin: 0 }}>오늘의 퍼즐은 모두에게 같은 판이에요. 내일 새 퍼즐이 나와요.</p>}
           <div className="row" style={{ justifyContent: "center" }}>
-            <button className="btn primary" onClick={() => start(state.level, true)}>
-              새 퍼즐
-            </button>
-            <ShareButton text={`스도쿠(${LEVELS.find((l) => l.key === state.level)?.label}) ${fmt(seconds)}에 풀었어요! 힌트 ${hints}번`} path="/sudoku" />
+            {state.mode === "daily" ? (
+              <button className="btn primary" onClick={() => start("normal")}>
+                보통 난이도 더 풀기
+              </button>
+            ) : (
+              <button className="btn primary" onClick={() => start(state.mode, true)}>
+                새 퍼즐
+              </button>
+            )}
+            <ShareButton
+              text={
+                state.mode === "daily"
+                  ? `📅 ${state.date} 오늘의 스도쿠 ${fmt(seconds)}에 풀었어요! 힌트 ${hints}번. 같은 판으로 겨뤄 볼래?`
+                  : `스도쿠(${LEVELS.find((l) => l.key === state.level)?.label}) ${fmt(seconds)}에 풀었어요! 힌트 ${hints}번`
+              }
+              path={state.mode === "daily" ? "/sudoku#daily" : "/sudoku"}
+            />
           </div>
         </div>
       ) : (
@@ -230,8 +275,8 @@ export default function Sudoku() {
             <button className="btn small" onClick={hint}>
               💡 힌트
             </button>
-            <button className="btn small" onClick={() => start(state.level, true)}>
-              🔄 새 퍼즐
+            <button className="btn small" onClick={() => start(state.mode, true)}>
+              {state.mode === "daily" ? "↺ 처음부터" : "🔄 새 퍼즐"}
             </button>
           </div>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>
