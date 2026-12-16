@@ -61,3 +61,12 @@ npm run dev      # http://localhost:3000
 - 배포: Vercel (운영 주소 https://minigame.jshowcase.com). main 에 올리면 자동 배포돼요.
 - Vercel 환경 변수(선택): `NEXT_PUBLIC_SITE_URL`(주소를 바꿀 때만), `NEXT_PUBLIC_NAVER_VERIFICATION`, `NEXT_PUBLIC_BING_VERIFICATION`
 - 미리보기 배포(preview)는 자동으로 noindex 처리되고, 운영 배포의 `*.vercel.app` 주소와 옛 Netlify 주소는 운영 도메인으로 301 이동해요.
+
+## 애드센스·콘텐츠 운영 메모
+
+- 게임별 설명: 기본 안내 `lib/seoContent.ts` + 심화(조작법·배경·전략·FAQ·추천) `lib/gameDetails.ts`
+- 게임별 검색 제목: `lib/seo.ts` 의 `SEO_TITLES`, 공유 이미지: `public/og/<slug>.png` (`scripts/make-og.py` 로 다시 만들 수 있어요)
+- 필수 페이지: `/about`, `/contact`, `/privacy`(구글 광고·쿠키 고지), `/terms` — 모든 페이지 푸터에 링크
+- 광고 자리: `components/AdSlot.tsx` (설명 글 중간·끝, 홈 게임 목록 아래). 게임 판·조작 버튼 근처에는 두지 않아요.
+  Vercel 환경 변수 `NEXT_PUBLIC_ADS_ENABLED=1` 전에는 화면에 아무것도 그리지 않아요.
+- Vercel 환경 변수(선택): `NEXT_PUBLIC_CONTACT_EMAIL` 을 넣으면 문의·개인정보 페이지에 이메일이 표시돼요.

@@ -1,32 +1,75 @@
 import type { Metadata } from "next";
-import { pageMetadata, SITE_NAME } from "../../lib/seo";
+import Link from "next/link";
+import { CONTACT_EMAIL, POLICY_DATE, SITE_NAME, pageMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = pageMetadata("/privacy", "개인정보처리방침", `${SITE_NAME}의 개인정보 처리, 쿠키와 광고(구글 애드센스) 이용에 관한 안내예요.`);
+export const metadata: Metadata = pageMetadata(
+  "/privacy",
+  "개인정보처리방침",
+  `${SITE_NAME}의 개인정보 처리, 브라우저 저장소, 구글 애드센스 광고와 쿠키 이용, 맞춤 광고 거부 방법을 안내해요.`,
+);
 
 export default function Privacy() {
   return (
     <main className="container">
       <article className="guide">
         <h1>개인정보처리방침</h1>
-        <p>{SITE_NAME}(이하 "사이트")는 이용자의 개인정보를 소중히 다루며, 아래와 같이 안내해요.</p>
-        <h2>수집하는 정보</h2>
-        <p>사이트는 회원가입이 없으며, 이름·연락처 등 개인정보를 직접 수집하지 않아요.</p>
-        <h2>브라우저 저장소</h2>
         <p>
-          최고 기록, 전적 등은 이용자 기기의 브라우저 저장소(localStorage)에만 저장되고 서버로 전송되지 않아요. 브라우저
-          설정에서 언제든 삭제할 수 있어요.
+          {SITE_NAME}(이하 &quot;사이트&quot;)는 이용자의 개인정보를 소중히 여기며, 「개인정보 보호법」 등 관련 법령을 지켜요.
+          이 방침은 사이트가 어떤 정보를 어떻게 다루는지 알려 드려요.
         </p>
-        <h2>광고와 쿠키</h2>
+        <h2>1. 수집하는 개인정보</h2>
         <p>
-          사이트는 구글 애드센스를 통해 광고를 표시할 수 있어요. 구글을 포함한 제3자 광고 업체는 쿠키를 사용해 이용자의
-          이전 방문 기록을 바탕으로 광고를 제공할 수 있어요. 이용자는{" "}
-          <a href="https://adssettings.google.com">구글 광고 설정</a>에서 맞춤 광고를 끄거나{" "}
-          <a href="https://www.aboutads.info">aboutads.info</a>에서 제3자 맞춤 광고를 거부할 수 있어요.
+          사이트는 회원가입이 없고, 이름·이메일·전화번호 같은 개인정보를 직접 입력받거나 수집하지 않아요. 다만 사이트를
+          운영하는 호스팅 서비스(Vercel)는 보안과 안정적인 운영을 위해 접속 IP 주소, 브라우저 종류, 접속 시간 같은 접속 기록을
+          자동으로 남길 수 있어요.
         </p>
-        <h2>문의</h2>
+        <h2>2. 브라우저 저장소(localStorage)</h2>
         <p>
-          방침에 관한 문의는 <a href="https://github.com/jace-jinwoo/web-game/issues">GitHub 이슈</a>로 남겨 주세요.
+          최고 기록, 전적, 최근에 푼 문제 같은 게임 정보는 이용자 기기의 브라우저 저장소에만 저장되고 서버로 전송되지 않아요.
+          브라우저 설정에서 사이트 데이터를 삭제하면 언제든 지울 수 있어요.
         </p>
+        <h2>3. 광고와 쿠키</h2>
+        <ul>
+          <li>사이트는 구글 애드센스를 통해 광고를 표시할 수 있어요.</li>
+          <li>
+            구글을 포함한 제3자 광고 업체는 쿠키를 사용해 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를
+            게재할 수 있어요.
+          </li>
+          <li>
+            구글은 광고 쿠키를 사용해 이용자의 이 사이트 및 인터넷의 다른 사이트 방문 기록에 기반한 광고를 이용자에게 제공할 수
+            있어요.
+          </li>
+          <li>
+            이용자는 <a href="https://adssettings.google.com">구글 광고 설정</a>에서 맞춤 광고를 끌 수 있고,{" "}
+            <a href="https://www.aboutads.info/choices/">www.aboutads.info</a>에서 제3자 업체의 맞춤 광고 쿠키를 거부할 수
+            있어요.
+          </li>
+          <li>
+            구글이 광고에서 정보를 사용하는 방식은{" "}
+            <a href="https://policies.google.com/technologies/partner-sites">구글 파트너 사이트 정책</a>에서 확인할 수 있어요.
+          </li>
+          <li>브라우저 설정에서 쿠키를 거부하거나 삭제할 수 있어요. 쿠키를 거부해도 게임은 그대로 이용할 수 있어요.</li>
+        </ul>
+        <h2>4. 개인정보의 제3자 제공</h2>
+        <p>사이트는 이용자의 개인정보를 직접 보관하지 않으므로, 제3자에게 제공하거나 판매하지 않아요.</p>
+        <h2>5. 아동의 개인정보</h2>
+        <p>사이트는 만 14세 미만 아동을 포함한 누구의 개인정보도 직접 수집하지 않아요.</p>
+        <h2>6. 문의</h2>
+        <p>
+          개인정보에 관한 문의는{" "}
+          {CONTACT_EMAIL ? (
+            <>
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> 또는{" "}
+            </>
+          ) : null}
+          <Link href="/contact">문의하기</Link> 페이지의 방법으로 보내 주세요.
+        </p>
+        <h2>7. 방침 변경</h2>
+        <p>
+          이 방침을 바꿀 때는 이 페이지에 바뀐 내용과 시행일을 알려요. 이용 조건은 <Link href="/terms">이용약관</Link>을
+          참고해 주세요.
+        </p>
+        <p className="muted small">시행일: {POLICY_DATE}</p>
       </article>
     </main>
   );

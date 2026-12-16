@@ -105,7 +105,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
         <footer className="site-footer">
-          <Link href="/">{SITE_NAME}</Link> · <Link href="/about">사이트 소개</Link> · <Link href="/privacy">개인정보처리방침</Link>
+          <nav aria-label="사이트 정보">
+            <Link href="/">{SITE_NAME}</Link> · <Link href="/about">사이트 소개</Link> · <Link href="/contact">문의하기</Link> ·{" "}
+            <Link href="/privacy">개인정보처리방침</Link> · <Link href="/terms">이용약관</Link>
+          </nav>
+          <p>© {new Date().getFullYear()} {SITE_NAME} · 설치·가입 없는 무료 온라인 미니게임</p>
         </footer>
       </body>
     </html>

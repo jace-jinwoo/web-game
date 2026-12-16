@@ -1,5 +1,6 @@
 import { GAMES } from "./games";
 import { GROUPS, GUIDES, HOME_FAQ } from "./seoContent";
+import { DETAILS } from "./gameDetails";
 import { CONTENT_UPDATED, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./seo";
 
 /**
@@ -39,7 +40,9 @@ export function llmsTxt(): string {
     "",
     `- [게임별 규칙·공략·자주 묻는 질문 전체](${SITE_URL}/llms-full.txt)`,
     `- [사이트 소개](${SITE_URL}/about)`,
+    `- [문의하기](${SITE_URL}/contact)`,
     `- [개인정보처리방침](${SITE_URL}/privacy)`,
+    `- [이용약관](${SITE_URL}/terms)`,
     "",
   );
   return lines.join("\n");
@@ -55,12 +58,17 @@ export function llmsFullTxt(): string {
     if (guide) lines.push(`- 분류: ${GROUPS[guide.group].title}`);
     lines.push(`- 한 줄 소개: ${g.tagline}`, `- 콘텐츠: ${g.variety}`, `- 조작: ${g.howto}`, "");
     if (!guide) continue;
-    lines.push(guide.intro, "", "### 하는 방법", "");
+    const d = DETAILS[g.slug];
+    lines.push(guide.intro, "", ...(d ? d.background.flatMap((p) => [p, ""]) : []), "### 하는 방법", "");
     guide.steps.forEach((s, i) => lines.push(`${i + 1}. ${s}`));
+    if (d) {
+      lines.push("", "### 조작법", "", ...d.controls.pc.map((t) => `- PC: ${t}`), ...d.controls.mobile.map((t) => `- 모바일: ${t}`));
+    }
     lines.push("", "### 공략 팁", "");
-    guide.tips.forEach((t) => lines.push(`- ${t}`));
+    [...guide.tips, ...(d?.strategy ?? [])].forEach((t) => lines.push(`- ${t}`));
+    if (d) lines.push("", `추천 대상: ${d.goodFor}`);
     lines.push("", "### 자주 묻는 질문", "");
-    for (const [q, a] of guide.faq) lines.push(`- **${q}** ${a}`);
+    for (const [q, a] of [...guide.faq, ...(d?.faq ?? [])]) lines.push(`- **${q}** ${a}`);
     lines.push("");
   }
   return lines.join("\n");
