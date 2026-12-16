@@ -3,7 +3,7 @@ import { GAMES } from "../lib/games";
 import type { GameMeta } from "../lib/games";
 import { DETAILS } from "../lib/gameDetails";
 import { GROUPS, GUIDES } from "../lib/seoContent";
-import { CONTENT_UPDATED, SITE_NAME, SITE_URL, ogImageFor } from "../lib/seo";
+import { AUTHOR, CONTENT_UPDATED, SITE_NAME, SITE_URL, ogImageFor } from "../lib/seo";
 import AdSlot from "./AdSlot";
 
 /** 게임 화면 아래에 붙는, 검색엔진과 사람이 모두 읽는 설명 글 (서버에서 그려져요) */
@@ -54,6 +54,8 @@ export default function GameGuide({ game }: { game: GameMeta }) {
         isAccessibleForFree: true,
         dateModified: CONTENT_UPDATED,
         offers: { "@type": "Offer", price: "0", priceCurrency: "KRW", availability: "https://schema.org/InStock" },
+        author: { "@type": "Person", name: AUTHOR, url: `${SITE_URL}/about` },
+        creator: { "@type": "Person", name: AUTHOR },
         publisher: { "@id": `${SITE_URL}/#organization` },
         isPartOf: { "@id": `${SITE_URL}/#website` },
       },

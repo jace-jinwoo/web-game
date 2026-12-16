@@ -57,7 +57,7 @@ export default function Terms() {
           방법으로 보내 주세요.
         </p>
         <p className="muted small">
-          운영: {COMPANY.name} · 사업자등록번호 {COMPANY.bizNo} · 시행일: {POLICY_DATE}
+          회사: {COMPANY.name} | 사업자등록번호: {COMPANY.bizNo} | 시행일: {POLICY_DATE}
         </p>
       </article>
     </main>

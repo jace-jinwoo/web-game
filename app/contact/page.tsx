@@ -28,7 +28,7 @@ export default function Contact() {
         </ul>
         <h2>운영 회사</h2>
         <ul>
-          <li>상호: {COMPANY.name}</li>
+          <li>회사: {COMPANY.name}</li>
           <li>사업자등록번호: {COMPANY.bizNo}</li>
         </ul>
         <h2>오류를 제보할 때 알려 주시면 좋은 정보</h2>

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import "./globals.css";
 import {
+  AUTHOR,
   CF_BEACON_TOKEN,
   COMPANY,
   EXTRA_VERIFICATION,
@@ -53,8 +54,8 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  authors: [{ name: COMPANY.name, url: SITE_URL }],
-  creator: COMPANY.name,
+  authors: [{ name: AUTHOR, url: `${SITE_URL}/about` }],
+  creator: AUTHOR,
   publisher: COMPANY.name,
   keywords: SITE_KEYWORDS,
   icons: {
@@ -123,7 +124,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/privacy">개인정보처리방침</Link> · <Link href="/terms">이용약관</Link>
           </nav>
           <p className="company">
-            상호 {COMPANY.name} · 사업자등록번호 {COMPANY.bizNo} · 연락처 <a href={`tel:${COMPANY.phone}`}>{COMPANY.phone}</a> · 이메일{" "}
+            회사: {COMPANY.name} | 사업자등록번호: {COMPANY.bizNo} | 연락처: <a href={`tel:${COMPANY.phone}`}>{COMPANY.phone}</a> | 이메일:{" "}
             <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
           </p>
           <p>{COMPANY.copyright}</p>
