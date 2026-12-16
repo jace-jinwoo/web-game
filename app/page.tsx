@@ -4,6 +4,7 @@ import { GAMES } from "../lib/games";
 import { GROUPS, GUIDES, HOME_FAQ } from "../lib/seoContent";
 import { SITE_NAME, SITE_URL } from "../lib/seo";
 import AdSlot from "../components/AdSlot";
+import TodayPanel from "../components/TodayPanel";
 
 /** 홈 화면 게임 목록 (검색 결과·AI 답변에서 "어떤 게임이 있나"를 바로 읽을 수 있게) */
 const listJsonLd = {
@@ -32,6 +33,8 @@ export default function Home() {
           한 화면에 게임 하나, 쉬는 시간에 부담 없이 놀아 보세요.
         </p>
       </header>
+
+      <TodayPanel />
 
       <nav className="menu-grid" aria-label="게임 메뉴">
         {GAMES.map((g, i) => (

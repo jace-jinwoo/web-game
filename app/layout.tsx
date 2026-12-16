@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import "./globals.css";
 import {
+  CF_BEACON_TOKEN,
   EXTRA_VERIFICATION,
   IS_PRODUCTION,
   OG_IMAGE,
@@ -104,9 +105,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
+        {CF_BEACON_TOKEN && (
+          // 쿠키 없는 방문 통계 (Cloudflare Web Analytics)
+          <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })} />
+        )}
         <footer className="site-footer">
           <nav aria-label="사이트 정보">
-            <Link href="/">{SITE_NAME}</Link> · <Link href="/about">사이트 소개</Link> · <Link href="/contact">문의하기</Link> ·{" "}
+            <Link href="/">{SITE_NAME}</Link> · <Link href="/my">내 기록</Link> · <Link href="/about">사이트 소개</Link> · <Link href="/contact">문의하기</Link> ·{" "}
             <Link href="/privacy">개인정보처리방침</Link> · <Link href="/terms">이용약관</Link>
           </nav>
           <p>© {new Date().getFullYear()} {SITE_NAME} · 설치·가입 없는 무료 온라인 미니게임</p>

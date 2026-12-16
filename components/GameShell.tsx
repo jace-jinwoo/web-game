@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { GameMeta } from "../lib/games";
 import { GROUPS, GUIDES } from "../lib/seoContent";
 import GameGuide from "./GameGuide";
+import PlayTracker from "./PlayTracker";
 
 export default function GameShell({
   game,
@@ -37,6 +38,7 @@ export default function GameShell({
       <section className="shell-body" aria-label={`${game.title} 게임 화면`}>
         {children}
       </section>
+      <PlayTracker slug={game.slug} />
       <GameGuide game={game} />
     </main>
   );

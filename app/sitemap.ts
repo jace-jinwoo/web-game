@@ -3,6 +3,8 @@ import { GAMES } from "../lib/games";
 import { CONTENT_UPDATED, SITE_URL } from "../lib/seo";
 
 /** 게임 목록(lib/games.ts)에서 자동으로 만드는 사이트맵. 게임을 추가하면 저절로 들어가요. */
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date(CONTENT_UPDATED);
   return [
