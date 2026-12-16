@@ -69,6 +69,6 @@ npm run dev      # http://localhost:3000
 - 필수 페이지: `/about`, `/contact`, `/privacy`(구글 광고·쿠키 고지), `/terms` — 모든 페이지 푸터에 링크
 - 광고 자리: `components/AdSlot.tsx` (설명 글 중간·끝, 홈 게임 목록 아래). 게임 판·조작 버튼 근처에는 두지 않아요.
   빌드 환경 변수 `NEXT_PUBLIC_ADS_ENABLED=1` 전에는 화면에 아무것도 그리지 않아요.
-- 문의: `contact@jshowcase.com` (Cloudflare 이메일 라우팅으로 운영자 메일함에 전달)
+- 문의: `your.jmarketer@gmail.com` (`lib/seo.ts` 의 `CONTACT_EMAIL`), 만든 사람 표기 `AUTHOR`(Jace), 법적 운영 주체 `COMPANY`(히든히어)
 - 방문 통계: Cloudflare Web Analytics(쿠키 없음), 토큰은 `lib/seo.ts` 의 `CF_BEACON_TOKEN`
 - 재방문 기능(로그인 없음, 기기 저장): 오늘의 스도쿠·초성퀴즈(날짜 시드), 연속 기록, `/my` 내 기록·백업 코드 (`lib/daily.ts`)

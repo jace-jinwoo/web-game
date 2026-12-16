@@ -22,15 +22,18 @@ export const IS_PRODUCTION = process.env.NEXT_PUBLIC_NOINDEX !== "1";
 /** IndexNow 키 (public/<키>.txt 와 같아야 해요). 네이버·Bing 등에 새 주소를 바로 알릴 때 써요. */
 export const INDEXNOW_KEY = "2a4c684dcacc51947704f81042803d4f";
 
-/** 문의 이메일. Cloudflare 이메일 라우팅으로 운영자 메일함에 전달돼요(개인 주소는 공개되지 않아요). */
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "contact@jshowcase.com";
+/** 공개 문의 이메일 (빌드 환경 변수 NEXT_PUBLIC_CONTACT_EMAIL 로 바꿀 수 있어요) */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "your.jmarketer@gmail.com";
 
 /** Cloudflare Web Analytics 토큰 (쿠키 없는 방문 통계). 공개용 값이라 코드에 둬도 돼요. 비어 있으면 넣지 않아요. */
 export const CF_BEACON_TOKEN = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN ?? "";
 /** 운영 정책 시행일 */
 export const POLICY_DATE = "2026-12-16";
 
-/** 운영 회사 정보 (푸터·소개·약관·개인정보처리방침·구조화 데이터에 공통으로 써요) */
+/** 사이트를 만든 사람 (소개 글·필자·제작자 표기) */
+export const AUTHOR = "Jace";
+
+/** 법적 운영 주체 (푸터 사업자 정보·저작권·약관·개인정보처리방침·구조화 데이터 Organization) */
 export const COMPANY = {
   name: "히든히어",
   bizNo: "510-07-15090",
