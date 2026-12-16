@@ -5,7 +5,7 @@
  */
 import { readdirSync, writeFileSync } from "node:fs";
 
-const SITE = (process.env.SITE_URL || "https://stellular-pothos-6d79c8.netlify.app").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL || "https://minigame.jshowcase.com").replace(/\/$/, "");
 const host = new URL(SITE).host;
 const keyFile = readdirSync("public").find((f) => /^[a-f0-9]{32}\.txt$/.test(f));
 if (!keyFile) throw new Error("public/ 에 IndexNow 키 파일(<32자리>.txt)이 없어요.");
