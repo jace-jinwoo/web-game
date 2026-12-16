@@ -4,6 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import {
   CF_BEACON_TOKEN,
+  COMPANY,
   EXTRA_VERIFICATION,
   IS_PRODUCTION,
   OG_IMAGE,
@@ -33,9 +34,13 @@ const jsonLd = {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: PUBLISHER.name,
+      legalName: COMPANY.name,
       url: PUBLISHER.url,
       logo: { "@type": "ImageObject", url: PUBLISHER.logo, width: 512, height: 512 },
-      sameAs: PUBLISHER.sameAs,
+      email: COMPANY.email,
+      telephone: COMPANY.phone,
+      taxID: COMPANY.bizNo,
+      contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: COMPANY.email, telephone: COMPANY.phone, availableLanguage: "ko" },
     },
   ],
 };
@@ -48,6 +53,9 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  authors: [{ name: COMPANY.name, url: SITE_URL }],
+  creator: COMPANY.name,
+  publisher: COMPANY.name,
   keywords: SITE_KEYWORDS,
   icons: {
     icon: [
@@ -114,7 +122,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/">{SITE_NAME}</Link> · <Link href="/my">내 기록</Link> · <Link href="/about">사이트 소개</Link> · <Link href="/contact">문의하기</Link> ·{" "}
             <Link href="/privacy">개인정보처리방침</Link> · <Link href="/terms">이용약관</Link>
           </nav>
-          <p>© {new Date().getFullYear()} {SITE_NAME} · 설치·가입 없는 무료 온라인 미니게임</p>
+          <p className="company">
+            상호 {COMPANY.name} · 사업자등록번호 {COMPANY.bizNo} · 연락처 <a href={`tel:${COMPANY.phone}`}>{COMPANY.phone}</a> · 이메일{" "}
+            <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+          </p>
+          <p>{COMPANY.copyright}</p>
         </footer>
       </body>
     </html>

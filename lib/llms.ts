@@ -1,7 +1,7 @@
 import { GAMES } from "./games";
 import { GROUPS, GUIDES, HOME_FAQ } from "./seoContent";
 import { DETAILS } from "./gameDetails";
-import { CONTENT_UPDATED, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./seo";
+import { COMPANY, CONTENT_UPDATED, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./seo";
 
 /**
  * llms.txt (https://llmstxt.org) : ChatGPT·Claude·Perplexity 같은 AI 검색이 사이트를 빠르게 이해하도록
@@ -22,6 +22,7 @@ function header() {
     "- 기록 저장: 최고 기록과 전적은 이용자 기기의 브라우저에만 저장(서버 전송 없음)",
     `- 게임 수: ${GAMES.length}개`,
     `- 마지막 업데이트: ${CONTENT_UPDATED}`,
+    `- 운영: ${COMPANY.name} (사업자등록번호 ${COMPANY.bizNo}) · 문의 ${COMPANY.email}`,
     "",
   ];
 }

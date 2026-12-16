@@ -27,17 +27,23 @@ export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "contact@j
 
 /** Cloudflare Web Analytics 토큰 (쿠키 없는 방문 통계). 공개용 값이라 코드에 둬도 돼요. 비어 있으면 넣지 않아요. */
 export const CF_BEACON_TOKEN = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN ?? "";
-/** 오류 제보·문의 게시판 (GitHub 이슈) */
-export const CONTACT_ISSUES_URL = "https://github.com/jace-jinwoo/web-game/issues";
 /** 운영 정책 시행일 */
 export const POLICY_DATE = "2026-12-16";
 
+/** 운영 회사 정보 (푸터·소개·약관·개인정보처리방침·구조화 데이터에 공통으로 써요) */
+export const COMPANY = {
+  name: "히든히어",
+  bizNo: "510-07-15090",
+  phone: "010-5217-8664",
+  email: CONTACT_EMAIL,
+  copyright: "© 2026 히든히어. All rights reserved.",
+};
+
 /** 사이트 운영 주체 (구조화 데이터 publisher, E-E-A-T 신호) */
 export const PUBLISHER = {
-  name: SITE_NAME,
+  name: COMPANY.name,
   url: SITE_URL,
   logo: `${SITE_URL}/icon.png`,
-  sameAs: ["https://github.com/jace-jinwoo/web-game"],
 };
 
 /**
