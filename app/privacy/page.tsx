@@ -68,7 +68,7 @@ export default function Privacy() {
         <p>사이트는 만 14세 미만 아동을 포함한 누구의 개인정보도 직접 수집하지 않아요.</p>
         <h2>6. 개인정보 보호책임자 및 문의</h2>
         <ul>
-          <li>개인정보 보호책임자: {COMPANY.name}</li>
+          <li>개인정보 보호책임자: {COMPANY.name} (대표자 {COMPANY.ceo})</li>
           <li>
             이메일: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
           </li>
@@ -85,7 +85,9 @@ export default function Privacy() {
           이 방침을 바꿀 때는 이 페이지에 바뀐 내용과 시행일을 알려요. 이용 조건은 <Link href="/terms">이용약관</Link>을
           참고해 주세요.
         </p>
-        <p className="muted small">시행일: {POLICY_DATE}</p>
+        <p className="muted small">
+          회사: {COMPANY.name} | 대표자: {COMPANY.ceo} | 사업자등록번호: {COMPANY.bizNo} | 시행일: {POLICY_DATE}
+        </p>
       </article>
     </main>
   );
