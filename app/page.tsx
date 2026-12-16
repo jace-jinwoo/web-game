@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { GAMES } from "../lib/games";
 import { GROUPS, GUIDES, HOME_FAQ } from "../lib/seoContent";
 import { SITE_NAME, SITE_URL } from "../lib/seo";
+import AdSlot from "../components/AdSlot";
 
 /** 홈 화면 게임 목록 (검색 결과·AI 답변에서 "어떤 게임이 있나"를 바로 읽을 수 있게) */
 const listJsonLd = {
@@ -52,6 +53,8 @@ export default function Home() {
         ))}
       </nav>
 
+      <AdSlot id="home-below-menu" />
+
       <section className="guide" aria-label="미니게임 놀이터 소개">
         <h2>미니게임 놀이터는 어떤 곳인가요?</h2>
         <p>
@@ -60,7 +63,7 @@ export default function Home() {
           미니게임을 PC와 스마트폰에서 모두 할 수 있어요.
         </p>
         {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((k) => (
-          <div key={k}>
+          <div key={k} id={k}>
             <h2>{GROUPS[k].title}</h2>
             <p>{GROUPS[k].desc}</p>
             <ul className="guide-links">

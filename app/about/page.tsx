@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GAMES } from "../../lib/games";
-import { pageMetadata, SITE_NAME } from "../../lib/seo";
+import { GROUPS, GUIDES } from "../../lib/seoContent";
+import { CONTENT_UPDATED, SITE_NAME, pageMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = pageMetadata("/about", "사이트 소개", `${SITE_NAME}는 설치·가입 없이 브라우저에서 바로 즐기는 무료 온라인 미니게임 모음이에요. 운영 방침과 게임 구성을 소개합니다.`);
+export const metadata: Metadata = pageMetadata(
+  "/about",
+  "사이트 소개",
+  `${SITE_NAME}는 설치·가입 없이 브라우저에서 바로 즐기는 무료 온라인 미니게임 모음이에요. 만든 이유, 운영 방침, 게임 구성을 소개합니다.`,
+);
 
 export default function About() {
   return (
@@ -12,31 +17,49 @@ export default function About() {
         <h1>{SITE_NAME} 소개</h1>
         <p>
           {SITE_NAME}는 쉬는 시간에 부담 없이 한 판 할 수 있는 무료 온라인 미니게임을 모아 둔 사이트예요. 스도쿠, 오목,
-          리버시(오델로), 블록 쌓기, 벽돌깨기, 비행기 슈팅, 초성퀴즈, 낱말 크로스 등 {GAMES.length}가지 게임을 PC와
-          스마트폰 브라우저에서 바로 즐길 수 있어요.
+          리버시(오델로), 블록 쌓기, 벽돌깨기, 비행기 슈팅, 초성퀴즈, 낱말 크로스 등 {GAMES.length}가지 게임을 PC와 스마트폰
+          브라우저에서 바로 즐길 수 있어요.
         </p>
+        <h2>만든 이유</h2>
+        <p>
+          짧은 쉬는 시간에 게임 하나 하려고 앱을 설치하고 가입하는 일은 번거로워요. {SITE_NAME}는 주소 하나만 열면 바로
+          시작하고, 한 화면에 게임 하나만 집중할 수 있도록 만들었어요. 광고나 팝업이 게임을 가리지 않도록 화면 구성에도 신경 써요.
+        </p>
+        <h2>게임은 이렇게 만들어요</h2>
+        <ul>
+          <li>스도쿠·낱말 크로스·틀린그림찾기는 열 때마다 컴퓨터가 새 판을 만들어, 같은 문제를 외워서 풀 수 없어요.</li>
+          <li>스도쿠는 정답이 하나뿐인지, 색 채우기는 제한 횟수 안에 풀 수 있는지 자동으로 검사한 판만 보여 줘요.</li>
+          <li>초성퀴즈·행맨·딱 한마디·스무고개의 낱말과 문제는 직접 모으고 다듬은 데이터예요.</li>
+          <li>모든 게임에는 규칙, 조작법, 공략 팁, 자주 묻는 질문을 정리한 설명 글이 함께 있어요.</li>
+        </ul>
         <h2>운영 방침</h2>
         <ul>
           <li>모든 게임은 무료이고, 회원가입이나 앱 설치가 필요 없어요.</li>
           <li>최고 기록과 전적은 사용 중인 기기의 브라우저에만 저장돼요. 서버로 보내지 않아요.</li>
-          <li>퍼즐과 퀴즈는 열 때마다 새로 구성돼 반복해도 지루하지 않도록 만들어요.</li>
-          <li>사이트 운영 비용을 위해 구글 애드센스 광고가 표시될 수 있어요.</li>
+          <li>사이트 운영 비용을 위해 구글 애드센스 광고가 표시될 수 있으며, 게임 판과 조작 버튼에서 떨어진 곳에만 둬요.</li>
+          <li>오류 제보와 게임 제안을 받아 꾸준히 고치고 새 게임을 추가해요.</li>
         </ul>
-        <h2>문의·제안</h2>
-        <p>
-          오류 제보나 게임 제안은 <a href="https://github.com/jace-jinwoo/web-game/issues">GitHub 이슈</a>로 남겨 주세요.
-        </p>
         <h2>게임 목록</h2>
-        <ul className="guide-links">
-          {GAMES.map((g) => (
-            <li key={g.slug}>
-              <Link href={`/${g.slug}`}>
-                {g.emoji} {g.title}
-              </Link>{" "}
-              – {g.tagline}
-            </li>
-          ))}
-        </ul>
+        {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((k) => (
+          <div key={k}>
+            <h3>{GROUPS[k].title}</h3>
+            <ul className="guide-links">
+              {GAMES.filter((g) => GUIDES[g.slug]?.group === k).map((g) => (
+                <li key={g.slug}>
+                  <Link href={`/${g.slug}`}>
+                    {g.emoji} {g.title}
+                  </Link>{" "}
+                  – {g.tagline}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <h2>문의</h2>
+        <p>
+          오류 제보, 게임 제안, 제휴 문의는 <Link href="/contact">문의하기</Link> 페이지를 이용해 주세요.
+        </p>
+        <p className="muted small">최종 업데이트: {CONTENT_UPDATED}</p>
       </article>
     </main>
   );

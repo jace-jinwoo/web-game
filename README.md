@@ -53,9 +53,20 @@ npm run dev      # http://localhost:3000
 ## 검색 노출 (SEO·GEO·AEO)
 
 - 메타·공유 카드: `lib/seo.ts` (`gameMetadata`, `pageMetadata`), 게임 설명·FAQ: `lib/seoContent.ts`
-- 자동 생성: `/sitemap.xml`, `/robots.txt`(AI 크롤러 허용), `/llms.txt`·`/llms-full.txt`(AI 검색용 요약)
+- 자동 생성: `/sitemap.xml`, `/rss.xml`, `/robots.txt`(AI 크롤러 허용), `/llms.txt`·`/llms-full.txt`(AI 검색용 요약)
+- IndexNow: main 에 올리면 GitHub Actions(`.github/workflows/indexnow.yml`)가 배포 완료를 기다렸다가 네이버·Bing 에 sitemap 주소를 제출하고, 결과를 "IndexNow 제출 기록" 이슈에 남겨요. 키 파일은 `public/<키>.txt`.
+- 네이버 소유 확인 파일: `public/naver31fe95b8c53d5394d78b87c620d0f5a2.html` (지우지 마세요)
 - 구조화 데이터: WebSite·Organization(전 페이지), ItemList·FAQPage(홈), VideoGame·HowTo·FAQPage·BreadcrumbList(게임)
 - 콘텐츠를 고치면 `lib/seo.ts` 의 `CONTENT_UPDATED` 날짜도 바꿔 주세요.
 - 배포: Vercel (운영 주소 https://minigame.jshowcase.com). main 에 올리면 자동 배포돼요.
 - Vercel 환경 변수(선택): `NEXT_PUBLIC_SITE_URL`(주소를 바꿀 때만), `NEXT_PUBLIC_NAVER_VERIFICATION`, `NEXT_PUBLIC_BING_VERIFICATION`
 - 미리보기 배포(preview)는 자동으로 noindex 처리되고, 운영 배포의 `*.vercel.app` 주소와 옛 Netlify 주소는 운영 도메인으로 301 이동해요.
+
+## 애드센스·콘텐츠 운영 메모
+
+- 게임별 설명: 기본 안내 `lib/seoContent.ts` + 심화(조작법·배경·전략·FAQ·추천) `lib/gameDetails.ts`
+- 게임별 검색 제목: `lib/seo.ts` 의 `SEO_TITLES`, 공유 이미지: `public/og/<slug>.png` (`scripts/make-og.py` 로 다시 만들 수 있어요)
+- 필수 페이지: `/about`, `/contact`, `/privacy`(구글 광고·쿠키 고지), `/terms` — 모든 페이지 푸터에 링크
+- 광고 자리: `components/AdSlot.tsx` (설명 글 중간·끝, 홈 게임 목록 아래). 게임 판·조작 버튼 근처에는 두지 않아요.
+  Vercel 환경 변수 `NEXT_PUBLIC_ADS_ENABLED=1` 전에는 화면에 아무것도 그리지 않아요.
+- Vercel 환경 변수(선택): `NEXT_PUBLIC_CONTACT_EMAIL` 을 넣으면 문의·개인정보 페이지에 이메일이 표시돼요.
