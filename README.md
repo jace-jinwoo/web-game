@@ -56,5 +56,6 @@ npm run dev      # http://localhost:3000
 - 자동 생성: `/sitemap.xml`, `/robots.txt`(AI 크롤러 허용), `/llms.txt`·`/llms-full.txt`(AI 검색용 요약)
 - 구조화 데이터: WebSite·Organization(전 페이지), ItemList·FAQPage(홈), VideoGame·HowTo·FAQPage·BreadcrumbList(게임)
 - 콘텐츠를 고치면 `lib/seo.ts` 의 `CONTENT_UPDATED` 날짜도 바꿔 주세요.
-- Netlify 환경 변수: `NEXT_PUBLIC_SITE_URL`(도메인 연결 시), `NEXT_PUBLIC_NAVER_VERIFICATION`, `NEXT_PUBLIC_BING_VERIFICATION`
-- 미리보기 배포(deploy-preview)는 자동으로 noindex 처리돼요.
+- 배포: Vercel (운영 주소 https://minigame.jshowcase.com). main 에 올리면 자동 배포돼요.
+- Vercel 환경 변수(선택): `NEXT_PUBLIC_SITE_URL`(주소를 바꿀 때만), `NEXT_PUBLIC_NAVER_VERIFICATION`, `NEXT_PUBLIC_BING_VERIFICATION`
+- 미리보기 배포(preview)는 자동으로 noindex 처리되고, 운영 배포의 `*.vercel.app` 주소와 옛 Netlify 주소는 운영 도메인으로 301 이동해요.

@@ -9,17 +9,18 @@ export const SITE_TITLE = "미니게임 놀이터 – 무료 온라인 게임";
 export const SITE_DESCRIPTION =
   "설치·가입 없이 바로 즐기는 무료 온라인 미니게임 16종. 스도쿠, 오목, 리버시, 블록 쌓기, 벽돌깨기, 초성퀴즈 등을 PC·모바일에서 즐겨 보세요.";
 
-/** 사이트 주소. 도메인을 연결하면 Netlify 환경 변수 NEXT_PUBLIC_SITE_URL 로 바꿔 주세요. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://stellular-pothos-6d79c8.netlify.app").replace(/\/$/, "");
+/** 운영 도메인 (Vercel). 다른 주소로 바꿀 때만 Vercel 환경 변수 NEXT_PUBLIC_SITE_URL 을 쓰세요. */
+export const SITE_HOST = "minigame.jshowcase.com";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? `https://${SITE_HOST}`).replace(/\/$/, "");
 
 /** 콘텐츠를 마지막으로 크게 고친 날 (sitemap lastmod, 구조화 데이터 dateModified). 게임·설명을 고치면 같이 바꿔 주세요. */
 export const CONTENT_UPDATED = "2026-12-15";
 
 /**
- * 운영(프로덕션) 배포인지 여부. Netlify는 빌드 때 CONTEXT(production / deploy-preview / branch-deploy)를 넣어 줘요.
+ * 운영(프로덕션) 배포인지 여부. Vercel은 빌드 때 VERCEL_ENV(production / preview / development)를 넣어 줘요.
  * 미리보기 주소가 검색에 색인돼 중복 페이지가 되는 걸 막는 데 써요.
  */
-export const IS_PRODUCTION = !process.env.CONTEXT || process.env.CONTEXT === "production";
+export const IS_PRODUCTION = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : true;
 
 /** 사이트 운영 주체 (구조화 데이터 publisher, E-E-A-T 신호) */
 export const PUBLISHER = {
@@ -31,7 +32,7 @@ export const PUBLISHER = {
 
 /**
  * 검색엔진 소유 확인 코드. 네이버 서치어드바이저·빙 웹마스터 도구에서 받은 값을
- * Netlify 환경 변수 NEXT_PUBLIC_NAVER_VERIFICATION / NEXT_PUBLIC_BING_VERIFICATION 에 넣으면 메타 태그가 생겨요.
+ * Vercel 환경 변수 NEXT_PUBLIC_NAVER_VERIFICATION / NEXT_PUBLIC_BING_VERIFICATION 에 넣으면 메타 태그가 생겨요.
  */
 export const EXTRA_VERIFICATION: Record<string, string> = Object.fromEntries(
   [
