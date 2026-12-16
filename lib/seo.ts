@@ -36,6 +36,8 @@ export const AUTHOR = "Jace";
 /** 법적 운영 주체 (푸터 사업자 정보·저작권·약관·개인정보처리방침·구조화 데이터 Organization) */
 export const COMPANY = {
   name: "히든히어",
+  /** 대표자명: 사업자 정보·법적 고지 영역에만 표기 (본문 제작자 표기는 AUTHOR) */
+  ceo: "박진우",
   bizNo: "510-07-15090",
   phone: "010-5217-8664",
   email: CONTACT_EMAIL,

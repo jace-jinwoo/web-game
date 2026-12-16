@@ -124,7 +124,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/privacy">개인정보처리방침</Link> · <Link href="/terms">이용약관</Link>
           </nav>
           <p className="company">
-            회사: {COMPANY.name} | 사업자등록번호: {COMPANY.bizNo} | 연락처: <a href={`tel:${COMPANY.phone}`}>{COMPANY.phone}</a> | 이메일:{" "}
+            회사: {COMPANY.name} | 대표자: {COMPANY.ceo} | 사업자등록번호: {COMPANY.bizNo} | 연락처: <a href={`tel:${COMPANY.phone}`}>{COMPANY.phone}</a> | 이메일:{" "}
             <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
           </p>
           <p>{COMPANY.copyright}</p>
