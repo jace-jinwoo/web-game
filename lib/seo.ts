@@ -22,6 +22,9 @@ export const CONTENT_UPDATED = "2026-12-15";
  */
 export const IS_PRODUCTION = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : true;
 
+/** IndexNow 키 (public/<키>.txt 와 같아야 해요). 네이버·Bing 등에 새 주소를 바로 알릴 때 써요. */
+export const INDEXNOW_KEY = "2a4c684dcacc51947704f81042803d4f";
+
 /** 사이트 운영 주체 (구조화 데이터 publisher, E-E-A-T 신호) */
 export const PUBLISHER = {
   name: SITE_NAME,

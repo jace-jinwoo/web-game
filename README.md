@@ -53,7 +53,9 @@ npm run dev      # http://localhost:3000
 ## 검색 노출 (SEO·GEO·AEO)
 
 - 메타·공유 카드: `lib/seo.ts` (`gameMetadata`, `pageMetadata`), 게임 설명·FAQ: `lib/seoContent.ts`
-- 자동 생성: `/sitemap.xml`, `/robots.txt`(AI 크롤러 허용), `/llms.txt`·`/llms-full.txt`(AI 검색용 요약)
+- 자동 생성: `/sitemap.xml`, `/rss.xml`, `/robots.txt`(AI 크롤러 허용), `/llms.txt`·`/llms-full.txt`(AI 검색용 요약)
+- IndexNow: main 에 올리면 GitHub Actions(`.github/workflows/indexnow.yml`)가 배포 완료를 기다렸다가 네이버·Bing 에 sitemap 주소를 제출하고, 결과를 "IndexNow 제출 기록" 이슈에 남겨요. 키 파일은 `public/<키>.txt`.
+- 네이버 소유 확인 파일: `public/naver31fe95b8c53d5394d78b87c620d0f5a2.html` (지우지 마세요)
 - 구조화 데이터: WebSite·Organization(전 페이지), ItemList·FAQPage(홈), VideoGame·HowTo·FAQPage·BreadcrumbList(게임)
 - 콘텐츠를 고치면 `lib/seo.ts` 의 `CONTENT_UPDATED` 날짜도 바꿔 주세요.
 - 배포: Vercel (운영 주소 https://minigame.jshowcase.com). main 에 올리면 자동 배포돼요.

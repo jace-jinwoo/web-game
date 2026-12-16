@@ -78,7 +78,7 @@ export const metadata: Metadata = {
     other: EXTRA_VERIFICATION,
   },
   category: "games",
-  alternates: { canonical: "/", types: { "text/plain": "/llms.txt" } },
+  alternates: { canonical: "/", types: { "text/plain": "/llms.txt", "application/rss+xml": [{ url: "/rss.xml", title: `${SITE_NAME} 새 게임 소식` }] } },
   other: {
     "google-adsense-account": "ca-pub-4185652173034768",
     "appbasket-verify": "ab-31fefe671182c08438",
