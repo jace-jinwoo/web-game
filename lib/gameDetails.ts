@@ -1,3 +1,4 @@
+import { CATALOG } from "./catalog";
 /**
  * 게임별 심화 설명 (조작법·게임 배경·심화 전략·추가 FAQ·추천 대상).
  * lib/seoContent.ts 의 기본 안내(소개·하는 방법·팁·FAQ)와 함께 게임 화면 아래에 보여져요.
@@ -343,3 +344,8 @@ export const DETAILS: Record<string, GameDetail> = {
     goodFor: "깊이 있는 전략 보드게임을 좋아하는 분, 짧게 한 판씩 두뇌 대결을 하고 싶은 분께 추천해요.",
   },
 };
+
+// 새로 추가한 게임의 조작법·배경·추천 대상 (lib/catalog)
+for (const c of CATALOG) {
+  DETAILS[c.slug] = { controls: c.controls, background: c.background, strategy: [], faq: [], goodFor: c.goodFor };
+}
