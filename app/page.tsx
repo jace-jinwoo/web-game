@@ -5,6 +5,8 @@ import { GROUPS, GUIDES, HOME_FAQ } from "../lib/seoContent";
 import { SITE_NAME, SITE_URL } from "../lib/seo";
 import AdSlot from "../components/AdSlot";
 import TodayPanel from "../components/TodayPanel";
+import HomeGames, { type HomeGroup } from "../components/HomeGames";
+import { CATALOG_BY_SLUG } from "../lib/catalog";
 
 /** 홈 화면 게임 목록 (검색 결과·AI 답변에서 "어떤 게임이 있나"를 바로 읽을 수 있게) */
 const listJsonLd = {
@@ -21,6 +23,15 @@ const listJsonLd = {
   })),
 };
 
+const HOME_GROUPS: HomeGroup[] = (Object.keys(GROUPS) as (keyof typeof GROUPS)[])
+  .map((k) => ({
+    key: k,
+    title: GROUPS[k].title,
+    desc: GROUPS[k].desc,
+    games: GAMES.filter((g) => GUIDES[g.slug]?.group === k).map((g) => ({ slug: g.slug, title: g.title, emoji: g.emoji, color: g.color, tagline: g.tagline, isNew: !!CATALOG_BY_SLUG[g.slug] })),
+  }))
+  .filter((g) => g.games.length);
+
 export default function Home() {
   return (
     <main className="container">
@@ -36,51 +47,18 @@ export default function Home() {
 
       <TodayPanel />
 
-      <nav className="menu-grid" aria-label="게임 메뉴">
-        {GAMES.map((g, i) => (
-          <Link
-            key={g.slug}
-            href={`/${g.slug}`}
-            className="menu-card"
-            style={{ "--accent": g.color } as CSSProperties}
-          >
-            <span className="menu-no">{String(i + 1).padStart(2, "0")}</span>
-            <span className="menu-emoji" aria-hidden>
-              {g.emoji}
-            </span>
-            <strong className="menu-title">{g.title}</strong>
-            <span className="menu-desc">{g.tagline}</span>
-            <span className="menu-variety">✨ {g.variety}</span>
-            <span className="menu-go">시작하기 →</span>
-          </Link>
-        ))}
-      </nav>
+      <HomeGames groups={HOME_GROUPS} />
 
       <AdSlot id="home-below-menu" />
 
       <section className="guide" aria-label="미니게임 놀이터 소개">
         <h2>미니게임 놀이터는 어떤 곳인가요?</h2>
         <p>
-          미니게임 놀이터는 설치와 회원가입 없이 브라우저에서 바로 즐기는 무료 온라인 게임 모음이에요. 스도쿠, 오목,
-          리버시(오델로), 블록 쌓기, 벽돌깨기, 비행기 슈팅, 초성퀴즈, 낱말 크로스처럼 짧게 한 판 하기 좋은 {GAMES.length}가지
-          미니게임을 PC와 스마트폰에서 모두 할 수 있어요.
+          미니게임 놀이터는 설치와 회원가입 없이 브라우저에서 바로 즐기는 무료 온라인 게임 모음이에요. 뱀 게임·외계인 침공 같은
+          오락실 게임, 탱크 포격전, 체커·사목·만칼라 같은 보드게임, 2048·지뢰 찾기·네모로직 퍼즐, 결합·흑과 백·인디언 포커 같은
+          두뇌 서바이벌 게임, 1 to 50·두더지 잡기 같은 스낵 게임, 세계 수도·사자성어·초성 퀴즈까지 {GAMES.length}가지 미니게임을
+          PC와 스마트폰에서 모두 할 수 있어요.
         </p>
-        {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((k) => (
-          <div key={k} id={k}>
-            <h2>{GROUPS[k].title}</h2>
-            <p>{GROUPS[k].desc}</p>
-            <ul className="guide-links">
-              {GAMES.filter((g) => GUIDES[g.slug]?.group === k).map((g) => (
-                <li key={g.slug}>
-                  <Link href={`/${g.slug}`}>
-                    {g.emoji} {g.title}
-                  </Link>{" "}
-                  – {g.tagline}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
         <h2>자주 묻는 질문</h2>
         <dl>
           {HOME_FAQ.map(([q, a]) => (

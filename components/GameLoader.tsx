@@ -1,0 +1,78 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
+import { QUIZ_SLUGS } from "../src/quiz/slugs";
+
+/**
+ * 새 게임 로더: 게임마다 코드를 따로 나눠(코드 분할) 그 게임 페이지에서만 내려받아요.
+ * 홈·다른 게임 페이지의 로딩 속도에 영향을 주지 않아요.
+ */
+const loading = () => <div className="game-loading">게임을 불러오는 중…</div>;
+const lazy = (f: () => Promise<{ default: ComponentType<{ slug: string; name: string }> }>) => dynamic(f, { ssr: false, loading });
+
+const Quiz = lazy(() => import("../src/quiz/QuizEntry"));
+
+const GAMES: Record<string, ComponentType<{ slug: string; name: string }>> = {
+  "snake": lazy(() => import("../src/arcade/Snake")),
+  "meteor-dodge": lazy(() => import("../src/arcade/Dodge")),
+  "flap-bird": lazy(() => import("../src/arcade/Flappy")),
+  "dino-run": lazy(() => import("../src/arcade/Runner")),
+  "cave-heli": lazy(() => import("../src/arcade/Helicopter")),
+  "fruit-catch": lazy(() => import("../src/arcade/Catcher")),
+  "sky-jump": lazy(() => import("../src/arcade/Doodle")),
+  "alien-invasion": lazy(() => import("../src/arcade/Invaders")),
+  "maze-muncher": lazy(() => import("../src/arcade/MazeEater")),
+  "ping-pong": lazy(() => import("../src/arcade/Pong")),
+  "road-cross": lazy(() => import("../src/arcade/Crossy")),
+  "meteor-hunt": lazy(() => import("../src/arcade/Asteroids")),
+  "missile-defense": lazy(() => import("../src/arcade/Missile")),
+  "tank-fortress": lazy(() => import("../src/fortress/tank")),
+  "moon-fortress": lazy(() => import("../src/fortress/moon")),
+  "island-fortress": lazy(() => import("../src/fortress/island")),
+  "tictactoe": lazy(() => import("../src/board/TicTacToe")),
+  "connect-four": lazy(() => import("../src/board/Connect4")),
+  "checkers": lazy(() => import("../src/board/Checkers")),
+  "dots-boxes": lazy(() => import("../src/board/DotsBoxes")),
+  "mancala": lazy(() => import("../src/board/Mancala")),
+  "2048": lazy(() => import("../src/board/Game2048")),
+  "minesweeper": lazy(() => import("../src/board/Minesweeper")),
+  "fifteen-puzzle": lazy(() => import("../src/board/Fifteen")),
+  "lights-out": lazy(() => import("../src/board/LightsOut")),
+  "hanoi": lazy(() => import("../src/board/Hanoi")),
+  "nonogram": lazy(() => import("../src/board/Nonogram")),
+  "maze": lazy(() => import("../src/board/Maze")),
+  "gem-match": lazy(() => import("../src/board/Match3")),
+  "solitaire": lazy(() => import("../src/board/Solitaire")),
+  "hap-game": lazy(() => import("../src/survival/Hap")),
+  "black-white": lazy(() => import("../src/survival/BlackWhite")),
+  "janggi12": lazy(() => import("../src/survival/Janggi12")),
+  "indian-poker": lazy(() => import("../src/survival/IndianPoker")),
+  "minus-auction": lazy(() => import("../src/survival/MinusAuction")),
+  "game31": lazy(() => import("../src/survival/Game31")),
+  "nim": lazy(() => import("../src/survival/Nim")),
+  "make-ten": lazy(() => import("../src/survival/MakeTen")),
+  "odd-even": lazy(() => import("../src/survival/OddEven")),
+  "1to50": lazy(() => import("../src/snack/OneToFifty")),
+  "whack-mole": lazy(() => import("../src/snack/Whack")),
+  "stroop": lazy(() => import("../src/snack/Stroop")),
+  "tap-speed": lazy(() => import("../src/snack/TapSpeed")),
+  "stack-tower": lazy(() => import("../src/snack/Stack")),
+  "simon": lazy(() => import("../src/snack/Simon")),
+  "speed-math": lazy(() => import("../src/snack/SpeedMath")),
+  "arrow-rush": lazy(() => import("../src/snack/ArrowRush")),
+  "ten-seconds": lazy(() => import("../src/snack/TenSeconds")),
+  "odd-color": lazy(() => import("../src/snack/OddColor")),
+  "rps-rush": lazy(() => import("../src/snack/RpsRush")),
+  "number-memory": lazy(() => import("../src/snack/NumberMemory")),
+  "keep-up": lazy(() => import("../src/snack/KeepUp")),
+};
+
+/** 테스트에서 등록 여부를 확인할 때 써요 */
+export const LOADER_SLUGS = Object.keys(GAMES);
+
+export default function GameLoader({ slug, name }: { slug: string; name: string }) {
+  if (QUIZ_SLUGS.has(slug)) return <Quiz slug={slug} name={name} />;
+  const C = GAMES[slug];
+  return C ? <C slug={slug} name={name} /> : <p className="muted">준비 중인 게임이에요.</p>;
+}

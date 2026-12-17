@@ -93,6 +93,18 @@ export default function GameGuide({ game }: { game: GameMeta }) {
           </div>
         ))}
       </dl>
+      {g.samples && g.samples.length > 0 && (
+        <>
+          <h2>{game.title} 예시 문제</h2>
+          <ol>
+            {g.samples.map(([q, a]) => (
+              <li key={q + a}>
+                {q} <span className="muted">→ 정답: {a}</span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
       <h2>{game.title} 하는 방법</h2>
       <ol>
         {g.steps.map((t) => (

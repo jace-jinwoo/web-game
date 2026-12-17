@@ -4,6 +4,7 @@ import { STAGE_COUNT } from "./tetris";
 import { TWENTY_TOTAL } from "./twentyData";
 import { CHOSEONG_ITEMS } from "../src/games/choseong/data";
 import { HANGMAN_WORDS } from "../src/games/hangman/data";
+import { CATALOG } from "./catalog";
 
 export type GameMeta = {
   slug: string;
@@ -161,7 +162,12 @@ export const GAMES: GameMeta[] = [
     variety: "컴퓨터 난이도 3단계",
     color: "#38b6a8",
   },
-];
+]; 
+
+// 새로 추가한 게임들 (lib/catalog)
+GAMES.push(
+  ...CATALOG.map((c) => ({ slug: c.slug, title: c.title, emoji: c.emoji, tagline: c.tagline, howto: c.howto, variety: c.variety, color: c.color })),
+);
 
 export function getGame(slug: string): GameMeta {
   const g = GAMES.find((x) => x.slug === slug);

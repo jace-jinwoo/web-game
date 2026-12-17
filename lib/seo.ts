@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import { getGame } from "./games";
 import { GROUPS, GUIDES } from "./seoContent";
+import { CATALOG } from "./catalog";
 
 export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "미니게임 놀이터 – 무료 온라인 게임" };
 
 export const SITE_NAME = "미니게임 놀이터";
 export const SITE_TITLE = "미니게임 놀이터 – 무료 온라인 게임";
 export const SITE_DESCRIPTION =
-  "설치·가입 없이 바로 즐기는 무료 온라인 미니게임 16종. 스도쿠, 오목, 리버시, 블록 쌓기, 벽돌깨기, 초성퀴즈 등을 PC·모바일에서 즐겨 보세요.";
+  "설치·가입 없이 바로 즐기는 무료 온라인 미니게임 100종. 오락실 게임, 탱크 포격전, 보드게임, 2048·지뢰찾기, 결합·흑과 백 두뇌 게임, 세계 수도·초성 퀴즈를 PC·모바일에서 즐겨 보세요.";
 
 /** 운영 도메인 (Cloudflare). 다른 주소로 바꿀 때만 빌드 환경 변수 NEXT_PUBLIC_SITE_URL 을 쓰세요. */
 export const SITE_HOST = "minigame.jshowcase.com";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? `https://${SITE_HOST}`).replace(/\/$/, "");
 
 /** 콘텐츠를 마지막으로 크게 고친 날 (sitemap lastmod, 구조화 데이터 dateModified). 게임·설명을 고치면 같이 바꿔 주세요. */
-export const CONTENT_UPDATED = "2026-12-16";
+export const CONTENT_UPDATED = "2026-12-17";
 
 /** 운영 배포인지 여부. 검색 노출을 막아야 하는 시험 빌드에서만 NEXT_PUBLIC_NOINDEX=1 로 빌드해요. */
 export const IS_PRODUCTION = process.env.NEXT_PUBLIC_NOINDEX !== "1";
@@ -132,6 +133,9 @@ export const SEO_TITLES: Record<string, string> = {
   gomoku: "오목 – 컴퓨터와 두는 무료 온라인 오목",
   reversi: "리버시(오델로) – 컴퓨터와 대결하는 무료 보드게임",
 };
+
+// 새로 추가한 게임의 검색 제목
+for (const c of CATALOG) SEO_TITLES[c.slug] = c.seoTitle;
 
 /** 게임별 공유 카드 이미지 (scripts/make-og.py 로 만든 public/og/<slug>.png) */
 export function ogImageFor(slug: string) {
