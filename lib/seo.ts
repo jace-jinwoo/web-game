@@ -6,7 +6,7 @@ import { CATALOG } from "./catalog";
 export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "미니게임 놀이터 – 무료 온라인 게임" };
 
 export const SITE_NAME = "미니게임 놀이터";
-export const SITE_TITLE = "미니게임 놀이터 – 무료 온라인 게임";
+export const SITE_TITLE = "미니게임 놀이터 – 설치 없이 바로 하는 무료 미니게임 사이트 100종";
 export const SITE_DESCRIPTION =
   "설치·가입 없이 바로 즐기는 무료 온라인 미니게임 100종. 오락실 게임, 탱크 포격전, 보드게임, 2048·지뢰찾기, 결합·흑과 백 두뇌 게임, 세계 수도·초성 퀴즈를 PC·모바일에서 즐겨 보세요.";
 
@@ -85,6 +85,10 @@ export function pageMetadata(path: string, title: string, description: string): 
 /** 검색어로 노려볼 공통 키워드 */
 export const BASE_KEYWORDS = [
   "미니게임",
+  "미니게임 사이트",
+  "미니게임 사이트 추천",
+  "무료 미니게임",
+  "웹게임 사이트",
   "놀이터",
   "미니게임 놀이터",
   "온라인 게임",

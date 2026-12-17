@@ -14,6 +14,7 @@ export default function Maze({ slug, name }: { slug: string; name: string }) {
   const n = N[level];
   const [walls, setWalls] = useState<boolean[][]>([]);
   const [pos, setPos] = useState(0);
+  const posRef = useRef(0); // 빠르게 연달아 눌러도 최신 위치에서 움직이도록
   const [trail, setTrail] = useState<Set<number>>(new Set([0]));
   const [done, setDone] = useState(false);
   const [sec, setSec] = useState(0);
@@ -24,6 +25,7 @@ export default function Maze({ slug, name }: { slug: string; name: string }) {
   const reset = (lv = level) => {
     setWalls(makeMaze(N[lv], N[lv]));
     setPos(0);
+    posRef.current = 0;
     setTrail(new Set([0]));
     setDone(false);
     t0.current = 0;
@@ -34,20 +36,28 @@ export default function Maze({ slug, name }: { slug: string; name: string }) {
   const go = useCallback(
     (d: 0 | 1 | 2 | 3) => {
       if (done || !walls.length) return;
-      let p = pos;
-      // 갈림길이 나올 때까지 쭉 미끄러져요 (모바일에서 편하게)
-      for (let k = 0; k < n; k++) {
+      let p = posRef.current;
+      const start = p;
+      const path: number[] = [];
+      // 갈림길이 나올 때까지 쭉 미끄러져요 (모바일에서 편하게). 지나온 칸도 모두 표시해요
+      for (let k = 0; k < n * n; k++) {
         if (walls[p][d]) break;
         p = d === 0 ? p - n : d === 1 ? p + 1 : d === 2 ? p + n : p - 1;
+        path.push(p);
         const open = walls[p].filter((w) => !w).length;
         if (open !== 2 || p === n * n - 1) break;
         if (!walls[p][d]) continue;
         break;
       }
-      if (p === pos) return;
+      if (p === start) return;
       if (!t0.current) t0.current = Date.now();
+      posRef.current = p;
       setPos(p);
-      setTrail((t) => new Set(t).add(p));
+      setTrail((t) => {
+        const nt = new Set(t);
+        path.forEach((c) => nt.add(c));
+        return nt;
+      });
       if (p === n * n - 1) {
         const s = Math.max(1, Math.round((Date.now() - t0.current) / 1000));
         setSec(s);
@@ -55,7 +65,7 @@ export default function Maze({ slug, name }: { slug: string; name: string }) {
         submit(s);
       }
     },
-    [done, walls, pos, n, submit],
+    [done, walls, n, submit],
   );
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

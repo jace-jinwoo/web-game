@@ -36,7 +36,9 @@ export default function HomeGames({ groups }: { groups: HomeGroup[] }) {
         return (
           <section key={grp.key} id={grp.key} className="home-group" hidden={hidden} aria-labelledby={`h-${grp.key}`}>
             <h2 id={`h-${grp.key}`}>
-              {grp.title} <small className="muted">{grp.games.length}</small>
+              <Link href={`/category/${grp.key}`} className="home-group-link">
+                {grp.title} <small className="muted">{grp.games.length} ›</small>
+              </Link>
             </h2>
             <p className="muted home-group-desc">{grp.desc}</p>
             <nav className="menu-grid compact" aria-label={`${grp.title} 목록`}>

@@ -30,7 +30,8 @@ function header() {
 export function llmsTxt(): string {
   const lines = header();
   for (const k of groupKeys) {
-    lines.push(`## ${GROUPS[k].title}`, "", GROUPS[k].desc, "");
+    if (!GAMES.some((x) => GUIDES[x.slug]?.group === k)) continue;
+    lines.push(`## ${GROUPS[k].title}`, "", `${GROUPS[k].desc} — 모아보기: ${SITE_URL}/category/${k}`, "");
     for (const g of GAMES.filter((x) => GUIDES[x.slug]?.group === k)) {
       lines.push(`- [${g.title}](${SITE_URL}/${g.slug}): ${g.tagline}. ${g.variety}.`);
     }

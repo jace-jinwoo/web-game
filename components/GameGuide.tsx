@@ -32,7 +32,7 @@ export default function GameGuide({ game }: { game: GameMeta }) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: genre, item: `${SITE_URL}/#${g.group}` },
+          { "@type": "ListItem", position: 2, name: genre, item: `${SITE_URL}/category/${g.group}` },
           { "@type": "ListItem", position: 3, name: game.title, item: url },
         ],
       },
@@ -162,7 +162,7 @@ export default function GameGuide({ game }: { game: GameMeta }) {
           </li>
         ))}
         <li>
-          <Link href={`/#${g.group}`}>📂 {genre} 모두 보기</Link>
+          <Link href={`/category/${g.group}`}>📂 {genre} 모두 보기</Link>
         </li>
         <li>
           <Link href="/">🎮 {SITE_NAME} 전체 게임 보기</Link>

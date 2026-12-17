@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
+import { isChunkError, reloadOnce } from "../lib/chunkReload";
 import { QUIZ_SLUGS } from "../src/quiz/slugs";
 
 /**
@@ -9,7 +10,16 @@ import { QUIZ_SLUGS } from "../src/quiz/slugs";
  * 홈·다른 게임 페이지의 로딩 속도에 영향을 주지 않아요.
  */
 const loading = () => <div className="game-loading">게임을 불러오는 중…</div>;
-const lazy = (f: () => Promise<{ default: ComponentType<{ slug: string; name: string }> }>) => dynamic(f, { ssr: false, loading });
+type Mod = { default: ComponentType<{ slug: string; name: string }> };
+/** 불러오기가 실패하면 한 번 더 시도하고, 배포가 바뀌어 옛 조각이 없으면 페이지를 새로 고쳐요 */
+const retry = (f: () => Promise<Mod>) => () =>
+  f()
+    .catch(() => new Promise<Mod>((r) => setTimeout(() => r(f()), 800)))
+    .catch((e) => {
+      if (isChunkError(e) && reloadOnce()) return new Promise<Mod>(() => {});
+      throw e;
+    });
+const lazy = (f: () => Promise<Mod>) => dynamic(retry(f), { ssr: false, loading });
 
 const Quiz = lazy(() => import("../src/quiz/QuizEntry"));
 
