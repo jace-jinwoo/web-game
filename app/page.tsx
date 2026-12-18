@@ -37,11 +37,11 @@ export default function Home() {
     <main className="container">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listJsonLd) }} />
       <header className="hero">
-        <p className="eyebrow">가볍게 한 판</p>
+        <p className="eyebrow">설치·로그인 없는 무료게임</p>
         <h1>미니게임 놀이터</h1>
         <p className="lead">
-          설치도 가입도 없이 바로 즐기는 무료 온라인 미니게임 모음이에요. 메뉴를 고르면 게임 화면으로 바로 들어가요.
-          한 화면에 게임 하나, 쉬는 시간에 부담 없이 놀아 보세요.
+          무료게임을 설치도 가입도 없이 바로 해 보세요. 지뢰찾기·체스·오목·스도쿠부터 추억의 플래시게임 같은 오락실 게임,
+          포격전, 카드게임, 상식 퀴즈까지 {GAMES.length}가지 웹게임을 PC와 휴대폰에서 바로 즐길 수 있어요.
         </p>
       </header>
 
@@ -54,8 +54,9 @@ export default function Home() {
       <section className="guide" aria-label="미니게임 놀이터 소개">
         <h2>미니게임 놀이터는 어떤 곳인가요?</h2>
         <p>
-          미니게임 놀이터는 설치와 회원가입 없이 브라우저에서 바로 즐기는 무료 온라인 게임 모음이에요. 뱀 게임·외계인 침공 같은
-          오락실 게임, 탱크 포격전, 체커·사목·만칼라 같은 보드게임, 2048·지뢰 찾기·네모로직 퍼즐, 결합·흑과 백·인디언 포커 같은
+          미니게임 놀이터는 설치와 회원가입 없이 브라우저에서 바로 게임하기를 할 수 있는 무료게임 사이트예요. 예전 플래시게임처럼
+          주소만 열면 바로 시작되는 웹게임(HTML5)이라 PC·휴대폰 어디서든 온라인게임을 가볍게 즐길 수 있어요. 뱀 게임·외계인 침공 같은
+          오락실 게임, 탱크 포격전, 체스·체커·사목·만칼라 같은 보드게임, 2048·지뢰찾기·네모로직 퍼즐, 결합·흑과 백·인디언 포커 같은
           두뇌 서바이벌 게임, 1 to 50·두더지 잡기 같은 스낵 게임, 세계 수도·사자성어·초성 퀴즈까지 {GAMES.length}가지 미니게임을
           PC와 스마트폰에서 모두 할 수 있어요.
         </p>

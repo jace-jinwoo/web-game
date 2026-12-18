@@ -3,6 +3,52 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { exportRecords, getDaily, getStreak, importRecords, todayKST, type Streak } from "../lib/daily";
+import { GAME_LIST } from "../lib/slugs";
+
+/** 새 게임들의 기록(localStorage 'minigames:<slug>:…')을 모두 찾아 보여 줘요 */
+const LEVEL: Record<string, string> = { easy: "쉬움", normal: "보통", hard: "어려움" };
+const NAME = Object.fromEntries(GAME_LIST.map(([s, t, e]) => [s, `${e} ${t}`]));
+const FMT: Record<string, (v: number) => string> = {
+  "1to50": (v) => `${(v / 100).toFixed(2)}초`,
+  "ten-seconds": (v) => `${(v / 1000).toFixed(3)}초 차이`,
+  minesweeper: (v) => `${v}초`,
+  nonogram: (v) => `${v}초`,
+  maze: (v) => `${v}초`,
+  "fifteen-puzzle": (v) => `${v}번 이동`,
+  hanoi: (v) => `${v}번 이동`,
+  solitaire: (v) => `${v}번 이동`,
+};
+type Rec = { key: string; label: string; href: string; text: string };
+function scanRecords(known: Set<string>): Rec[] {
+  const out: Rec[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)!;
+      const m = key.match(/^minigames:([^:]+):(?:(.+):)?(best|wld)$/);
+      if (!m || known.has(key) || !NAME[m[1]]) continue;
+      const [, slug, sub, kind] = m;
+      const raw = localStorage.getItem(key) ?? "";
+      const sub2 = sub ? ` (${LEVEL[sub] ?? (/^\d+$/.test(sub) ? `원판 ${sub}개` : sub)})` : "";
+      let text = "";
+      if (kind === "wld") {
+        try {
+          const [w, d, l] = JSON.parse(raw);
+          text = `${w}승 ${d}무 ${l}패`;
+        } catch {
+          continue;
+        }
+      } else {
+        const v = Number(raw);
+        if (!Number.isFinite(v)) continue;
+        text = (FMT[slug] ?? ((n: number) => `최고 ${n.toLocaleString()}`))(v);
+      }
+      out.push({ key, label: `${NAME[slug]}${sub2}${kind === "wld" ? " 전적" : ""}`, href: `/${slug}`, text });
+    }
+  } catch {
+    /* 저장소를 못 쓰는 환경 */
+  }
+  return out.sort((a, b) => a.label.localeCompare(b.label, "ko"));
+}
 
 /** 최고 기록 키와 보여 줄 이름 */
 const BESTS: { key: string; label: string; href: string; unit: (v: number) => string }[] = [
@@ -21,6 +67,7 @@ const BESTS: { key: string; label: string; href: string; unit: (v: number) => st
 export default function MyRecords() {
   const [s, setS] = useState<Streak | null>(null);
   const [bests, setBests] = useState<Record<string, number>>({});
+  const [others, setOthers] = useState<Rec[]>([]);
   const [week, setWeek] = useState<{ date: string; sudoku: boolean; cho: boolean }[]>([]);
   const [code, setCode] = useState("");
   const [restore, setRestore] = useState("");
@@ -38,6 +85,7 @@ export default function MyRecords() {
       }
     }
     setBests(b);
+    setOthers(scanRecords(new Set(BESTS.map((x) => x.key))));
     const days: { date: string; sudoku: boolean; cho: boolean }[] = [];
     const now = Date.now();
     for (let i = 6; i >= 0; i--) {
@@ -99,7 +147,12 @@ export default function MyRecords() {
               <Link href={b.href}>{b.label}</Link> – {b.unit(bests[b.key])}
             </li>
           ))}
-          {!BESTS.some((b) => bests[b.key] !== undefined) && <li className="muted">아직 기록이 없어요. 게임을 끝내면 여기에 모여요.</li>}
+          {others.map((r) => (
+            <li key={r.key}>
+              <Link href={r.href}>{r.label}</Link> – {r.text}
+            </li>
+          ))}
+          {!BESTS.some((b) => bests[b.key] !== undefined) && !others.length && <li className="muted">아직 기록이 없어요. 게임을 끝내면 여기에 모여요.</li>}
         </ul>
       </section>
 

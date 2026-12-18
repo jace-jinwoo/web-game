@@ -40,6 +40,7 @@ const GAMES: Record<string, ComponentType<{ slug: string; name: string }>> = {
   "tank-fortress": lazy(() => import("../src/fortress/tank")),
   "moon-fortress": lazy(() => import("../src/fortress/moon")),
   "island-fortress": lazy(() => import("../src/fortress/island")),
+  "chess": lazy(() => import("../src/board/Chess")),
   "tictactoe": lazy(() => import("../src/board/TicTacToe")),
   "connect-four": lazy(() => import("../src/board/Connect4")),
   "checkers": lazy(() => import("../src/board/Checkers")),

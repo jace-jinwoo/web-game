@@ -5,6 +5,7 @@
 import * as A from "../src/board/ai";
 import * as L from "../src/board/logic";
 import * as S from "../src/survival/logic";
+import { chessInit, perft, bestMove as chessBest, apply as chessApply, legalMoves as chessMoves, status as chessStatus, type CState } from "../src/board/chess";
 import { MODES, aiAim, damage, groundY, makeTerrain, simulate } from "../src/fortress/engine";
 
 let fail = 0;
@@ -191,6 +192,25 @@ const pickRand = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
   ok(S.auctionScore([3, 4, 5, 10, 20, 21], 5) === 28, "마이너스 경매 연속 숫자 점수");
   ok(S.solveTarget([1, 1, 5, 8]) !== null && S.solveTarget([1, 1, 1, 1]) === null, "10 만들기 풀이기");
   for (let i = 0; i < 20; i++) if (!S.solveTarget(S.makeTenPuzzle())) ok(false, "10 만들기 풀 수 없는 문제");
+}
+// 체스: 경우의 수(perft)로 규칙 검증 + AI 가 무작위 상대를 이겨요
+{
+  const s0 = chessInit();
+  ok(perft(s0, 3) === 8902, "체스 초기 위치 perft(3) = 8902");
+  const b: string[] = [];
+  for (const ch of "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R".replace(/\//g, "")) {
+    if (/\d/.test(ch)) for (let i = 0; i < +ch; i++) b.push("");
+    else b.push(ch);
+  }
+  const kiwi: CState = { b, turn: "w", castle: "KQkq", ep: -1, half: 0 };
+  ok(perft(kiwi, 2) === 2039, "체스 캐슬링·앙파상 포함 위치 perft(2) = 2039");
+  let st = chessInit();
+  let res: string | null = null;
+  for (let ply = 0; ply < 160 && !(res = chessStatus(st)); ply++) {
+    const ms = chessMoves(st);
+    st = chessApply(st, st.turn === "b" ? chessBest(st, 2)! : pickRand(ms));
+  }
+  ok(res === "mate" && st.turn === "w", `체스 AI 가 무작위 상대를 체크메이트 (${res})`);
 }
 // 포격전: 완벽 조준이면 맞힐 수 있어야 해요
 for (const [k, m] of Object.entries(MODES)) {

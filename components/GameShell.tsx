@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { GameMeta } from "../lib/games";
+import { COMPANY, SITE_URL } from "../lib/seo";
 import { GROUPS, GUIDES } from "../lib/seoContent";
 import GameGuide from "./GameGuide";
 import PlayTracker from "./PlayTracker";
@@ -38,6 +39,16 @@ export default function GameShell({
       <section className="shell-body" aria-label={`${game.title} 게임 화면`}>
         {children}
       </section>
+      <p className="report-bug muted small">
+        게임이 이상하게 동작하나요?{" "}
+        <a
+          href={`mailto:${COMPANY.email}?subject=${encodeURIComponent(`[미니게임 오류 제보] ${game.title}`)}&body=${encodeURIComponent(
+            `게임: ${game.title}\n주소: ${SITE_URL}/${game.slug}\n기기·브라우저: \n어떤 순서로 했을 때 문제가 생겼나요?: \n`,
+          )}`}
+        >
+          오류 제보하기
+        </a>
+      </p>
       <PlayTracker slug={game.slug} />
       <GameGuide game={game} />
     </main>
