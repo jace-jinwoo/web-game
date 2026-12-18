@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import SiteHeader from "../components/SiteHeader";
+import { CATEGORY_NAV } from "../lib/categories";
 import "./globals.css";
 import {
   AUTHOR,
@@ -26,7 +28,8 @@ const jsonLd = {
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
-      alternateName: ["미니게임", "놀이터", "온라인 게임", "Minigame Playground"],
+      alternateName: ["미니게임 놀이터", "무료게임 사이트", "웹게임 모음", "Minigame Playground"],
+      keywords: "무료게임, 미니게임, 웹게임, 온라인게임, 게임하기, 플래시게임, 지뢰찾기, 체스, 오목, 스도쿠, 카드게임",
       description: SITE_DESCRIPTION,
       inLanguage: "ko-KR",
       publisher: { "@id": `${SITE_URL}/#organization` },
@@ -61,9 +64,11 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },
-      { url: "/icon.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: "/icon.png",
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
   },
   openGraph: {
     type: "website",
@@ -112,6 +117,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body>
+        <SiteHeader />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
         {CF_BEACON_TOKEN && (
@@ -122,6 +128,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <nav aria-label="사이트 정보">
             <Link href="/">{SITE_NAME}</Link> · <Link href="/my">내 기록</Link> · <Link href="/about">사이트 소개</Link> · <Link href="/contact">문의하기</Link> ·{" "}
             <Link href="/privacy">개인정보처리방침</Link> · <Link href="/terms">이용약관</Link>
+          </nav>
+          <nav aria-label="장르별 게임">
+            {CATEGORY_NAV.map((c, i) => (
+              <span key={c.key}>
+                {i > 0 && " · "}
+                <Link href={`/category/${c.key}`}>{c.short} 게임</Link>
+              </span>
+            ))}
           </nav>
           <p className="company">
             회사: {COMPANY.name} | 대표자: {COMPANY.ceo} | 사업자등록번호: {COMPANY.bizNo} | 연락처: <a href={`tel:${COMPANY.phone}`}>{COMPANY.phone}</a> | 이메일:{" "}

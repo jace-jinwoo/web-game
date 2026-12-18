@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 /** 404: 막다른 길이 되지 않도록 인기 게임과 메뉴로 안내해요. */
 export default function NotFound() {
-  const picks = ["sudoku", "blocks", "gomoku", "choseong", "breakout", "memory"]
+  const picks = ["minesweeper", "chess", "gomoku", "sudoku", "solitaire", "tank-fortress", "capital-world", "1to50"]
     .map((s) => GAMES.find((g) => g.slug === s))
     .filter((g) => g !== undefined);
   return (
