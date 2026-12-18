@@ -14,9 +14,8 @@ export default function PlayTracker({ slug }: { slug: string }) {
       window.removeEventListener("keydown", onKey);
     };
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && area.contains(t)) mark();
-      else if (!t || t === document.body) mark();
+      const t = e.target;
+      if (!(t instanceof Node) || t === document.body || area.contains(t)) mark();
     };
     area.addEventListener("pointerdown", mark);
     window.addEventListener("keydown", onKey);

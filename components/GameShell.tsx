@@ -24,7 +24,7 @@ export default function GameShell({
           {group && (
             <>
               {" › "}
-              <Link href={`/#${group}`}>{GROUPS[group].title}</Link>
+              <Link href={`/category/${group}`}>{GROUPS[group].title}</Link>
             </>
           )}
           {" › "}

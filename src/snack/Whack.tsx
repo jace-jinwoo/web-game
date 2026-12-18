@@ -13,11 +13,14 @@ export default function Whack({ slug, name }: { slug: string; name: string }) {
   const { best, save, isNew } = useRecord(slug);
   const sc = useRef(0);
 
+  const leftRef = useRef(30);
+  leftRef.current = t.left;
+  // 두더지 등장 타이머는 게임 중 한 번만 만들어요 (남은 시간이 바뀔 때마다 다시 만들면 두더지가 안 나와요)
   useEffect(() => {
     if (t.phase !== "play") return;
     const id = setInterval(() => {
       const now = Date.now();
-      const speed = 1 - (30 - t.left) / 45; // 점점 빨라져요
+      const speed = 1 - (30 - leftRef.current) / 45; // 점점 빨라져요
       setHoles((hs) => {
         const n = hs.map((h) => (h && h.until > now ? h : null));
         const free = n.map((h, i) => (h ? -1 : i)).filter((i) => i >= 0);
@@ -29,7 +32,7 @@ export default function Whack({ slug, name }: { slug: string; name: string }) {
       });
     }, 260);
     return () => clearInterval(id);
-  }, [t.phase, t.left]);
+  }, [t.phase]);
   useEffect(() => {
     if (t.phase === "over") save(sc.current);
   }, [t.phase, save]);

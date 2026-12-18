@@ -18,21 +18,26 @@ export default function Game2048({ slug, name }: { slug: string; name: string })
   const { best, submit } = useBest(`minigames:${slug}:best`, "max");
   const over = g.some(Boolean) && !canMove2048(g);
   const touch = useRef<{ x: number; y: number } | null>(null);
+  // 키를 빠르게 연달아 눌러도 입력이 빠지지 않도록 최신 판·점수를 ref 로도 들고 있어요
+  const live = useRef({ g, score });
+  live.current = { g, score };
 
   useEffect(() => setG(start()), []);
   const move = useCallback(
     (d: "L" | "R" | "U" | "D") => {
-      if (over || (won && !keep)) return;
-      const r = slide2048(g, d);
+      const cur = live.current;
+      if (!canMove2048(cur.g) || (won && !keep)) return;
+      const r = slide2048(cur.g, d);
       if (!r.moved) return;
       const ng = spawn2048(r.g);
+      const s = cur.score + r.gained;
+      live.current = { g: ng, score: s };
       setG(ng);
-      const s = score + r.gained;
       setScore(s);
       submit(s);
       if (!won && ng.includes(2048)) setWon(true);
     },
-    [g, score, over, won, keep, submit],
+    [won, keep, submit],
   );
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
