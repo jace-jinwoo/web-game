@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Result from "../play/Result";
 import { checkersApply, checkersBest, checkersInit, checkersMoves, type CMove } from "./ai";
 import { LevelTabs, Stats, loadWLD, saveWLD, type LevelKey } from "./common";
+import { sfx } from "../play/sound";
 
 const DEPTH: Record<LevelKey, number> = { easy: 1, normal: 3, hard: 6 };
 
@@ -25,6 +26,7 @@ export default function Checkers({ slug, name }: { slug: string; name: string })
     if (done || turn !== -1) return;
     const id = setTimeout(() => {
       const m = level === "easy" && Math.random() < 0.5 ? theirs[Math.floor(Math.random() * theirs.length)] : checkersBest(b, DEPTH[level]);
+      if (m) sfx(m.caps.length ? "hit" : "place");
       if (m) setB(checkersApply(b, m));
       setTurn(1);
       setMovesCount((n) => n + 1);
@@ -44,6 +46,7 @@ export default function Checkers({ slug, name }: { slug: string; name: string })
     }
     const m: CMove | undefined = targets.find((t) => t.path[t.path.length - 1] === i);
     if (m) {
+      sfx(m.caps.length ? "hit" : "place");
       setB(checkersApply(b, m));
       setSel(null);
       setTurn(-1);

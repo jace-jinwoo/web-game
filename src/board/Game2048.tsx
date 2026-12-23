@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBest } from "../../lib/useBest";
-import { SCROLL_KEYS, gameAreaInView } from "../../lib/utils";
+import { SCROLL_KEYS, gameKeyOk } from "../../lib/utils";
 import Result from "../play/Result";
 import { Stats } from "./common";
 import { canMove2048, slide2048, spawn2048 } from "./logic";
+import { sfx } from "../play/sound";
 
 const COLORS: Record<number, string> = { 2: "#eee4da", 4: "#ede0c8", 8: "#f2b179", 16: "#f59563", 32: "#f67c5f", 64: "#f65e3b", 128: "#edcf72", 256: "#edcc61", 512: "#edc850", 1024: "#edc53f", 2048: "#edc22e" };
 const start = () => spawn2048(spawn2048(Array(16).fill(0)));
@@ -30,6 +31,7 @@ export default function Game2048({ slug, name }: { slug: string; name: string })
       const r = slide2048(cur.g, d);
       if (!r.moved) return;
       const ng = spawn2048(r.g);
+      sfx(r.gained ? "coin" : "move");
       const s = cur.score + r.gained;
       live.current = { g: ng, score: s };
       setG(ng);
@@ -42,7 +44,7 @@ export default function Game2048({ slug, name }: { slug: string; name: string })
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const map: Record<string, "L" | "R" | "U" | "D"> = { ArrowLeft: "L", ArrowRight: "R", ArrowUp: "U", ArrowDown: "D", a: "L", d: "R", w: "U", s: "D" };
-      if (!map[e.key] || !gameAreaInView()) return;
+      if (!map[e.key] || !gameKeyOk(e)) return;
       if (SCROLL_KEYS.has(e.key)) e.preventDefault();
       move(map[e.key]);
     };

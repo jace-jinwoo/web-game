@@ -1,6 +1,6 @@
 "use client";
 
-import { SCROLL_KEYS, gameAreaInView } from "../../../lib/utils";
+import { SCROLL_KEYS, gameKeyOk } from "../../../lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { H, ShooterEngine, W, type Hud } from "./engine";
 import { useBest } from "../../../lib/useBest";
@@ -37,16 +37,14 @@ export default function Shooter() {
     // Caps Lock 이나 Shift 가 눌려 있어도 같은 키로 보도록 소문자로 맞춰요
     const norm = (k: string) => (k.length === 1 ? k.toLowerCase() : k);
     const onDown = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!gameKeyOk(e)) return;
       const k = norm(e.key);
       if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "d", "w", "s"].includes(k)) {
         keys.add(k);
         sync();
       } else if ((k === " " || k === "Enter") && eng.status !== "play") {
-        if (eng.canRestart()) eng.start();
-      } else if (SCROLL_KEYS.has(e.key) && gameAreaInView()) {
+        if (!e.repeat && eng.canRestart()) eng.start();
+      } else if (SCROLL_KEYS.has(e.key)) {
         // 게임 중 스페이스 등을 눌러도 페이지가 내려가지 않게 해요
       } else return;
       e.preventDefault();

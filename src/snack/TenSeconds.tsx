@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Ready, SnackResult, useRecord } from "./common";
+import { Ready, SnackResult, press, useRecord } from "./common";
+import { sfx } from "../play/sound";
+import { gameKeyOk } from "../../lib/utils";
 
 export default function TenSeconds({ slug, name }: { slug: string; name: string }) {
   const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
@@ -21,6 +23,8 @@ export default function TenSeconds({ slug, name }: { slug: string; name: string 
     raf.current = requestAnimationFrame(loop);
   };
   const stop = () => {
+    if (phase !== "play") return;
+    sfx("place");
     cancelAnimationFrame(raf.current);
     const v = (performance.now() - t0.current) / 1000;
     setRes(v);
@@ -29,7 +33,7 @@ export default function TenSeconds({ slug, name }: { slug: string; name: string 
   };
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key === " " && phase === "play") {
+      if (e.key === " " && phase === "play" && !e.repeat && gameKeyOk(e)) {
         e.preventDefault();
         stop();
       }
@@ -44,7 +48,7 @@ export default function TenSeconds({ slug, name }: { slug: string; name: string 
     <div className="stack" style={{ alignItems: "center" }}>
       <div className="big-num" style={{ fontVariantNumeric: "tabular-nums" }}>{phase === "play" ? (shown < 3 ? shown.toFixed(2) : "?.??") : res.toFixed(3)}</div>
       {phase === "play" && (
-        <button type="button" className="btn primary" onPointerDown={stop} style={{ width: 220, height: 80, fontSize: 24 }}>
+        <button type="button" className="btn primary" {...press(stop)} style={{ width: 220, height: 80, fontSize: 24 }}>
           멈춰! (스페이스)
         </button>
       )}

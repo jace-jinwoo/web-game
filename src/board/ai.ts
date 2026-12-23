@@ -1,42 +1,6 @@
 /** 보드게임 AI (브라우저·테스트 공통). 모두 순수 함수예요. */
 
 // ---------- 틱택토 ----------
-export const TTT_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
-export function tttWinner(b: string[]): string | null {
-  for (const [a, c, d] of TTT_LINES) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
-  return b.every(Boolean) ? "draw" : null;
-}
-export function tttBest(b: string[], me: string, foe: string): number {
-  let best = -Infinity;
-  let move = b.indexOf("");
-  const mm = (bd: string[], turn: string, depth: number): number => {
-    const w = tttWinner(bd);
-    if (w === me) return 10 - depth;
-    if (w === foe) return depth - 10;
-    if (w === "draw") return 0;
-    let v = turn === me ? -Infinity : Infinity;
-    for (let i = 0; i < 9; i++)
-      if (!bd[i]) {
-        bd[i] = turn;
-        const s = mm(bd, turn === me ? foe : me, depth + 1);
-        bd[i] = "";
-        v = turn === me ? Math.max(v, s) : Math.min(v, s);
-      }
-    return v;
-  };
-  for (let i = 0; i < 9; i++)
-    if (!b[i]) {
-      b[i] = me;
-      const s = mm(b, foe, 1);
-      b[i] = "";
-      if (s > best) {
-        best = s;
-        move = i;
-      }
-    }
-  return move;
-}
-
 // ---------- 사목 (7x6) ----------
 export const C4W = 7;
 export const C4H = 6;

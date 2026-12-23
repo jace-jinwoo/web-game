@@ -1,5 +1,6 @@
 "use client";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
+import { sfx } from "../play/sound";
 import { clamp, dist, drawStars, makeStars, rand, text } from "./util";
 
 type Rock = { x: number; y: number; r: number; vy: number; vx: number; rot: number };
@@ -40,12 +41,16 @@ export class Dodge implements ArcadeGame {
       r.y += r.vy * dt;
       r.x += r.vx * dt;
       r.rot += dt;
-      if (this.shield <= 0 && dist(r.x, r.y, this.x, py) < r.r + 12) this.over = true;
+      if (this.shield <= 0 && dist(r.x, r.y, this.x, py) < r.r + 12 && !this.over) {
+        this.over = true;
+        sfx("boom");
+      }
     }
     for (const g of this.gems) {
       g.y += 160 * dt;
       if (dist(g.x, g.y, this.x, py) < 26) {
         g.y = 9999;
+        sfx("power");
         this.score += 50;
         this.shield = 3;
       }

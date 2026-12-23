@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Ready, SnackResult, useRecord, useTimed } from "./common";
+import { Ready, SnackResult, press, useRecord, useTimed } from "./common";
+import { sfx } from "../play/sound";
 
 type Hole = { kind: "mole" | "gold" | "bomb"; until: number } | null;
 
@@ -48,6 +49,7 @@ export default function Whack({ slug, name }: { slug: string; name: string }) {
     if (!h || t.phase !== "play") return;
     sc.current = Math.max(0, sc.current + (h.kind === "gold" ? 3 : h.kind === "bomb" ? -3 : 1));
     setScore(sc.current);
+    sfx(h.kind === "gold" ? "coin" : h.kind === "bomb" ? "boom" : "hit");
     setHit(i);
     setTimeout(() => setHit(null), 150);
     setHoles((hs) => hs.map((x, k) => (k === i ? null : x)));
@@ -61,7 +63,7 @@ export default function Whack({ slug, name }: { slug: string; name: string }) {
       </div>
       <div className="board-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)", maxWidth: 360, gap: 10 }}>
         {holes.map((h, i) => (
-          <button key={i} type="button" className="cell-btn" onPointerDown={() => whack(i)} aria-label={`${i + 1}번 구멍`} style={{ borderRadius: "50%", background: hit === i ? "#ffcc80" : "#6d4c41", fontSize: "clamp(30px,10vw,52px)", border: "none" }}>
+          <button key={i} type="button" className="cell-btn" {...press(() => whack(i))} aria-label={`${i + 1}번 구멍`} style={{ borderRadius: "50%", background: hit === i ? "#ffcc80" : "#6d4c41", fontSize: "clamp(30px,10vw,52px)", border: "none" }}>
             {h ? (h.kind === "gold" ? "🌟" : h.kind === "bomb" ? "💣" : "🐹") : ""}
           </button>
         ))}

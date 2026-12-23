@@ -1,3 +1,5 @@
+import { sfx } from "../../play/sound";
+
 export const W = 400;
 export const H = 600;
 
@@ -87,6 +89,7 @@ export class ShooterEngine {
     this.clock = 0;
     this.waveDelay = 600;
     this.status = "play";
+    sfx("start");
     this.emit();
   }
 
@@ -163,11 +166,13 @@ export class ShooterEngine {
   private hurtPlayer() {
     if (this.invuln > 0) return;
     this.lives -= 1;
+    sfx("boom");
     this.power = Math.max(1, this.power - 1);
     this.burst(this.px, this.py, "#7c9cff", 18);
     this.enemyBullets = [];
     if (this.lives <= 0) {
       this.status = "over";
+      sfx("end");
       this.endedAt = Date.now();
     } else {
       this.invuln = INVULN_MS;
@@ -289,6 +294,7 @@ export class ShooterEngine {
       }
       if (dead) {
         this.enemies.splice(i, 1);
+        sfx(e.kind === "boss" ? "boom" : "hit");
         this.score += e.kind === "boss" ? 500 : e.kind === "tank" ? 60 : e.kind === "zig" ? 30 : 15;
         this.burst(e.x, e.y, e.kind === "boss" ? "#ffd166" : "#ff9f43", e.kind === "boss" ? 40 : 12);
         const roll = this.rand();
@@ -337,6 +343,7 @@ export class ShooterEngine {
       }
       if (Math.hypot(p.x - this.px, p.y - this.py) < PLAYER_R + 12) {
         this.pickups.splice(i, 1);
+        sfx("power");
         if (p.kind === "power") this.power = Math.min(4, this.power + 1);
         else this.lives = Math.min(5, this.lives + 1);
         this.score += 20;

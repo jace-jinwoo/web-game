@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Ready, SnackResult, useRecord, useTimed } from "./common";
+import { Ready, SnackResult, press, useRecord, useTimed } from "./common";
+import { sfx } from "../play/sound";
 
 function make(level: number) {
   const n = Math.min(8, 2 + Math.floor(level / 3));
@@ -31,9 +32,13 @@ export default function OddColor({ slug, name }: { slug: string; name: string })
     if (t.phase !== "play") return;
     if (i === q.odd) {
       lv.current++;
+      sfx("ok");
       setLevel(lv.current);
       setQ(make(lv.current));
-    } else t.addTime(-3);
+    } else {
+      t.addTime(-3);
+      sfx("bad");
+    }
   };
   if (t.phase === "ready") return <Ready title="다른 색 찾기" desc="30초 동안 색이 살짝 다른 칸 하나를 찾아 누르세요. 갈수록 칸은 많아지고 차이는 작아져요. 틀리면 3초 감점." onStart={start} best={best} unit="단계" />;
   return (
@@ -44,7 +49,7 @@ export default function OddColor({ slug, name }: { slug: string; name: string })
       </div>
       <div className="board-grid" style={{ gridTemplateColumns: `repeat(${q.n}, 1fr)`, maxWidth: 380, gap: 4 }}>
         {Array.from({ length: q.n * q.n }, (_, i) => (
-          <button key={`${level}-${i}`} type="button" className="cell-btn" aria-label={`${i + 1}번 칸`} onPointerDown={() => tap(i)} style={{ background: i === q.odd ? q.diff : q.base, border: "none" }} />
+          <button key={`${level}-${i}`} type="button" className="cell-btn" aria-label={`${i + 1}번 칸`} {...press(() => tap(i))} style={{ background: i === q.odd ? q.diff : q.base, border: "none" }} />
         ))}
       </div>
       {t.phase === "over" && <SnackResult name={name} slug={slug} score={level} unit="단계" best={best} isNew={isNew} onRetry={start} />}

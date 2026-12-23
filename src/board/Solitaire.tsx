@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
 import { Stats, shuffle } from "./common";
+import { sfx } from "../play/sound";
 
 type Card = { s: number; r: number; up: boolean }; // s 0♠ 1♥ 2♦ 3♣, r 1~13
 const SUIT = ["♠", "♥", "♦", "♣"];
@@ -25,6 +26,7 @@ function deal() {
 export default function Solitaire({ slug, name }: { slug: string; name: string }) {
   const [st, setSt] = useState<ReturnType<typeof deal> | null>(null);
   const [sel, setSel] = useState<Sel | null>(null);
+  const [hist, setHist] = useState<ReturnType<typeof deal>[]>([]);
   const [moves, setMoves] = useState(0);
   const { best, submit } = useBest(`minigames:${slug}:best`, "min");
   useEffect(() => setSt(deal()), []);
@@ -36,12 +38,21 @@ export default function Solitaire({ slug, name }: { slug: string; name: string }
 
   const picked = (s: Sel): Card[] => (s.from === "waste" ? st.waste.slice(-1) : s.from === "found" ? st.found[s.f].slice(-1) : st.tab[s.col].slice(s.idx));
   const canFound = (c: Card, f: number) => {
+    if (f !== c.s) return false; // 더미마다 정해진 무늬(♠♥♦♣)만 올려요
     const top = st.found[f][st.found[f].length - 1];
     return top ? top.s === c.s && top.r === c.r - 1 : c.r === 1;
   };
   const canTab = (c: Card, col: number) => {
     const top = st.tab[col][st.tab[col].length - 1];
     return top ? top.up && red(top) !== red(c) && top.r === c.r + 1 : c.r === 13;
+  };
+  const undo = () => {
+    const prev = hist[hist.length - 1];
+    if (!prev || won) return;
+    setSt(prev);
+    setHist(hist.slice(0, -1));
+    setSel(null);
+    setMoves((m) => m + 1);
   };
   const commit = (s: Sel, to: { tab?: number; found?: number }) => {
     const cards = picked(s);
@@ -55,6 +66,8 @@ export default function Solitaire({ slug, name }: { slug: string; name: string }
     }
     if (to.found !== undefined) n.found[to.found].push(...cards);
     else n.tab[to.tab!].push(...cards);
+    sfx(to.found !== undefined ? "coin" : "place");
+    setHist((h) => [...h, st].slice(-200));
     setSt(n);
     setSel(null);
     setMoves((m) => m + 1);
@@ -88,6 +101,9 @@ export default function Solitaire({ slug, name }: { slug: string; name: string }
     else setSel(null);
   };
   const draw = () => {
+    if (won || (!st.stock.length && !st.waste.length)) return;
+    sfx("flip");
+    setHist((h) => [...h, st].slice(-200));
     setSel(null);
     if (!st.stock.length) setSt({ ...st, stock: st.waste.slice().reverse().map((c) => ({ ...c, up: false })), waste: [] });
     else setSt({ ...st, stock: st.stock.slice(0, -1), waste: [...st.waste, { ...st.stock[st.stock.length - 1], up: true }] });
@@ -100,6 +116,7 @@ export default function Solitaire({ slug, name }: { slug: string; name: string }
   );
   const reset = () => {
     setSt(deal());
+    setHist([]);
     setSel(null);
     setMoves(0);
   };
@@ -145,7 +162,10 @@ export default function Solitaire({ slug, name }: { slug: string; name: string }
           </div>
         ))}
       </div>
-      <button type="button" className="btn small" onClick={reset}>새 게임</button>
+      <div className="row" style={{ justifyContent: "center" }}>
+        <button type="button" className="btn small" onClick={undo} disabled={!hist.length || won}>↩ 되돌리기</button>
+        <button type="button" className="btn small" onClick={reset}>새 게임</button>
+      </div>
       {won && <Result title="🎉 모든 카드를 정리했어요!" onRetry={reset} share={{ text: `${name} ${moves}번 만에 클리어!`, path: `/${slug}` }}><p style={{ margin: 0 }}>{moves}번 이동</p></Result>}
     </div>
   );

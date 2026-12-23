@@ -40,6 +40,10 @@ npm run dev      # http://localhost:3000
 - `components/games/` : 기존 5개 게임 컴포넌트
 - `src/games/<게임>/` : 새 게임들 (`logic.ts`·`engine.ts` 는 화면과 무관한 순수 로직, `*.tsx` 는 화면)
 
+- `src/{arcade,board,snack,survival,quiz,fortress,retro}/` : 카탈로그 게임 (`lib/catalog/*.ts` 에 글, `components/GameLoader.tsx` 에 화면 등록). `retro/` 는 80~2000년대 추억의 게임
+- `src/play/sound.ts` : 소리 엔진(음원 파일 없이 Web Audio 로 연주). 효과음은 `sfx("coin")`, 게임별 배경음악 분위기는 `src/play/moods.ts`, 켜기·끄기 버튼은 `components/GameAudio.tsx`
+- 비슷한 게임을 합쳐서 없앤 주소는 `public/_redirects` 에서 합쳐진 게임으로 301 이동해요. 퀴즈 주제는 `src/quiz/slugs.ts` 의 `QUIZ_TOPICS`
+
 ## 데이터 늘리기
 
 - 낱말: `lib/wordBank.ts` 의 `RAW` 에 `낱말|힌트` 한 줄 추가

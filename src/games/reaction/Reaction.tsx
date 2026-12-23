@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import ShareButton from "../../../components/ShareButton";
 import { useBest } from "../../../lib/useBest";
+import { sfx } from "../../play/sound";
 
 type Phase = "idle" | "wait" | "go" | "early" | "fast" | "result" | "done";
 /** 사람이 시각 신호에 반응하는 데는 보통 100ms 이상 걸려요. 그보다 빠르면 미리 누른 것으로 봐요. */
@@ -50,6 +51,7 @@ export default function Reaction() {
       arm();
     } else if (phase === "wait") {
       if (timer.current) window.clearTimeout(timer.current);
+      sfx("bad");
       setPhase("early");
     } else if (phase === "go") {
       const ms = Math.round(performance.now() - startAt.current);
@@ -57,6 +59,7 @@ export default function Reaction() {
         setPhase("fast");
         return;
       }
+      sfx("ok");
       setLast(ms);
       const all = [...times, ms];
       setTimes(all);
@@ -102,7 +105,7 @@ export default function Reaction() {
         onKeyDown={(e) => {
           if ((e.key === " " || e.key === "Enter") && phase !== "done") {
             e.preventDefault();
-            press();
+            if (!e.repeat) press();
           }
         }}
         aria-live="polite"

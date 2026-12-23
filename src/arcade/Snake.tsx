@@ -1,5 +1,6 @@
 "use client";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
+import { sfx } from "../play/sound";
 import { clear, randInt, roundRect } from "./util";
 
 const N = 20;
@@ -29,13 +30,16 @@ export class Snake implements ArcadeGame {
     if (this.queue.length < 3) this.queue.push(d);
   }
   placeFood() {
-    for (let i = 0; i < 500; i++) {
-      const f = { x: randInt(0, N - 1), y: randInt(0, N - 1) };
-      if (!this.body.some((b) => b.x === f.x && b.y === f.y)) {
-        this.food = f;
-        return;
-      }
+    const used = new Set(this.body.map((b) => b.y * N + b.x));
+    const free = Array.from({ length: N * N }, (_, i) => i).filter((i) => !used.has(i));
+    if (!free.length) {
+      // 판을 가득 채우면 완주!
+      this.score += 1000;
+      this.over = true;
+      return;
     }
+    const f = free[randInt(0, free.length - 1)];
+    this.food = { x: f % N, y: Math.floor(f / N) };
   }
   update(dt: number, inp: Input) {
     for (const k of inp.pressed) {
@@ -62,11 +66,13 @@ export class Snake implements ArcadeGame {
       const willEat = nh.x === this.food.x && nh.y === this.food.y;
       const bodyToCheck = willEat ? this.body : this.body.slice(0, -1);
       if (nh.x < 0 || nh.y < 0 || nh.x >= N || nh.y >= N || bodyToCheck.some((b) => b.x === nh.x && b.y === nh.y)) {
+        sfx("hurt");
         this.over = true;
         return;
       }
       this.body.unshift(nh);
       if (willEat) {
+        sfx("eat");
         this.eaten++;
         this.score += 10 + Math.floor(this.eaten / 5) * 5;
         this.step = Math.max(0.06, 0.13 - this.eaten * 0.002);

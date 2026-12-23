@@ -5,6 +5,7 @@ import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
 import { LevelTabs, Stats, type LevelKey } from "./common";
 import { makeLights, toggleLights } from "./logic";
+import { sfx } from "../play/sound";
 
 const CFG: Record<LevelKey, [number, number]> = { easy: [4, 4], normal: [5, 7], hard: [6, 12] };
 
@@ -35,7 +36,7 @@ export default function LightsOut({ slug, name }: { slug: string; name: string }
       <p className="muted small" style={{ margin: 0 }}>누른 칸과 위·아래·양옆 칸의 불이 뒤집혀요. 불을 모두 꺼 보세요.</p>
       <div className="board-grid" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, maxWidth: 360 }}>
         {g.map((v, i) => (
-          <button key={i} type="button" className="cell-btn" disabled={done} onClick={() => { setG(toggleLights(g, i, n)); setMoves((m) => m + 1); }} aria-label={`${Math.floor(i / n) + 1}행 ${(i % n) + 1}열 ${v ? "켜짐" : "꺼짐"}`} style={{ background: v ? "#ffd54f" : "#263238", boxShadow: v ? "0 0 14px #ffd54f" : "none", border: "none" }} />
+          <button key={i} type="button" className="cell-btn" disabled={done} onClick={() => { sfx("flip"); setG(toggleLights(g, i, n)); setMoves((m) => m + 1); }} aria-label={`${Math.floor(i / n) + 1}행 ${(i % n) + 1}열 ${v ? "켜짐" : "꺼짐"}`} style={{ background: v ? "#ffd54f" : "#263238", boxShadow: v ? "0 0 14px #ffd54f" : "none", border: "none" }} />
         ))}
       </div>
       <button type="button" className="btn small" onClick={() => reset()}>새 판</button>

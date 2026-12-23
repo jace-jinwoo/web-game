@@ -5,6 +5,7 @@ import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
 import { Stats, shuffle } from "../board/common";
 import { indianAiBet } from "./logic";
+import { sfx } from "../play/sound";
 
 const deck = () => shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 const START = 20;
@@ -30,7 +31,9 @@ export default function IndianPoker({ slug, name }: { slug: string; name: string
     // 참가비 1개씩
     const c: [number, number] = [ch[0] - 1, ch[1] - 1];
     setChips(c);
-    setAiBet(indianAiBet(m, c[1], 0.18));
+    // 내가 가진 칩보다 많이 걸면 따라갈 수 없으니, 서로 낼 수 있는 만큼만 걸어요
+    setAiBet(Math.min(indianAiBet(m, c[1], 0.18), c[0]));
+    if (r > 1) sfx("flip");
     setRound(r);
     setPhase("bet");
     setMsg("");
@@ -61,6 +64,7 @@ export default function IndianPoker({ slug, name }: { slug: string; name: string
         m = `둘 다 ${mine} — 무승부, 칩을 나눠요`;
       }
     }
+    sfx(c[0] > chips[0] ? "coin" : "bad");
     setChips(c);
     setMsg(m);
     if (c[0] <= 0 || c[1] <= 0 || round >= 15) {

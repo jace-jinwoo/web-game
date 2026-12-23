@@ -5,6 +5,7 @@ import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
 import { LevelTabs, Stats, type LevelKey } from "./common";
 import { clues, makeNonogram } from "./logic";
+import { sfx } from "../play/sound";
 
 const N: Record<LevelKey, number> = { easy: 5, normal: 8, hard: 10 };
 
@@ -36,6 +37,7 @@ export default function Nonogram({ slug, name }: { slug: string; name: string })
     if (done) return;
     const ns = st.slice();
     ns[i] = asX ? (ns[i] === 2 ? 0 : 2) : ns[i] === 1 ? 0 : 1;
+    sfx(asX ? "flip" : "place");
     setSt(ns);
     if (ans.every((v, k) => v === (ns[k] === 1))) {
       const s = Math.max(1, Math.round((Date.now() - t0) / 1000));

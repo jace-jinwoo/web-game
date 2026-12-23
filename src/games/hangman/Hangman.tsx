@@ -4,26 +4,34 @@ import { useEffect, useState } from "react";
 import { HANGMAN_WORDS, type HangmanWord } from "./data";
 import { CONSONANTS, MAX_WRONG, VOWELS, decompose, lettersOf, syllableShown } from "./logic";
 import { pickUnseen } from "../../../lib/seen";
+import { sfx } from "../../play/sound";
 
 const SEEN_KEY = "minigames:hangman:seen";
 
+const BALLOONS = [[40, 62, "#ff6b81"], [72, 40, "#ffd166"], [104, 30, "#38d39f"], [136, 40, "#7c9cff"], [168, 62, "#c77dff"], [88, 74, "#ff9f43"], [122, 74, "#4dd0e1"]] as const;
+
+/** 풍선을 잡고 떠 있는 아기곰: 틀릴 때마다 풍선이 하나씩 터지고, 모두 터지면 땅으로 내려와요 */
 function Figure({ wrong }: { wrong: number }) {
-  const stroke = { stroke: "currentColor", strokeWidth: 4, strokeLinecap: "round" as const, fill: "none" };
+  const left = BALLOONS.length - wrong;
+  const down = left <= 0 ? 34 : 0;
   return (
-    <svg viewBox="0 0 200 220" className="hm-figure" role="img" aria-label={`틀린 횟수 ${wrong}번`}>
-      <g {...stroke} style={{ color: "var(--muted)" }}>
-        <path d="M20 205 H120 M50 205 V15 H140 V40" />
-        <path d="M50 50 L75 15" />
-      </g>
-      <g {...stroke} style={{ color: "var(--bad)" }}>
-        {wrong >= 1 && <circle cx="140" cy="58" r="18" />}
-        {wrong >= 2 && <path d="M140 76 V130" />}
-        {wrong >= 3 && <path d="M140 88 L116 112" />}
-        {wrong >= 4 && <path d="M140 88 L164 112" />}
-        {wrong >= 5 && <path d="M140 130 L120 170" />}
-        {wrong >= 6 && <path d="M140 130 L160 170" />}
-        {wrong >= 7 && <path d="M132 54 l6 6 M138 54 l-6 6 M142 54 l6 6 M148 54 l-6 6 M133 68 q7 -5 14 0" strokeWidth={3} />}
-      </g>
+    <svg viewBox="0 0 208 220" className="hm-figure" role="img" aria-label={`남은 풍선 ${left}개`}>
+      <path d="M0 205 H208" stroke="var(--muted)" strokeWidth={4} strokeLinecap="round" />
+      {BALLOONS.map(([x, y, c], i) =>
+        i < wrong ? (
+          <text key={i} x={x} y={y} fontSize={18} textAnchor="middle" dominantBaseline="central" opacity={0.5}>
+            💥
+          </text>
+        ) : (
+          <g key={i}>
+            <path d={`M${x} ${y + 18} L104 142`} stroke="var(--muted)" strokeWidth={1.5} />
+            <ellipse cx={x} cy={y} rx={15} ry={18} fill={c} />
+          </g>
+        ),
+      )}
+      <text x={104} y={156 + down} fontSize={40} textAnchor="middle" dominantBaseline="central">
+        🐻
+      </text>
     </svg>
   );
 }
@@ -53,6 +61,7 @@ export default function Hangman() {
     if (over || guessed.has(j)) return;
     const g = new Set(guessed).add(j);
     setGuessed(g);
+    sfx(needed.has(j) ? "ok" : "pop");
     const nowWrong = [...g].filter((x) => !needed.has(x)).length;
     const nowWon = [...item.word].every((ch) => syllableShown(ch, g));
     if (nowWon) {
@@ -113,7 +122,7 @@ export default function Hangman() {
           <div className="hm-keys">{CONSONANTS.map(key)}</div>
           <div className="hm-keys">{VOWELS.map(key)}</div>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-            자음과 모음을 하나씩 골라 보세요. 글자가 낱말에 들어 있으면 해당하는 칸이 채워지고(쌍자음·겹모음은 기본 글자 둘로 나눠 세요), 없으면 그림이 한 칸씩 그려져요.
+            자음과 모음을 하나씩 골라 보세요. 글자가 낱말에 들어 있으면 해당하는 칸이 채워지고(쌍자음·겹모음은 기본 글자 둘로 나눠 세요), 없으면 풍선이 하나씩 터져요.
           </p>
         </div>
       )}

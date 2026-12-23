@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBest } from "../../lib/useBest";
-import { SCROLL_KEYS, gameAreaInView } from "../../lib/utils";
+import { SCROLL_KEYS, gameKeyOk } from "../../lib/utils";
 import Result from "./Result";
+import { bgm, sfx, unlockAudio } from "./sound";
 
 /** 캔버스 게임이 매 프레임 받는 입력 */
 export type Input = {
@@ -34,7 +35,14 @@ export interface ArcadeGame {
   draw(ctx: CanvasRenderingContext2D): void;
   /** 화면 위 상태 표시 (예: "목숨 3 · 레벨 2") */
   hud?(): string;
+  /** 점수 대신 승패로 끝나는 게임의 결과 제목 (예: "🎉 승리!") */
+  result?(): { title: string; win: boolean } | null;
 }
+
+/** 물리 계산 한 번에 진행하는 최대 시간. 느린 기기에서도 공·총알이 벽을 뚫고 지나가지 않게 잘게 나눠요 */
+const STEP = 1 / 60;
+/** 게임이 끝난 직후 누르고 있던 키로 바로 재시작되지 않게 하는 시간(ms) */
+const RESTART_WAIT = 700;
 
 type Props = {
   slug: string;
@@ -46,7 +54,13 @@ type Props = {
   unit?: string;
   /** 공유 문구에 들어갈 게임 이름 */
   name: string;
+  /** 화면 아래에 보여 줄 터치 버튼 (키 이름과 글자) */
+  /** 난이도·곡마다 기록을 따로 남길 때 (예: "dance-step:easy") */
+  recordKey?: string;
+  pad?: { key: PadKey; label: string; aria: string }[];
 };
+export type PadKey = "left" | "right" | "up" | "down" | "action" | "b" | "c";
+const PAD_PRESS: Record<PadKey, string> = { left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down: "ArrowDown", action: " ", b: "x", c: "c" };
 
 const KEYMAP: Record<string, "left" | "right" | "up" | "down"> = {
   ArrowLeft: "left",
@@ -63,19 +77,30 @@ const KEYMAP: Record<string, "left" | "right" | "up" | "down"> = {
   S: "down",
 };
 
-export default function CanvasGame({ slug, create, help, unit = "점", name }: Props) {
+export default function CanvasGame({ slug, create, help, unit = "점", name, pad, recordKey = slug }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<ArcadeGame | null>(null);
   const [phase, setPhase] = useState<"ready" | "play" | "pause" | "over">("ready");
   const [score, setScore] = useState(0);
   const [hud, setHud] = useState("");
-  const { best, submit } = useBest(`minigames:${slug}:best`, "max");
+  const { best, submit } = useBest(`minigames:${recordKey}:best`, "max");
   const [isNewBest, setIsNewBest] = useState(false);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
   const input = useRef<Input>({ left: false, right: false, up: false, down: false, action: false, pressed: new Set(), tapped: false, pointer: null, swipe: null });
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const overAt = useRef(0);
+  const [endTitle, setEndTitle] = useState("");
+
+  const release = () => {
+    const i = input.current;
+    i.left = i.right = i.up = i.down = i.action = i.tapped = false;
+    i.pressed.clear();
+    i.pointer = null;
+    i.swipe = null;
+    swipeStart.current = null;
+  };
 
   // 첫 화면: 게임 판을 한 번 그려 둬요
   useEffect(() => {
@@ -101,11 +126,17 @@ export default function CanvasGame({ slug, create, help, unit = "점", name }: P
 
   const start = useCallback(() => {
     gameRef.current = create();
-    input.current.pressed.clear();
+    release();
     setScore(0);
+    setHud(gameRef.current.hud?.() ?? "");
     setIsNewBest(false);
     setPhase("play");
+    unlockAudio();
+    sfx("start");
   }, [create]);
+
+  // 일시정지·결과 화면에서는 배경음악도 멈춰요
+  useEffect(() => bgm.hold(phase === "pause" || phase === "over"), [phase]);
 
   // 게임 루프
   useEffect(() => {
@@ -118,10 +149,12 @@ export default function CanvasGame({ slug, create, help, unit = "점", name }: P
       if (!g) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      g.update(dt, input.current);
-      input.current.pressed.clear();
-      input.current.tapped = false;
-      input.current.swipe = null;
+      for (let rest = dt; rest > 1e-6 && !g.over; rest -= STEP) {
+        g.update(Math.min(STEP, rest), input.current);
+        input.current.pressed.clear();
+        input.current.tapped = false;
+        input.current.swipe = null;
+      }
       draw();
       hudTick += dt;
       if (hudTick > 0.1) {
@@ -132,7 +165,13 @@ export default function CanvasGame({ slug, create, help, unit = "점", name }: P
       if (g.over) {
         const final = Math.floor(g.score);
         setScore(final);
-        setIsNewBest(submit(final));
+        setHud(g.hud?.() ?? "");
+        const res = g.result?.() ?? null;
+        const nb = submit(final);
+        setIsNewBest(nb);
+        setEndTitle(res ? res.title : "");
+        sfx(res ? (res.win ? "win" : "lose") : nb ? "win" : "end");
+        overAt.current = now;
         setPhase("over");
         return;
       }
@@ -142,9 +181,17 @@ export default function CanvasGame({ slug, create, help, unit = "점", name }: P
     const onHide = () => {
       if (document.hidden) setPhase((p) => (p === "play" ? "pause" : p));
     };
+    // 다른 창으로 넘어가면 누르고 있던 키가 눌린 채로 남지 않게 풀고 멈춰요
+    const onBlur = () => {
+      release();
+      setPhase((p) => (p === "play" ? "pause" : p));
+    };
     document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("blur", onBlur);
     return () => {
       cancelAnimationFrame(raf);
+      release();
+      window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onHide);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -153,22 +200,30 @@ export default function CanvasGame({ slug, create, help, unit = "점", name }: P
   // 키보드
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
-      if (!gameAreaInView()) return;
+      if (!gameKeyOk(e)) return;
       const p = phaseRef.current;
       if ((e.key === "Enter" || e.key === " ") && (p === "ready" || p === "over")) {
         e.preventDefault();
-        if (!e.repeat) start();
+        if (!e.repeat && (p === "ready" || performance.now() - overAt.current > RESTART_WAIT)) start();
         return;
       }
       if (e.key === "p" || e.key === "P" || e.key === "Escape") {
         setPhase((ph) => (ph === "play" ? "pause" : ph === "pause" ? "play" : ph));
         return;
       }
-      if (SCROLL_KEYS.has(e.key)) e.preventDefault();
+      if (p === "pause" && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        if (!e.repeat) setPhase("play");
+        return;
+      }
+      if (SCROLL_KEYS.has(e.key) || e.key === "Enter") e.preventDefault();
+      if (p !== "play") return;
       const k = KEYMAP[e.key];
-      if (k) input.current[k] = true;
+      if (k) {
+        input.current[k] = true;
+        // 마우스가 화면 위에 그냥 놓여 있을 때 키보드 조작을 방해하지 않게 해요
+        if (input.current.pointer && !input.current.pointer.down) input.current.pointer = null;
+      }
       if (e.key === " " || e.key === "Enter") input.current.action = true;
       if (!e.repeat) input.current.pressed.add(e.key);
     };
@@ -217,10 +272,22 @@ export default function CanvasGame({ slug, create, help, unit = "점", name }: P
       }
     }
   };
-  const onPointerUp = () => {
-    if (input.current.pointer) input.current.pointer.down = false;
+  const onPointerUp = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") input.current.pointer = null;
+    else if (input.current.pointer) input.current.pointer.down = false;
     input.current.action = false;
     swipeStart.current = null;
+  };
+
+  const padDown = (k: PadKey) => (e: React.PointerEvent) => {
+    e.preventDefault();
+    if (phaseRef.current !== "play") return;
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+    if (k !== "b" && k !== "c") input.current[k] = true;
+    input.current.pressed.add(PAD_PRESS[k]);
+  };
+  const padUp = (k: PadKey) => () => {
+    if (k !== "b" && k !== "c") input.current[k] = false;
   };
 
   const g = gameRef.current;
@@ -270,7 +337,8 @@ export default function CanvasGame({ slug, create, help, unit = "점", name }: P
         {phase === "over" && (
           <div className="cg-overlay">
             <Result
-              title={isNewBest ? "🏆 최고 기록!" : "게임 끝"}
+              title={endTitle || (isNewBest ? "🏆 최고 기록!" : "게임 끝")}
+              quiet
               onRetry={start}
               share={{ text: `${name} ${score.toLocaleString()}${unit}! 너도 도전해 볼래?`, path: `/${slug}` }}
             >
@@ -283,6 +351,15 @@ export default function CanvasGame({ slug, create, help, unit = "점", name }: P
           </div>
         )}
       </div>
+      {pad && (
+        <div className="touch-pad" role="group" aria-label="조작 버튼">
+          {pad.map((b) => (
+            <button key={b.key} type="button" data-k={b.key} aria-label={b.aria} onPointerDown={padDown(b.key)} onPointerUp={padUp(b.key)} onPointerCancel={padUp(b.key)} onContextMenu={(e) => e.preventDefault()}>
+              {b.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

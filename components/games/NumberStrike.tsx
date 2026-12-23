@@ -4,6 +4,7 @@ import { useState } from "react";
 import ShareButton from "../ShareButton";
 import type { FormEvent } from "react";
 import { shuffle } from "../../lib/utils";
+import { sfx } from "../../src/play/sound";
 
 type Phase = "setup" | "play" | "won" | "lost";
 type Guess = { guess: string; strike: number; ball: number };
@@ -54,6 +55,7 @@ export default function NumberStrike() {
     });
 
     const next = [...guesses, { guess: input, strike, ball }];
+    sfx(strike ? "ok" : ball ? "place" : "bad");
     setGuesses(next);
     setInput("");
     setErr("");

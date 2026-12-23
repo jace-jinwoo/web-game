@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Ready, SnackResult, useRecord } from "./common";
+import { sfx } from "../play/sound";
 
 const make = (n: number) => Array.from({ length: n }, (_, i) => (i === 0 ? 1 + Math.floor(Math.random() * 9) : Math.floor(Math.random() * 10))).join("");
 
@@ -39,6 +40,7 @@ export default function NumberMemory({ slug, name }: { slug: string; name: strin
   };
   const submit = () => {
     if (input === num) {
+      sfx("ok");
       setLen(len + 1);
       show(len + 1);
     } else {

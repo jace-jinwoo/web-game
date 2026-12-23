@@ -9,21 +9,6 @@ const TAP = (what: string) => ({ pc: [`${what} 마우스로 클릭해요.`], mob
 
 export const BOARDS: CatalogEntry[] = [
   board({
-    slug: "tictactoe", title: "틱택토", emoji: "⭕", color: "#ec407a",
-    tagline: "3×3 칸에 ✕·◯ 세 개를 먼저 한 줄로 놓기",
-    howto: "빈칸을 눌러 ✕를 놓아요. 가로·세로·대각선으로 세 개를 먼저 이으면 승리.",
-    variety: VS_AI,
-    seoTitle: "틱택토 – 무료 컴퓨터 대전 삼목 게임",
-    intro: "틱택토는 3×3 판에 번갈아 표시를 놓아 같은 표시 세 개를 한 줄로 먼저 잇는 게임이에요. 규칙은 1분이면 익히지만, 어려움 단계의 컴퓨터는 절대 지지 않는 완벽한 수를 둬서 비기기만 해도 대단한 거예요. 판마다 선공이 번갈아 바뀌어요.",
-    steps: ["난이도를 고르고 빈칸을 눌러 ✕를 놓아요.", "컴퓨터가 ◯를 놓아요.", "세 개를 먼저 한 줄로 이으면 승리, 칸이 다 차면 무승부예요."],
-    tips: ["선공이라면 가운데나 귀퉁이에 먼저 두는 게 유리해요.", "두 줄을 동시에 위협하는 '쌍삼'을 만들면 이길 수 있어요."],
-    faq: [["어려움에서 이길 수 있나요?", "어려움은 완벽하게 둬서 이길 수 없고, 비기면 최선이에요."], ["전적은 저장되나요?", "기기에 승·무·패가 저장돼요."]],
-    controls: TAP("빈칸을"),
-    background: "틱택토는 수천 년 전부터 비슷한 형태로 즐겨 온 놀이로, 모든 경우의 수를 계산할 수 있어 컴퓨터 과학에서 게임 인공지능을 배울 때 첫 예제로 쓰여요.",
-    goodFor: "아이와 함께 전략 놀이를 하고 싶은 분, 1분짜리 두뇌 게임을 찾는 분.",
-    related: ["connect-four", "gomoku", "dots-boxes"],
-  }),
-  board({
     slug: "chess", title: "체스", emoji: "♟️", color: "#8d6e63",
     tagline: "컴퓨터와 두는 정통 체스, 캐슬링·앙파상·승격까지 그대로",
     howto: "내 말(흰색)을 누르면 갈 수 있는 칸이 점으로 보여요. 상대 킹을 체크메이트하면 승리!",
@@ -51,7 +36,7 @@ export const BOARDS: CatalogEntry[] = [
     controls: TAP("돌을 넣을 줄을"),
     background: "세로로 세운 판에 돌을 떨어뜨리는 4목 게임은 1970년대 보드게임으로 출시돼 전 세계적으로 사랑받았고, 선공이 완벽하게 두면 반드시 이긴다는 사실이 컴퓨터로 증명됐어요.",
     goodFor: "오목보다 짧고 굵은 대결을 원하는 분, 가족 보드게임을 좋아하는 분.",
-    related: ["gomoku", "tictactoe", "reversi"],
+    related: ["gomoku", "reversi", "germ-war"],
   }),
   board({
     slug: "checkers", title: "체커", emoji: "⚫", color: "#5d4037",
@@ -81,7 +66,7 @@ export const BOARDS: CatalogEntry[] = [
     controls: TAP("점 사이 선을"),
     background: "도트 앤 박스는 19세기 프랑스 수학자가 소개한 연필 놀이로, 단순한 규칙 속에 깊은 수학적 전략('체인' 이론)이 숨어 있어요.",
     goodFor: "공책 놀이의 추억이 있는 분, 수 싸움을 좋아하는 분.",
-    related: ["tictactoe", "nim", "connect-four"],
+    related: ["gomoku", "game31", "connect-four"],
   }),
   board({
     slug: "mancala", title: "만칼라", emoji: "🫘", color: "#6d4c41",
@@ -96,7 +81,7 @@ export const BOARDS: CatalogEntry[] = [
     controls: TAP("내 구멍을"),
     background: "만칼라는 '옮기다'라는 뜻의 아랍어에서 온 이름으로, 세계에서 가장 오래된 보드게임 가운데 하나로 꼽혀요. 지역마다 수백 가지 변형 규칙이 있어요.",
     goodFor: "수 계산을 좋아하는 분, 색다른 세계 보드게임을 경험하고 싶은 분.",
-    related: ["dots-boxes", "reversi", "nim"],
+    related: ["dots-boxes", "reversi", "game31"],
   }),
   puzzle({
     slug: "2048", title: "2048", emoji: "🔢", color: "#edc22e",

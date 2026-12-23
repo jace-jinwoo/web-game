@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import ShareButton from "../../../components/ShareButton";
 import { dealCards, MEM_LEVELS, type Card, type MemLevel } from "./logic";
 import { useBest } from "../../../lib/useBest";
+import { sfx } from "../../play/sound";
 
 const BEST_KEY = "minigames:memory:best:";
 
@@ -45,6 +46,7 @@ export default function Memory() {
     if (card.open || card.matched) return;
 
     const open = cards.map((c) => (c.id === id ? { ...c, open: true } : c));
+    sfx("flip");
     const nextPicked = [...picked, id];
     setCards(open);
     setPicked(nextPicked);
@@ -59,6 +61,7 @@ export default function Memory() {
           setCards((cs) =>
             cs.map((c) => (c.id === a || c.id === b ? { ...c, open: same, matched: same ? true : c.matched } : c)),
           );
+          sfx(same ? "ok" : "move");
           setPicked([]);
           lock.current = false;
         },

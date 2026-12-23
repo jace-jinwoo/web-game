@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Ready, SnackResult, useRecord, useTimed } from "./common";
+import { Ready, SnackResult, press, useRecord, useTimed } from "./common";
+import { sfx } from "../play/sound";
+import { gameKeyOk } from "../../lib/utils";
 
 export default function TapSpeed({ slug, name }: { slug: string; name: string }) {
   const t = useTimed(10);
@@ -13,9 +15,10 @@ export default function TapSpeed({ slug, name }: { slug: string; name: string })
   }, [t.phase, save]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if ((e.key === " " || e.key === "z" || e.key === "x") && t.phase === "play" && !e.repeat) {
+      if ((e.key === " " || e.key === "z" || e.key === "x") && t.phase === "play" && !e.repeat && gameKeyOk(e)) {
         e.preventDefault();
         c.current++;
+        sfx("tick");
         setN(c.current);
       }
     };
@@ -34,7 +37,7 @@ export default function TapSpeed({ slug, name }: { slug: string; name: string })
         <span className="stat">⏱️ <b>{t.left.toFixed(1)}</b></span>
         <span className="stat">초당 <b>{(n / Math.max(0.1, 10 - t.left)).toFixed(1)}</b>번</span>
       </div>
-      <button type="button" onPointerDown={() => { if (t.phase === "play") { c.current++; setN(c.current); } }} style={{ width: "min(80vw, 300px)", aspectRatio: "1", borderRadius: "50%", margin: "0 auto", border: "none", background: "radial-gradient(circle at 35% 30%, #ff8a80, #d50000)", color: "#fff", fontSize: 56, fontWeight: 900, touchAction: "manipulation", userSelect: "none", transform: n % 2 ? "scale(.97)" : undefined }}>
+      <button type="button" {...press(() => { if (t.phase === "play") { c.current++; setN(c.current); sfx("tick"); } })} style={{ width: "min(80vw, 300px)", aspectRatio: "1", borderRadius: "50%", margin: "0 auto", border: "none", background: "radial-gradient(circle at 35% 30%, #ff8a80, #d50000)", color: "#fff", fontSize: 56, fontWeight: 900, touchAction: "manipulation", userSelect: "none", transform: n % 2 ? "scale(.97)" : undefined }}>
         {n}
       </button>
       {t.phase === "over" && <SnackResult name={name} slug={slug} score={n} unit="번" best={best} isNew={isNew} onRetry={start} title={n >= 80 ? "⚡ 번개 손가락!" : undefined} />}

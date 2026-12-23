@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Ready, SnackResult, useRecord } from "./common";
+import { Ready, SnackResult, press, useRecord } from "./common";
+import { note, sfx } from "../play/sound";
 
 const PADS = ["#e53935", "#43a047", "#1e88e5", "#fdd835"];
 const TONES = [329.6, 392, 523.3, 659.3];
@@ -11,27 +12,16 @@ export default function Simon({ slug, name }: { slug: string; name: string }) {
   const [step, setStep] = useState(0);
   const [lit, setLit] = useState<number | null>(null);
   const [phase, setPhase] = useState<"ready" | "show" | "wait" | "input" | "over">("ready");
-  const audio = useRef<AudioContext | null>(null);
+  // 화면을 떠나거나 다시 시작할 때 남은 예약을 지워요
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const later = (f: () => void, ms: number) => timers.current.push(setTimeout(f, ms));
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const { best, save, isNew } = useRecord(slug);
 
-  const beep = (i: number) => {
-    try {
-      audio.current ??= new AudioContext();
-      const o = audio.current.createOscillator();
-      const g = audio.current.createGain();
-      o.frequency.value = TONES[i];
-      g.gain.value = 0.08;
-      o.connect(g).connect(audio.current.destination);
-      o.start();
-      o.stop(audio.current.currentTime + 0.18);
-    } catch {
-      /* 소리 없이 진행 */
-    }
-  };
   const flash = (i: number, ms = 380) => {
     setLit(i);
-    beep(i);
-    setTimeout(() => setLit(null), ms);
+    note(TONES[i], 0.22);
+    later(() => setLit(null), ms);
   };
   useEffect(() => {
     if (phase !== "show") return;
@@ -51,19 +41,22 @@ export default function Simon({ slug, name }: { slug: string; name: string }) {
   }, [phase, seq]);
 
   const start = () => {
+    timers.current.forEach(clearTimeout);
+    setLit(null);
     setSeq([Math.floor(Math.random() * 4)]);
     setPhase("show");
   };
-  const press = (i: number) => {
+  const tapPad = (i: number) => {
     if (phase !== "input") return;
     flash(i, 200);
     if (seq[step] !== i) {
+      sfx("bad");
       setPhase("over");
       save(seq.length - 1);
       return;
     }
     if (step + 1 === seq.length) {
-      setTimeout(() => {
+      later(() => {
         setSeq([...seq, Math.floor(Math.random() * 4)]);
         setPhase("show");
       }, 500);
@@ -76,7 +69,7 @@ export default function Simon({ slug, name }: { slug: string; name: string }) {
       <p className="muted" role="status" style={{ margin: 0, textAlign: "center" }}>{phase === "input" ? `따라 누르세요 (${step}/${seq.length})` : phase === "over" ? "" : `잘 보세요… ${seq.length}단계`}</p>
       <div className="board-grid" style={{ gridTemplateColumns: "1fr 1fr", maxWidth: 320, gap: 12 }}>
         {PADS.map((c, i) => (
-          <button key={i} type="button" className="cell-btn" onPointerDown={() => press(i)} aria-label={`${i + 1}번 색`} style={{ background: c, opacity: lit === i ? 1 : 0.35, border: "none", borderRadius: 20, boxShadow: lit === i ? `0 0 24px ${c}` : "none" }} />
+          <button key={i} type="button" className="cell-btn" {...press(() => tapPad(i))} aria-label={`${i + 1}번 색`} style={{ background: c, opacity: lit === i ? 1 : 0.35, border: "none", borderRadius: 20, boxShadow: lit === i ? `0 0 24px ${c}` : "none" }} />
         ))}
       </div>
       {phase === "over" && <SnackResult name={name} slug={slug} score={seq.length - 1} unit="단계" best={best} isNew={isNew} onRetry={start} />}

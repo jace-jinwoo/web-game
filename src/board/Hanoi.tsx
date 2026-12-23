@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
 import { Stats } from "./common";
+import { sfx } from "../play/sound";
 
 const COLORS = ["#ef5350", "#ffa726", "#ffee58", "#66bb6a", "#42a5f5", "#5c6bc0", "#ab47bc", "#ec407a"];
 
@@ -25,7 +26,10 @@ export default function Hanoi({ slug, name }: { slug: string; name: string }) {
   const tap = (p: number) => {
     if (done) return;
     if (sel === null) {
-      if (pegs[p].length) setSel(p);
+      if (pegs[p].length) {
+        sfx("pick");
+        setSel(p);
+      }
       return;
     }
     if (sel === p) return setSel(null);
@@ -33,12 +37,14 @@ export default function Hanoi({ slug, name }: { slug: string; name: string }) {
     const to = pegs[p];
     const disk = from[from.length - 1];
     if (to.length && to[to.length - 1] < disk) {
+      sfx("bad");
       setSel(null);
       return;
     }
     const np = pegs.map((x) => x.slice());
     np[sel].pop();
     np[p].push(disk);
+    sfx("place");
     setPegs(np);
     setSel(null);
     const m = moves + 1;

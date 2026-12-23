@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBest } from "../../lib/useBest";
-import { SCROLL_KEYS, gameAreaInView } from "../../lib/utils";
+import { SCROLL_KEYS, gameKeyOk, onButton } from "../../lib/utils";
 import Result from "../play/Result";
 import { BLAST, H, MODES, W, WATER, aiAim, damage, explode, groundY, makeTerrain, simulate, type Tank } from "./engine";
+import { sfx } from "../play/sound";
 
 const LEVELS = [
   { key: "easy", label: "쉬움", skill: 0.25 },
@@ -12,9 +13,16 @@ const LEVELS = [
   { key: "hard", label: "어려움", skill: 0.88 },
 ] as const;
 
+const MAPS = [
+  { key: "tank", label: "🏞️ 언덕" },
+  { key: "moon", label: "🌙 달 (저중력)" },
+  { key: "island", label: "🏝️ 섬" },
+] as const;
+
 type Shot = { path: [number, number][]; i: number; hit: string; x: number; y: number; by: 0 | 1 };
 
-export default function Fortress({ slug, name, mode: modeKey }: { slug: string; name: string; mode: keyof typeof MODES }) {
+export default function Fortress({ slug, name }: { slug: string; name: string }) {
+  const [modeKey, setModeKey] = useState<keyof typeof MODES>("tank");
   const mode = MODES[modeKey];
   const canvas = useRef<HTMLCanvasElement>(null);
   const [level, setLevel] = useState<(typeof LEVELS)[number]>(LEVELS[1]);
@@ -25,8 +33,25 @@ export default function Fortress({ slug, name, mode: modeKey }: { slug: string; 
   const [result, setResult] = useState<{ win: boolean; score: number } | null>(null);
   const { best, submit } = useBest(`minigames:${slug}:best`, "max");
   const busy = useRef(false);
+  // 판 번호: 판을 새로 시작하거나 화면을 떠나면, 이전 판의 포탄·예약이 새 판을 건드리지 못하게 해요
+  const gid = useRef(0);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const later = (f: () => void, ms: number) => {
+    const id = gid.current;
+    timers.current.push(setTimeout(() => id === gid.current && f(), ms));
+  };
+  useEffect(
+    () => () => {
+      gid.current++;
+      timers.current.forEach(clearTimeout);
+    },
+    [],
+  );
 
   const newGame = useCallback(() => {
+    gid.current++;
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
     const terrain = makeTerrain(mode.terrain);
     const px = modeKey === "island" ? 100 + Math.random() * 70 : 70 + Math.random() * 110;
     const ax = modeKey === "island" ? 550 + Math.random() * 70 : 540 + Math.random() * 120;
@@ -147,10 +172,11 @@ export default function Fortress({ slug, name, mode: modeKey }: { slug: string; 
         if (shot.hit !== "water") explode(s.terrain, shot.x, shot.y);
         s.boom = { x: shot.x, y: shot.y, r: BLAST };
         settle();
+        sfx(shot.hit === "water" ? "splash" : "boom");
       }
       s.shot = null;
       force((n) => n + 1);
-      setTimeout(() => {
+      later(() => {
         s.boom = null;
         const [me, ai] = s.tanks;
         if (me.hp <= 0 || ai.hp <= 0) {
@@ -179,6 +205,8 @@ export default function Fortress({ slug, name, mode: modeKey }: { slug: string; 
     (by: 0 | 1) => {
       if (busy.current) return;
       busy.current = true;
+      sfx("shoot");
+      const id = gid.current;
       const s = st.current;
       const t = s.tanks[by];
       const foe = s.tanks[1 - by];
@@ -189,6 +217,7 @@ export default function Fortress({ slug, name, mode: modeKey }: { slug: string; 
       if (by === 0) s.trail = r.path;
       let last = performance.now();
       const step = (now: number) => {
+        if (id !== gid.current) return;
         const n = Math.max(1, Math.round((now - last) / (1000 / 60)));
         last = now;
         shot.i += n * 2;
@@ -211,7 +240,7 @@ export default function Fortress({ slug, name, mode: modeKey }: { slug: string; 
       ai.angle = Math.max(5, Math.min(85, aim.angle));
       ai.power = aim.power;
       force((n) => n + 1);
-      setTimeout(() => fire(1), 400);
+      later(() => fire(1), 400);
     }, 700);
     return () => clearTimeout(id);
   }, [turn, fire, mode, level]);
@@ -230,6 +259,7 @@ export default function Fortress({ slug, name, mode: modeKey }: { slug: string; 
     const ny = groundY(s.terrain, nx);
     if (ny - me.y < -18) return; // 너무 가파른 언덕은 못 올라가요
     if (mode.terrain === "islands" && ny >= WATER - 2) return;
+    sfx("engine");
     s.fuel -= Math.abs(nx - me.x);
     me.x = nx;
     me.y = ny;
@@ -238,7 +268,7 @@ export default function Fortress({ slug, name, mode: modeKey }: { slug: string; 
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!gameAreaInView() || turn !== 0) return;
+      if (!gameKeyOk(e) || turn !== 0 || ((e.key === " " || e.key === "Enter") && (onButton(e) || e.repeat))) return;
       if (SCROLL_KEYS.has(e.key)) e.preventDefault();
       if (e.key === "ArrowLeft") adjust(1, 0);
       else if (e.key === "ArrowRight") adjust(-1, 0);
@@ -254,7 +284,14 @@ export default function Fortress({ slug, name, mode: modeKey }: { slug: string; 
 
   return (
     <div className="stack">
-      <div className="tabs">
+      <div className="tabs" role="group" aria-label="전장 고르기">
+        {MAPS.map((m) => (
+          <button key={m.key} type="button" className={`tab ${modeKey === m.key ? "on" : ""}`} aria-pressed={modeKey === m.key} onClick={() => setModeKey(m.key)}>
+            {m.label}
+          </button>
+        ))}
+      </div>
+      <div className="tabs" role="group" aria-label="난이도">
         {LEVELS.map((l) => (
           <button key={l.key} type="button" className={`tab ${level.key === l.key ? "on" : ""}`} onClick={() => setLevel(l)}>
             컴퓨터 {l.label}
@@ -293,11 +330,11 @@ export default function Fortress({ slug, name, mode: modeKey }: { slug: string; 
         <div className="panel stack" style={{ gap: 10 }}>
           <label className="row" style={{ gap: 8 }}>
             <span style={{ width: 56 }}>각도 {me.angle}°</span>
-            <input type="range" min={0} max={90} value={me.angle} disabled={turn !== 0} onChange={(e) => adjust(Number(e.target.value) - me.angle, 0)} style={{ flex: 1 }} />
+            <input type="range" min={0} max={90} value={me.angle} disabled={turn !== 0} onPointerUp={(e) => e.currentTarget.blur()} onChange={(e) => adjust(Number(e.target.value) - me.angle, 0)} style={{ flex: 1 }} />
           </label>
           <label className="row" style={{ gap: 8 }}>
             <span style={{ width: 56 }}>힘 {me.power}</span>
-            <input type="range" min={10} max={100} value={me.power} disabled={turn !== 0} onChange={(e) => adjust(0, Number(e.target.value) - me.power)} style={{ flex: 1 }} />
+            <input type="range" min={10} max={100} value={me.power} disabled={turn !== 0} onPointerUp={(e) => e.currentTarget.blur()} onChange={(e) => adjust(0, Number(e.target.value) - me.power)} style={{ flex: 1 }} />
           </label>
           <div className="row">
             <button className="btn small" type="button" disabled={turn !== 0} onClick={() => move(-8)}>

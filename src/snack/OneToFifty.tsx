@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import { shuffle } from "../board/common";
-import { Ready, SnackResult, useRecord } from "./common";
+import { Ready, SnackResult, press, useRecord } from "./common";
+import { sfx } from "../play/sound";
 
 export default function OneToFifty({ slug, name }: { slug: string; name: string }) {
   const [cells, setCells] = useState<number[]>([]);
@@ -23,10 +24,12 @@ export default function OneToFifty({ slug, name }: { slug: string; name: string 
   };
   const tap = (i: number) => {
     if (cells[i] !== next) {
+      sfx("bad");
       setWrong(i);
       setTimeout(() => setWrong(null), 200);
       return;
     }
+    sfx("pop");
     const nc = cells.slice();
     nc[i] = next <= 25 ? later.current.pop()! : 0;
     setCells(nc);
@@ -44,7 +47,7 @@ export default function OneToFifty({ slug, name }: { slug: string; name: string 
       <p className="muted" style={{ margin: 0, textAlign: "center" }}>다음 숫자: <b style={{ fontSize: 22 }}>{Math.min(next, 50)}</b></p>
       <div className="board-grid" style={{ gridTemplateColumns: "repeat(5, 1fr)", maxWidth: 380 }}>
         {cells.map((v, i) => (
-          <button key={i} type="button" className="cell-btn" onPointerDown={() => v && tap(i)} disabled={!v || phase !== "play"} style={{ visibility: v ? "visible" : "hidden", background: wrong === i ? "#ef5350" : v > 25 ? "rgba(66,165,245,.35)" : undefined }}>
+          <button key={i} type="button" className="cell-btn" {...press(() => void (v && tap(i)))} disabled={!v || phase !== "play"} style={{ visibility: v ? "visible" : "hidden", background: wrong === i ? "#ef5350" : v > 25 ? "rgba(66,165,245,.35)" : undefined }}>
             {v}
           </button>
         ))}

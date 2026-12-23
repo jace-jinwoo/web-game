@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { exportRecords, getDaily, getStreak, importRecords, todayKST, type Streak } from "../lib/daily";
 import { GAME_LIST } from "../lib/slugs";
+import { QUIZ_TOPICS } from "../src/quiz/slugs";
 
 /** 새 게임들의 기록(localStorage 'minigames:<slug>:…')을 모두 찾아 보여 줘요 */
 const LEVEL: Record<string, string> = { easy: "쉬움", normal: "보통", hard: "어려움" };
 const NAME = Object.fromEntries(GAME_LIST.map(([s, t, e]) => [s, `${e} ${t}`]));
+/** 퀴즈의 주제별 기록 → 어느 게임의 어떤 주제인지 */
+const TOPIC = Object.fromEntries(Object.entries(QUIZ_TOPICS).flatMap(([g, ts]) => ts.slice(1).map(([id, t]) => [id, { g, t }])));
 const FMT: Record<string, (v: number) => string> = {
   "1to50": (v) => `${(v / 100).toFixed(2)}초`,
   "ten-seconds": (v) => `${(v / 1000).toFixed(3)}초 차이`,
@@ -25,10 +28,12 @@ function scanRecords(known: Set<string>): Rec[] {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i)!;
       const m = key.match(/^minigames:([^:]+):(?:(.+):)?(best|wld)$/);
-      if (!m || known.has(key) || !NAME[m[1]]) continue;
-      const [, slug, sub, kind] = m;
+      if (!m || known.has(key) || !(NAME[m[1]] || TOPIC[m[1]])) continue;
+      const [, id, sub, kind] = m;
+      const topic = TOPIC[id];
+      const slug = topic?.g ?? id;
       const raw = localStorage.getItem(key) ?? "";
-      const sub2 = sub ? ` (${LEVEL[sub] ?? (/^\d+$/.test(sub) ? `원판 ${sub}개` : sub)})` : "";
+      const sub2 = topic ? ` (${topic.t})` : sub ? ` (${LEVEL[sub] ?? (/^\d+$/.test(sub) ? `원판 ${sub}개` : sub)})` : "";
       let text = "";
       if (kind === "wld") {
         try {

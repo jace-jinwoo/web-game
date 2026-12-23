@@ -180,13 +180,6 @@ export function g31Best(cur: number): number {
 }
 
 // ---------- 님 게임 ----------
-export function nimBest(heaps: number[]): [number, number] {
-  const x = heaps.reduce((a, b) => a ^ b, 0);
-  if (x) for (let i = 0; i < heaps.length; i++) if ((heaps[i] ^ x) < heaps[i]) return [i, heaps[i] - (heaps[i] ^ x)];
-  const i = heaps.findIndex((h) => h > 0);
-  return [i, 1];
-}
-
 // ---------- 인디언 포커 ----------
 /** 컴퓨터가 내 카드(공개)를 보고 걸 칩 수: 0~3 */
 export function indianAiBet(yourCard: number, aiChips: number, bluff: number) {

@@ -1399,3 +1399,23 @@ input {
 .chess-rank, .chess-file { position: absolute; font-size: 10px; color: rgba(0, 0, 0, 0.55); font-weight: 700; }
 .chess-rank { top: 2px; left: 3px; }
 .chess-file { bottom: 1px; right: 3px; }
+
+/* 소리 켜기·끄기 */
+.sound-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 0; }
+.sound-btns button { font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+.sound-btns button.on { color: inherit; border-color: var(--accent); }
+/* 캔버스 게임 터치 버튼 */
+.touch-pad { display: grid; grid-template-columns: repeat(3, 58px) 1fr repeat(2, 66px); grid-template-rows: 52px 52px; gap: 6px; max-width: 460px; width: 100%; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.touch-pad button { font-size: 20px; font-weight: 800; border-radius: 14px; border: 1px solid var(--line); background: var(--panel2); color: inherit; touch-action: none; -webkit-touch-callout: none; padding: 0; }
+.touch-pad button:active { background: var(--accent); }
+.touch-pad [data-k="up"] { grid-area: 1 / 2; }
+.touch-pad [data-k="left"] { grid-area: 2 / 1; }
+.touch-pad [data-k="down"] { grid-area: 2 / 2; }
+.touch-pad [data-k="right"] { grid-area: 2 / 3; }
+.touch-pad [data-k="action"] { grid-area: 1 / 6 / 3 / 7; border-radius: 50%; aspect-ratio: 1; align-self: center; }
+.touch-pad [data-k="b"] { grid-area: 1 / 5; }
+.touch-pad [data-k="c"] { grid-area: 2 / 5; }
+@media (min-width: 900px) and (hover: hover) { .touch-pad { display: none; } }
+@keyframes pet-hop { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-22px) scale(1.06); } 70% { transform: translateY(0) scale(1.05, 0.94); } }
+.pet-hop { display: inline-block; line-height: 1; animation: pet-hop 0.55s ease; }
+@media (prefers-reduced-motion: reduce) { .pet-hop { animation: none; } }

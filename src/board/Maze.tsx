@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBest } from "../../lib/useBest";
-import { SCROLL_KEYS, gameAreaInView } from "../../lib/utils";
+import { SCROLL_KEYS, gameKeyOk } from "../../lib/utils";
 import Result from "../play/Result";
 import { LevelTabs, Stats, type LevelKey } from "./common";
 import { makeMaze } from "./logic";
+import { sfx } from "../play/sound";
 
 const N: Record<LevelKey, number> = { easy: 8, normal: 13, hard: 18 };
 
@@ -52,6 +53,7 @@ export default function Maze({ slug, name }: { slug: string; name: string }) {
       if (p === start) return;
       if (!t0.current) t0.current = Date.now();
       posRef.current = p;
+      sfx("move");
       setPos(p);
       setTrail((t) => {
         const nt = new Set(t);
@@ -70,7 +72,7 @@ export default function Maze({ slug, name }: { slug: string; name: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const m: Record<string, 0 | 1 | 2 | 3> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3 };
-      if (m[e.key] === undefined || !gameAreaInView()) return;
+      if (m[e.key] === undefined || !gameKeyOk(e)) return;
       if (SCROLL_KEYS.has(e.key)) e.preventDefault();
       go(m[e.key]);
     };

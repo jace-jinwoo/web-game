@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { N, aiMove, emptyBoard, isFull, winLine, type Board } from "./logic";
+import { sfx } from "../../play/sound";
 
 type Result = null | { who: 1 | 2 | 0; line: number[] };
 
@@ -42,6 +43,7 @@ export default function Gomoku() {
     if (result || thinking || board[i]) return;
     const b = [...board] as Board;
     b[i] = 1;
+    sfx("place");
     const line = winLine(b, i);
     setBoard(b);
     setLast(i);
@@ -53,6 +55,7 @@ export default function Gomoku() {
       const m = aiMove(b, 2);
       const nb = [...b] as Board;
       nb[m] = 2;
+      sfx("place");
       setBoard(nb);
       setLast(m);
       setThinking(false);

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import ShareButton from "../../../components/ShareButton";
 import { FLOOD_LEVELS, PALETTE, fill, isFlooded, newGame, type FloodLevel } from "./logic";
+import { sfx } from "../../play/sound";
 
 export default function Flood() {
   const [level, setLevel] = useState<FloodLevel>(FLOOD_LEVELS[0]);
@@ -29,6 +30,7 @@ export default function Flood() {
     if (won || lost) return;
     const next = fill(board, level.size, c);
     if (!next) return;
+    sfx("pop");
     setBoard(next);
     setMoves((m) => m + 1);
   };

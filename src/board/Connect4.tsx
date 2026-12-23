@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Result from "../play/Result";
 import { C4H, C4W, c4Best, c4Drop, c4Winner } from "./ai";
 import { LevelTabs, Stats, loadWLD, saveWLD, type LevelKey } from "./common";
+import { sfx } from "../play/sound";
 
 const DEPTH: Record<LevelKey, number> = { easy: 1, normal: 4, hard: 7 };
 
@@ -22,6 +23,7 @@ export default function Connect4({ slug, name }: { slug: string; name: string })
       const nb = b.slice();
       const col = level === "easy" && Math.random() < 0.5 ? [0, 1, 2, 3, 4, 5, 6].filter((c) => !nb[c])[Math.floor(Math.random() * [0, 1, 2, 3, 4, 5, 6].filter((c) => !nb[c]).length)] : c4Best(nb.slice(), 2, DEPTH[level]);
       const r = c4Drop(nb, col, 2);
+      sfx("drop");
       setLast(r * C4W + col);
       setB(nb);
       setTurn(1);
@@ -36,6 +38,7 @@ export default function Connect4({ slug, name }: { slug: string; name: string })
     if (w || turn !== 1 || b[c]) return;
     const nb = b.slice();
     const r = c4Drop(nb, c, 1);
+    sfx("drop");
     setLast(r * C4W + c);
     setB(nb);
     setTurn(2);

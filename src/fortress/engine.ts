@@ -4,7 +4,7 @@
  */
 export type Mode = { gravity: number; windMax: number; terrain: "hills" | "moon" | "islands"; sky: [string, string]; ground: string };
 
-export const MODES: Record<string, Mode> = {
+export const MODES: Record<"tank" | "moon" | "island", Mode> = {
   tank: { gravity: 260, windMax: 40, terrain: "hills", sky: ["#87ceeb", "#e0f7fa"], ground: "#6d8b3a" },
   moon: { gravity: 120, windMax: 70, terrain: "moon", sky: ["#0b0e22", "#2a2f5a"], ground: "#9e9e9e" },
   island: { gravity: 260, windMax: 55, terrain: "islands", sky: ["#ffcc80", "#fff3e0"], ground: "#c2a265" },

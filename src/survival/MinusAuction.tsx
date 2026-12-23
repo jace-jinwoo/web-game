@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Result from "../play/Result";
 import { Stats, loadWLD, saveWLD, shuffle } from "../board/common";
 import { auctionAiTake, auctionScore } from "./logic";
+import { sfx } from "../play/sound";
 
 const NAMES = ["나", "곰돌이", "여우", "올빼미"];
 const RISK = [0, 0.2, 0.8, 0.5];
@@ -33,6 +34,7 @@ export default function MinusAuction({ slug, name }: { slug: string; name: strin
   const act = (take: boolean) => {
     const card = deck[0];
     const np = ps.map((p) => ({ cards: p.cards.slice(), chips: p.chips }));
+    sfx(take ? "flip" : "coin");
     if (take) {
       np[turn].cards.push(card);
       np[turn].chips += pot;

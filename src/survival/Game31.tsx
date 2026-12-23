@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Result from "../play/Result";
 import { LevelTabs, Stats, loadWLD, saveWLD, type LevelKey } from "../board/common";
 import { g31Best } from "./logic";
+import { sfx } from "../play/sound";
 
 const SMART: Record<LevelKey, number> = { easy: 0.3, normal: 0.7, hard: 1 };
 
@@ -21,6 +22,7 @@ export default function Game31({ slug, name }: { slug: string; name: string }) {
     const nums = Array.from({ length: k }, (_, i) => cur + i + 1).filter((x) => x <= 31);
     const nc = nums[nums.length - 1];
     setSaid((s) => [...s, { who, nums }]);
+    sfx(nc >= 31 ? "boom" : "tick");
     setCur(nc);
     if (nc >= 31) {
       setLoser(who);
@@ -44,14 +46,14 @@ export default function Game31({ slug, name }: { slug: string; name: string }) {
 
   return (
     <div className="stack">
-      <LevelTabs value={level} onChange={(k) => { setLevel(k); setCur(0); setSaid([]); setLoser(null); setTurn(0); }} />
+      <LevelTabs value={level} onChange={(k) => { setLevel(k); setCur(0); setSaid([]); setLoser(null); setTurn(0); setFirst(0); }} />
       <Stats items={[["전적", `${wld[0]}승 ${wld[2]}패`]]} />
       <div className="big-num" style={{ textAlign: "center" }}>{cur}</div>
       <p className="muted" role="status" style={{ margin: 0, textAlign: "center" }}>{loser !== null ? "" : turn === 0 ? "숫자를 1~3개 이어서 말하세요. 31을 말하면 져요!" : "컴퓨터 차례…"}</p>
       <div className="row" style={{ justifyContent: "center" }}>
         {[1, 2, 3].map((k) => (
-          <button key={k} type="button" className="btn primary" disabled={turn !== 0 || loser !== null || cur + 1 > 31} onClick={() => say(k, 0)}>
-            {Array.from({ length: k }, (_, i) => cur + i + 1).filter((x) => x <= 31).join(", ")}
+          <button key={k} type="button" className="btn primary" disabled={turn !== 0 || loser !== null || cur + k > 31} onClick={() => say(k, 0)}>
+            {cur + k > 31 ? "-" : Array.from({ length: k }, (_, i) => cur + i + 1).join(", ")}
           </button>
         ))}
       </div>

@@ -22,3 +22,21 @@ export function gameAreaInView(): boolean {
 
 /** 게임 조작에 쓰는 키(누르면 페이지가 스크롤되는 키) */
 export const SCROLL_KEYS = new Set([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown"]);
+
+/**
+ * 이 키 입력을 게임이 받아도 되는지. 아래 경우에는 받지 않아요.
+ * - Ctrl·Alt·⌘ 조합(브라우저 단축키), 글자 입력칸
+ * - 게임 밖의 링크·버튼에 초점이 있을 때(메뉴를 키보드로 쓰는 중)
+ * - 게임 화면이 잘 안 보일 때(아래 설명 글을 읽는 중)
+ */
+export function gameKeyOk(e: KeyboardEvent): boolean {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return false;
+  const t = e.target;
+  if (t instanceof Element) {
+    if (t.closest("input, textarea, select, [contenteditable]")) return false;
+    if (t.closest("a, button, summary") && !t.closest(".shell-body")) return false;
+  }
+  return gameAreaInView();
+}
+/** Enter·스페이스가 화면 안 버튼을 이미 누르는 중인지 (단축키와 버튼이 두 번 실행되는 것을 막아요) */
+export const onButton = (e: KeyboardEvent) => e.target instanceof Element && !!e.target.closest("button, a, summary");
