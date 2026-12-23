@@ -60,6 +60,9 @@ export default function Home() {
           두뇌 서바이벌 게임, 1 to 50·두더지 잡기 같은 스낵 게임, 세계 수도·사자성어·초성 퀴즈까지 {GAMES.length}가지 미니게임을
           PC와 스마트폰에서 모두 할 수 있어요.
         </p>
+        <p>
+          <Link href="/about">사이트 소개 자세히 보기</Link> · <Link href="/contact">문의하기</Link>
+        </p>
         <h2>자주 묻는 질문</h2>
         <dl>
           {HOME_FAQ.map(([q, a]) => (

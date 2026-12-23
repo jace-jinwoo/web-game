@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
-import { CATEGORY_NAV } from "../lib/categories";
 import "./globals.css";
 import {
   AUTHOR,
@@ -125,21 +124,21 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })} />
         )}
         <footer className="site-footer">
-          <nav aria-label="사이트 정보">
-            <Link href="/">{SITE_NAME}</Link> · <Link href="/my">내 기록</Link> · <Link href="/about">사이트 소개</Link> · <Link href="/contact">문의하기</Link> ·{" "}
-            <Link href="/privacy">개인정보처리방침</Link> · <Link href="/terms">이용약관</Link>
-          </nav>
-          <nav aria-label="장르별 게임">
-            {CATEGORY_NAV.map((c, i) => (
-              <span key={c.key}>
-                {i > 0 && " · "}
-                <Link href={`/category/${c.key}`}>{c.short} 게임</Link>
-              </span>
-            ))}
-          </nav>
-          <p className="company">
-            회사: {COMPANY.name} | 대표자: {COMPANY.ceo} | 사업자등록번호: {COMPANY.bizNo} | 연락처: <a href={`tel:${COMPANY.phone}`}>{COMPANY.phone}</a> | 이메일:{" "}
-            <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+          <p>
+            <span>{COMPANY.name}</span> | <span>사업자등록번호 {COMPANY.bizNo}</span> |{" "}
+            <span>
+              문의 <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+            </span>{" "}
+            ·{" "}
+            <span>
+              인스타그램{" "}
+              <a href="https://www.instagram.com/your.jmarketer" target="_blank" rel="noopener noreferrer">
+                @your.jmarketer
+              </a>
+            </span>
+          </p>
+          <p>
+            <Link href="/terms">이용약관</Link> | <Link href="/privacy">개인정보처리방침</Link>
           </p>
           <p>{COMPANY.copyright}</p>
         </footer>
