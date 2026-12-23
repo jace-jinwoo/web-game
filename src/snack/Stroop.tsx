@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Ready, SnackResult, useRecord, useTimed } from "./common";
+import { Ready, SnackResult, press, useRecord, useTimed } from "./common";
+import { sfx } from "../play/sound";
+import { gameKeyOk } from "../../lib/utils";
 
 const C = [
   ["빨강", "#e53935"],
@@ -30,7 +32,7 @@ export default function Stroop({ slug, name }: { slug: string; name: string }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const i = ["1", "2", "3", "4"].indexOf(e.key);
-      if (i >= 0 && t.phase === "play") answer(i);
+      if (i >= 0 && t.phase === "play" && !e.repeat && gameKeyOk(e)) answer(i);
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
@@ -46,11 +48,13 @@ export default function Stroop({ slug, name }: { slug: string; name: string }) {
   const answer = (i: number) => {
     if (i === q.c) {
       sc.current++;
+      sfx("ok");
       setScore(sc.current);
       setFlash("ok");
     } else {
       setMiss((m) => m + 1);
       t.addTime(-2);
+      sfx("bad");
       setFlash("ng");
     }
     setTimeout(() => setFlash(null), 120);
@@ -69,7 +73,7 @@ export default function Stroop({ slug, name }: { slug: string; name: string }) {
       </div>
       <div className="quiz-opts" style={{ gridTemplateColumns: "1fr 1fr" }}>
         {C.map(([n, col], i) => (
-          <button key={n} type="button" className="quiz-opt" onPointerDown={() => t.phase === "play" && answer(i)} style={{ textAlign: "center", borderColor: col, borderWidth: 3 }}>
+          <button key={n} type="button" className="quiz-opt" {...press(() => void (t.phase === "play" && answer(i)))} style={{ textAlign: "center", borderColor: col, borderWidth: 3 }}>
             {i + 1}. {n}
           </button>
         ))}

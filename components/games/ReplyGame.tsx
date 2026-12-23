@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { BLANK, REPLY_QUESTIONS, type ReplyQuestion } from "../../lib/replyData";
 import { shuffle } from "../../lib/utils";
 import { pickUnseen } from "../../lib/seen";
+import { sfx } from "../../src/play/sound";
 
 const ROUND = 5;
 const LABELS = ["A", "B", "C", "D"];
@@ -42,6 +43,7 @@ export default function ReplyGame() {
     if (picked !== null) return;
     setPicked(i);
     const ok = deck[idx].opts[i].correct;
+    sfx(ok ? "ok" : "bad");
     if (ok) setScore((s) => s + 1);
     setAnswers((a) => [...a, { q: deck[idx].q, picked: deck[idx].opts[i].text, ok }]);
   };

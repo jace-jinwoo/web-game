@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { MouseEvent } from "react";
 import { DIFF_COUNT, H, HIT_RADIUS, W, hitDiff, makeScene, rightView, type Item, type Scene } from "./logic";
+import { sfx } from "../../play/sound";
 
 const MAX_MISS = 5;
 
@@ -33,7 +34,7 @@ export default function Spot() {
 
   useEffect(() => {
     if (!scene || over) return;
-    const t = window.setInterval(() => setSeconds((s) => s + 1), 1000);
+    const t = window.setInterval(() => !document.hidden && setSeconds((s) => s + 1), 1000);
     return () => window.clearInterval(t);
   }, [scene, over]);
 
@@ -46,10 +47,14 @@ export default function Spot() {
     const y = ((e.clientY - rect.top) / rect.height) * H;
     const id = hitDiff(scene, found, x, y);
     if (id === null) {
+      // 이미 찾은 곳을 다시 누른 것은 실수로 세지 않아요
+      if (hitDiff(scene, new Set(), x, y) !== null) return;
+      sfx("bad");
       setMiss((m) => m + 1);
       setFlash({ x, y, key: Date.now() });
       return;
     }
+    sfx("ok");
     setFound(new Set(found).add(id));
     setHintId(null);
   };

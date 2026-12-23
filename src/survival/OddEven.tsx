@@ -4,6 +4,7 @@ import { useState } from "react";
 import Result from "../play/Result";
 import { Stats, saveWLD } from "../board/common";
 import { oddEvenAiBet } from "./logic";
+import { sfx } from "../play/sound";
 
 export default function OddEven({ slug, name }: { slug: string; name: string }) {
   const [m, setM] = useState<[number, number]>([10, 10]);
@@ -18,6 +19,7 @@ export default function OddEven({ slug, name }: { slug: string; name: string }) 
   const over = m[0] <= 0 || m[1] <= 0 || round > 20;
 
   const finish = (nm: [number, number], text: string) => {
+    sfx(nm[0] > m[0] ? "coin" : "bad");
     setM(nm);
     setLog((l) => [text, ...l].slice(0, 8));
     const r = round + 1;

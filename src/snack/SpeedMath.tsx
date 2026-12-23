@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { shuffle } from "../board/common";
-import { Ready, SnackResult, ri, useRecord, useTimed } from "./common";
+import { Ready, SnackResult, press, ri, useRecord, useTimed } from "./common";
+import { sfx } from "../play/sound";
+import { gameKeyOk } from "../../lib/utils";
 
 function make(level: number) {
   const ops = level < 5 ? ["+", "-"] : level < 12 ? ["+", "-", "×"] : ["+", "-", "×", "÷"];
@@ -42,7 +44,7 @@ export default function SpeedMath({ slug, name }: { slug: string; name: string }
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const i = ["1", "2", "3", "4"].indexOf(e.key);
-      if (i >= 0 && t.phase === "play") answer(q.opts[i]);
+      if (i >= 0 && t.phase === "play" && !e.repeat && gameKeyOk(e)) answer(q.opts[i]);
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
@@ -57,11 +59,13 @@ export default function SpeedMath({ slug, name }: { slug: string; name: string }
   const answer = (v: number) => {
     if (v === q.ans) {
       sc.current++;
+      sfx("ok");
       setScore(sc.current);
       t.addTime(1);
       setMsg("+1초");
     } else {
       t.addTime(-3);
+      sfx("bad");
       setMsg(`땡! ${q.text} = ${q.ans} (-3초)`);
     }
     setQ(make(sc.current));
@@ -77,7 +81,7 @@ export default function SpeedMath({ slug, name }: { slug: string; name: string }
       <p className="muted small" role="status" style={{ margin: 0, textAlign: "center", minHeight: 20 }}>{msg}</p>
       <div className="quiz-opts" style={{ gridTemplateColumns: "1fr 1fr" }}>
         {q.opts.map((o, i) => (
-          <button key={`${q.text}-${o}`} type="button" className="quiz-opt" style={{ textAlign: "center", fontSize: 24 }} onPointerDown={() => t.phase === "play" && answer(o)}>
+          <button key={`${q.text}-${o}`} type="button" className="quiz-opt" style={{ textAlign: "center", fontSize: 24 }} {...press(() => void (t.phase === "play" && answer(o)))}>
             {o}
           </button>
         ))}

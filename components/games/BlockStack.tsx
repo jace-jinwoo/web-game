@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { SCROLL_KEYS, gameAreaInView } from "../../lib/utils";
+import { SCROLL_KEYS, gameKeyOk, onButton } from "../../lib/utils";
+import { sfx } from "../../src/play/sound";
 import { CELL, COLS, ROWS, STAGE_COUNT, TetrisEngine, type Hud } from "../../lib/tetris";
 
 const NEXT_SIZE = 120;
@@ -56,14 +57,14 @@ export default function BlockStack() {
     raf = requestAnimationFrame(loop);
 
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      if (!gameKeyOk(e)) return;
 
       if (eng.status === "idle" || eng.status === "over") {
         if (e.key === "Enter") {
+          if (onButton(e)) return; // 버튼에 초점이 있으면 그 버튼이 눌려요
           e.preventDefault();
-          eng.start();
-        } else if (SCROLL_KEYS.has(e.key) && gameAreaInView()) {
+          if (!e.repeat) eng.start();
+        } else if (SCROLL_KEYS.has(e.key) ) {
           // 게임 오버 뒤 계속 누르던 키 때문에 페이지가 내려가 결과 화면을 놓치지 않게 해요
           e.preventDefault();
         }
@@ -86,7 +87,7 @@ export default function BlockStack() {
           eng.rotate();
           break;
         case " ":
-          eng.hardDrop();
+          if (!e.repeat) eng.hardDrop();
           break;
         case "p":
         case "P":
@@ -99,10 +100,16 @@ export default function BlockStack() {
       e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
+    // 다른 탭·창으로 가면 자동으로 멈춰요
+    const onAway = () => {
+      if (eng.status === "playing") eng.togglePause();
+    };
+    window.addEventListener("blur", onAway);
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("blur", onAway);
       eng.onChange = null;
     };
   }, []);

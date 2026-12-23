@@ -11,6 +11,7 @@ export default function Result({
   retryLabel = "다시 하기",
   share,
   extra,
+  quiet = false,
 }: {
   title: string;
   children?: ReactNode;
@@ -18,9 +19,11 @@ export default function Result({
   retryLabel?: string;
   share?: { text: string; path: string };
   extra?: ReactNode;
+  /** 결과 소리를 이미 낸 화면이면 true */
+  quiet?: boolean;
 }) {
   return (
-    <div className="result stack" role="status">
+    <div className="result stack" role="status" data-quiet={quiet || undefined}>
       <h2>{title}</h2>
       {children}
       <div className="row" style={{ justifyContent: "center" }}>

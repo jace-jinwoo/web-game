@@ -77,7 +77,7 @@ im, d = base()
 im.paste(SYM_BIG.resize((300, 300), Image.LANCZOS), (80, 110), SYM_BIG.resize((300, 300), Image.LANCZOS))
 d.text((430, 140), "미니게임 놀이터", font=font(BOLD, 86), fill="white")
 d.text((430, 255), f"설치 없는 무료게임 {len(games)}종", font=font(BOLD, 44), fill=(255, 209, 102))
-d.text((430, 320), "오락실 · 포격전 · 체스 · 지뢰찾기 · 퀴즈", font=font(MED, 34), fill=(201, 205, 230))
+d.text((430, 320), "추억의 게임 · 오락실 · 장기 · 지뢰찾기 · 퀴즈", font=font(MED, 34), fill=(201, 205, 230))
 x = 430
 for ch in ["🐍", "💣", "♟️", "🧩", "🃏", "🌏"]:
     e = emoji_img(ch, 64); im.paste(e, (x + 32 - e.width // 2, 422 - e.height // 2), e); x += 84

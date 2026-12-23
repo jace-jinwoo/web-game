@@ -5,6 +5,7 @@ import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
 import { LevelTabs, Stats, type LevelKey } from "./common";
 import { mineField, neighbors, reveal } from "./logic";
+import { sfx } from "../play/sound";
 
 const CFG: Record<LevelKey, [number, number, number]> = { easy: [9, 9, 10], normal: [12, 12, 24], hard: [14, 16, 40] };
 const NUM = ["", "#1976d2", "#388e3c", "#d32f2f", "#7b1fa2", "#ff8f00", "#0097a7", "#424242", "#9e9e9e"];
@@ -39,6 +40,7 @@ export default function Minesweeper({ slug, name }: { slug: string; name: string
   const act = (i: number, asFlag: boolean) => {
     if (state !== "play") return;
     if (asFlag) {
+      if (!open[i]) sfx("flip");
       if (!open[i]) setFlag((p) => p.map((v, k) => (k === i ? !v : v)));
       return;
     }
@@ -57,6 +59,7 @@ export default function Minesweeper({ slug, name }: { slug: string; name: string
       o = open;
       for (const j of ns) if (!flag[j] && !o[j]) o = reveal(f, o, j, w, h);
     } else o = reveal(f, open, i, w, h);
+    if (o !== open) sfx("pop");
     setOpen(o);
     if (o.some((v, k) => v && f![k])) {
       setState("lose");

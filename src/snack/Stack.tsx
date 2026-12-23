@@ -1,5 +1,6 @@
 "use client";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
+import { sfx } from "../play/sound";
 import { clear, roundRect, text } from "../arcade/util";
 
 /** 탑 쌓기: 좌우로 움직이는 층을 눌러 내려놓아요. 어긋난 부분은 잘려 나가요. */
@@ -39,6 +40,7 @@ export class Stack implements ArcadeGame {
     if (r - l <= 0) {
       this.falling.push({ x: this.cur.x, w: this.cur.w, y, vy: 0 });
       this.over = true;
+      sfx("drop");
       return;
     }
     let nx = l;
@@ -48,9 +50,11 @@ export class Stack implements ArcadeGame {
       nx = top.x;
       nw = Math.min(220, top.w + (this.perfect >= 2 ? 8 : 0));
       this.perfect++;
+      sfx("coin");
       this.score += 1;
     } else {
       this.perfect = 0;
+      sfx("place");
       if (this.cur.x < l) this.falling.push({ x: this.cur.x, w: l - this.cur.x, y, vy: 0 });
       if (this.cur.x + this.cur.w > r) this.falling.push({ x: r, w: this.cur.x + this.cur.w - r, y, vy: 0 });
     }

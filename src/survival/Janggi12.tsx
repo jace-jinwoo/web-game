@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Result from "../play/Result";
 import { LevelTabs, Stats, loadWLD, saveWLD, type LevelKey } from "../board/common";
 import { JANGGI_INIT, PIECE_NAME, jApply, jBest, jKingHome, jMoves, jWinner, type JMove, type JState } from "./logic";
+import { sfx } from "../play/sound";
 
 const DEPTH: Record<LevelKey, number> = { easy: 2, normal: 4, hard: 6 };
 type Pick = { from: number } | { drop: number } | null;
@@ -19,6 +20,7 @@ export default function Janggi12({ slug, name }: { slug: string; name: string })
 
   useEffect(() => setWld(loadWLD(slug)), [slug]);
   const after = (ns: JState, side: 1 | -1) => {
+    sfx("place");
     setS(ns);
     const w = jWinner(ns);
     if (w) return finish(w);

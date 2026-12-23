@@ -1,5 +1,6 @@
 "use client";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
+import { sfx } from "../play/sound";
 import { clamp, drawStars, makeStars, rand, text } from "./util";
 
 type Al = { x: number; y: number; alive: boolean; kind: number };
@@ -41,13 +42,15 @@ export class Invaders implements ArcadeGame {
     if ((inp.action || inp.pointer?.down) && this.cool <= 0) {
       this.shots.push({ x: this.x, y: this.height - 60 });
       this.cool = 0.35;
+      sfx("shoot");
     }
     const alive = this.aliens.filter((a) => a.alive);
     const speed = (25 + (40 - alive.length) * 2.2) * (1 + this.wave * 0.12);
     let edge = false;
     for (const a of alive) {
       a.x += this.dir * speed * dt;
-      if (a.x < 18 || a.x > this.width - 18) edge = true;
+      // 벽 쪽으로 가고 있을 때만 방향을 바꿔요 (한 번에 두 줄씩 내려오는 것을 막아요)
+      if ((this.dir < 0 && a.x < 18) || (this.dir > 0 && a.x > this.width - 18)) edge = true;
     }
     if (edge) {
       this.dir *= -1;
@@ -65,6 +68,7 @@ export class Invaders implements ArcadeGame {
       for (const a of alive)
         if (a.alive && Math.abs(a.x - s.x) < 16 && Math.abs(a.y - s.y) < 14) {
           a.alive = false;
+          sfx("hit");
           s.y = -99;
           this.score += [10, 20, 40][a.kind];
           break;
@@ -76,6 +80,7 @@ export class Invaders implements ArcadeGame {
       if (this.hurt <= 0 && Math.abs(b.x - this.x) < 16 && Math.abs(b.y - py) < 14) {
         b.y = 9999;
         this.lives--;
+        sfx("boom");
         this.hurt = 1.2;
       }
     }
@@ -84,6 +89,7 @@ export class Invaders implements ArcadeGame {
     if (alive.some((a) => a.alive && a.y > py - 30) || this.lives <= 0) this.over = true;
     if (!this.aliens.some((a) => a.alive)) {
       this.score += 100 * this.wave;
+      sfx("level");
       this.nextWave();
     }
     void rand;

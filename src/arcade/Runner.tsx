@@ -1,5 +1,6 @@
 "use client";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
+import { sfx } from "../play/sound";
 import { clear, rand, roundRect, text } from "./util";
 
 type Ob = { x: number; w: number; h: number; fly: boolean };
@@ -22,14 +23,18 @@ export class Runner implements ArcadeGame {
     this.score += (this.speed * dt) / 10;
     const onGround = this.y >= 0;
     const jump = inp.pressed.has(" ") || inp.pressed.has("ArrowUp") || inp.pressed.has("w") || inp.pressed.has("W") || (inp.tapped && (inp.pointer?.y ?? 0) < this.height * 0.7) || inp.swipe === "up";
-    if (jump && onGround) this.vy = -620;
+    if (jump && onGround) {
+      this.vy = -620;
+      sfx("jump");
+    }
     this.duck = inp.down || inp.swipe === "down" || (inp.pointer?.down === true && (inp.pointer?.y ?? 0) >= this.height * 0.7);
     this.vy += (this.duck && !onGround ? 3200 : 1900) * dt;
     this.y = Math.min(0, this.y + this.vy * dt);
     if (this.y === 0) this.vy = Math.max(0, this.vy);
     this.next -= dt;
     if (this.next <= 0) {
-      this.next = rand(0.75, 1.5) * (380 / this.speed) * 1.4;
+      // 최고 속도에서도 한 번 뛰고(약 0.65초) 착지해 다시 뛸 수 있는 간격은 꼭 지켜요
+      this.next = Math.max(0.85, rand(0.75, 1.5) * (380 / this.speed) * 1.4);
       const fly = this.t > 12 && Math.random() < 0.28;
       this.obs.push(fly ? { x: this.width + 20, w: 34, h: 22, fly } : { x: this.width + 20, w: rand(18, 40), h: rand(30, 52), fly });
     }
@@ -41,6 +46,7 @@ export class Runner implements ArcadeGame {
       const oy = o.fly ? this.ground - 62 : this.ground - o.h;
       if (px + 30 > o.x + 4 && px + 4 < o.x + o.w - 4 && py + ph > oy + 4 && py < oy + o.h - 2) this.over = true;
     }
+    if (this.over) sfx("hurt");
     this.obs = this.obs.filter((o) => o.x > -60);
   }
   draw(ctx: CanvasRenderingContext2D) {

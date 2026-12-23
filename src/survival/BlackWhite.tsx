@@ -4,6 +4,7 @@ import { useState } from "react";
 import Result from "../play/Result";
 import { Stats, saveWLD } from "../board/common";
 import { bwAiPick, tileColor } from "./logic";
+import { sfx } from "../play/sound";
 
 const ALL = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 type Log = { r: number; me: number; ai: number; res: string };
@@ -33,6 +34,7 @@ export default function BlackWhite({ slug, name }: { slug: string; name: string 
     const sc: [number, number] = [score[0] + (res === "승" ? 1 : 0), score[1] + (res === "패" ? 1 : 0)];
     const nm = mine.filter((x) => x !== t);
     const na = ai.filter((x) => x !== aiT);
+    sfx(res === "승" ? "ok" : res === "패" ? "bad" : "place");
     setMine(nm);
     setAi(na);
     setMyUsed([...myUsed, t]);

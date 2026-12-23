@@ -1,3 +1,5 @@
+import { sfx } from "../../play/sound";
+
 export const W = 480;
 export const H = 640;
 
@@ -98,6 +100,7 @@ export class BreakoutEngine {
     this.vx = Math.cos(ang) * speed;
     this.vy = Math.sin(ang) * speed;
     this.status = "play";
+    sfx("shoot");
     this.emit();
   }
 
@@ -145,6 +148,7 @@ export class BreakoutEngine {
       this.vx = Math.cos(ang) * speed;
       this.vy = Math.sin(ang) * speed;
       this.ballY = PAD_Y - BALL_R;
+      sfx("knock");
     }
 
     // 벽돌
@@ -171,6 +175,7 @@ export class BreakoutEngine {
         this.ballY += dy > 0 ? overlapY : -overlapY;
       }
       b.hp -= 1;
+      sfx(b.hp <= 0 ? "hit" : "place");
       if (b.hp <= 0) {
         this.bricks.splice(i, 1);
         this.score += 10 * (this.level + (6 - Math.min(b.r, 5)));
@@ -180,6 +185,7 @@ export class BreakoutEngine {
       this.emit();
       if (!this.bricks.length) {
         this.status = "clear";
+        sfx("level");
         this.emit();
       }
       return;
@@ -188,6 +194,7 @@ export class BreakoutEngine {
     // 바닥
     if (this.ballY - BALL_R > H) {
       this.lives -= 1;
+      sfx(this.lives <= 0 ? "end" : "hurt");
       if (this.lives <= 0) {
         this.status = "over";
         this.endedAt = Date.now();

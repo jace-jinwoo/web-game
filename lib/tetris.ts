@@ -1,3 +1,4 @@
+import { sfx } from "../src/play/sound";
 import { mulberry32 } from "./rng";
 
 export const COLS = 10;
@@ -201,7 +202,10 @@ export class TetrisEngine {
 
   move(dx: number) {
     if (this.status !== "playing" || !this.cur) return;
-    if (!this.collide(this.cur.m, this.cur.x + dx, this.cur.y)) this.cur.x += dx;
+    if (!this.collide(this.cur.m, this.cur.x + dx, this.cur.y)) {
+      this.cur.x += dx;
+      sfx("move");
+    }
   }
 
   rotate() {
@@ -210,6 +214,7 @@ export class TetrisEngine {
     for (const dx of [0, -1, 1, -2, 2]) {
       if (!this.collide(rotated, this.cur.x + dx, this.cur.y)) {
         this.cur.m = rotated;
+        sfx("swing");
         this.cur.x += dx;
         return;
       }
@@ -234,6 +239,7 @@ export class TetrisEngine {
       this.cur.y += 1;
       this.score += 2;
     }
+    sfx("drop");
     this.lock();
   }
 
@@ -281,6 +287,7 @@ export class TetrisEngine {
       this.board.unshift(Array.from({ length: COLS }, () => null as Cell));
     }
     if (cleared > 0) {
+      sfx(cleared >= 4 ? "power" : "clear");
       this.score += LINE_SCORE[cleared] * this.level;
       this.lines += cleared;
       this.level = this.info.startLevel + Math.floor(this.lines / 10);
@@ -297,7 +304,10 @@ export class TetrisEngine {
     const m = SHAPES[type].map((r) => [...r]);
     const piece: Piece = { type, m, x: Math.floor((COLS - m[0].length) / 2), y: 0 };
     this.cur = piece;
-    if (this.collide(piece.m, piece.x, piece.y)) this.status = "over";
+    if (this.collide(piece.m, piece.x, piece.y)) {
+      this.status = "over";
+      sfx("lose");
+    }
   }
 
   private takeFromBag(): string {

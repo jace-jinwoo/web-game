@@ -102,9 +102,9 @@ export const GAMES: GameMeta[] = [
   {
     slug: "hangman",
     title: "행맨",
-    emoji: "🪢",
+    emoji: "🎈",
     tagline: "자음·모음을 하나씩 골라 숨은 낱말을 맞히는 글자 게임",
-    howto: "자음과 모음을 골라 보세요. 낱말에 없는 글자를 7번 고르면 그림이 완성되어 게임이 끝나요.",
+    howto: "자음과 모음을 골라 보세요. 낱말에 없는 글자를 7번 고르면 풍선이 모두 터져 게임이 끝나요.",
     variety: `낱말 ${HANGMAN_WORDS.length}개 · 분류 힌트 제공`,
     color: "#9d8cff",
   },

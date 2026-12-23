@@ -5,6 +5,7 @@ import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
 import { Stats } from "./common";
 import { collapse, findMatches, hasMove, makeGems } from "./logic";
+import { sfx } from "../play/sound";
 
 const W = 8;
 const H = 8;
@@ -44,6 +45,7 @@ export default function Match3({ slug, name }: { slug: string; name: string }) {
       return;
     }
     setFlash(m);
+    sfx(chain > 1 ? "power" : "clear");
     setCombo(chain);
     const gained = m.size * 10 * chain;
     setScore(acc + gained);
@@ -63,7 +65,7 @@ export default function Match3({ slug, name }: { slug: string; name: string }) {
     const t = g.slice();
     [t[sel], t[i]] = [t[i], t[sel]];
     setSel(null);
-    if (!findMatches(t, W, H).size) return; // 맞춰지지 않으면 되돌려요
+    if (!findMatches(t, W, H).size) return sfx("bad"); // 맞춰지지 않으면 되돌려요
     setG(t);
     setLeft((l) => l - 1);
     setBusy(true);

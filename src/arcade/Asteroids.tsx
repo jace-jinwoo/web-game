@@ -1,5 +1,6 @@
 "use client";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
+import { sfx } from "../play/sound";
 import { dist, drawStars, makeStars, rand } from "./util";
 
 type Rock = { x: number; y: number; vx: number; vy: number; r: number };
@@ -43,6 +44,7 @@ export class Hunt implements ArcadeGame {
     this.cool -= dt;
     if ((inp.action || inp.pointer?.down || inp.up) && this.cool <= 0) {
       this.cool = 0.18;
+      sfx("shoot");
       this.shots.push({ x: 240 + Math.cos(this.a) * 18, y: 240 + Math.sin(this.a) * 18, vx: Math.cos(this.a) * 520, vy: Math.sin(this.a) * 520, life: 0.9 });
     }
     this.next -= dt;
@@ -63,6 +65,7 @@ export class Hunt implements ArcadeGame {
         if (s.life > 0 && dist(s.x, s.y, r.x, r.y) < r.r) {
           s.life = 0;
           r.r = -r.r;
+          sfx("hit");
           this.score += r.r < -24 ? 20 : 40;
           if (-r.r > 18) for (let i = 0; i < 2; i++) born.push({ x: r.x, y: r.y, vx: r.vx + rand(-60, 60), vy: r.vy + rand(-60, 60), r: -r.r * 0.55 });
           break;
@@ -71,6 +74,7 @@ export class Hunt implements ArcadeGame {
         r.r = -1;
         if (this.hurt <= 0) {
           this.hp--;
+          sfx("boom");
           this.hurt = 1;
         }
       }

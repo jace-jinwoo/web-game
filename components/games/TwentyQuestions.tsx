@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { CATEGORIES, TWENTY_TOTAL, type Category, type Item } from "../../lib/twentyData";
 import { pickUnseen } from "../../lib/seen";
 import { shuffle } from "../../lib/utils";
+import { sfx } from "../../src/play/sound";
 
 const MAX = 20;
 
@@ -47,6 +48,7 @@ export default function TwentyQuestions() {
     if (phase !== "play" || !secret) return;
     if (logs.some((l) => l.kind === "q" && l.qid === qid)) return;
     const next: Log[] = [...logs, { kind: "q", qid, text, yes: secret.yes.includes(qid) }];
+    sfx("pick");
     setLogs(next);
     if (next.length >= MAX) setPhase("lost");
   };

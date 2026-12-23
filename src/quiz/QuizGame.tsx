@@ -3,33 +3,34 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { pickUnseen } from "../../lib/seen";
 import { useBest } from "../../lib/useBest";
-import { shuffle } from "../../lib/utils";
+import { gameKeyOk, onButton, shuffle } from "../../lib/utils";
 import Result from "../play/Result";
 import type { Q } from "./build";
+import { sfx } from "../play/sound";
 
-type Props = { slug: string; name: string; load: () => Promise<Q[]>; perRound?: number };
+type Props = { slug: string; recordKey?: string; name: string; load: () => Promise<Q[]>; perRound?: number };
 
 /** 모든 퀴즈가 함께 쓰는 4지선다 화면 (한 판 10문제) */
-export default function QuizGame({ slug, name, load, perRound = 10 }: Props) {
+export default function QuizGame({ slug, recordKey = slug, name, load, perRound = 10 }: Props) {
   const [bank, setBank] = useState<Q[] | null>(null);
   const [round, setRound] = useState<{ q: Q; opts: string[] }[]>([]);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [answers, setAnswers] = useState<{ q: Q; picked: string; ok: boolean }[]>([]);
-  const { best, submit } = useBest(`minigames:${slug}:best`, "max");
+  const { best, submit } = useBest(`minigames:${recordKey}:best`, "max");
   const [newBest, setNewBest] = useState(false);
 
   const start = useCallback(
     (b: Q[]) => {
       const n = Math.min(perRound, b.length);
-      const chosen = pickUnseen(b, (it) => it.q + it.a, n, `minigames:${slug}:seen`);
+      const chosen = pickUnseen(b, (it) => it.q + it.a, n, `minigames:${recordKey}:seen`);
       setRound(chosen.map((q) => ({ q, opts: shuffle(q.opts) })));
       setIdx(0);
       setPicked(null);
       setAnswers([]);
       setNewBest(false);
     },
-    [perRound, slug],
+    [perRound, recordKey],
   );
 
   useEffect(() => {
@@ -51,6 +52,7 @@ export default function QuizGame({ slug, name, load, perRound = 10 }: Props) {
   const choose = useCallback(
     (opt: string) => {
       if (!cur || picked !== null) return;
+      sfx(opt === cur.q.a ? "ok" : "bad");
       setPicked(opt);
       setAnswers((a) => [...a, { q: cur.q, picked: opt, ok: opt === cur.q.a }]);
     },
@@ -71,12 +73,11 @@ export default function QuizGame({ slug, name, load, perRound = 10 }: Props) {
   // 키보드: 1~4로 고르고 Enter 로 다음
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      if (e.repeat || !gameKeyOk(e)) return;
       if (picked === null && cur && /^[1-4]$/.test(e.key)) {
         const o = cur.opts[Number(e.key) - 1];
         if (o) choose(o);
-      } else if (picked !== null && (e.key === "Enter" || e.key === " ")) {
+      } else if (picked !== null && (e.key === "Enter" || e.key === " ") && !onButton(e)) {
         e.preventDefault();
         next();
       }

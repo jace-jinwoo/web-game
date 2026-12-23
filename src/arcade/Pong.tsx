@@ -1,5 +1,6 @@
 "use client";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
+import { sfx } from "../play/sound";
 import { clamp, roundRect, text } from "./util";
 
 const WIN = 7;
@@ -23,6 +24,9 @@ export class Pong implements ArcadeGame {
   }
   hud() {
     return `나 ${this.me} : ${this.ai} 컴퓨터 (${WIN}점 선승)`;
+  }
+  result() {
+    return this.me >= WIN ? { title: "🎉 승리!", win: true } : { title: "😢 패배", win: false };
   }
   serve(toward: number) {
     this.bx = 200;
@@ -62,16 +66,19 @@ export class Pong implements ArcadeGame {
         this.vx = Math.sin(ang) * sp;
         this.vy = Math.cos(ang) * sp * dirY;
         this.rally++;
+        sfx("knock");
       }
     };
     hit(this.px, this.height - 40, -1);
     hit(this.ax, 40, 1);
     if (this.by < -10) {
       this.me++;
+      sfx("coin");
       this.score += 100 + this.rally * 5;
       this.serve(1);
     } else if (this.by > this.height + 10) {
       this.ai++;
+      sfx("bad");
       this.serve(-1);
     }
     if (this.me >= WIN) {

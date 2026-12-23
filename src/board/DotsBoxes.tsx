@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Result from "../play/Result";
 import { dbBest, dbBoxLines, dbLines } from "./ai";
 import { LevelTabs, Stats, loadWLD, saveWLD, type LevelKey } from "./common";
+import { sfx } from "../play/sound";
 
 const SIZE: Record<LevelKey, number> = { easy: 3, normal: 4, hard: 5 };
 
@@ -39,6 +40,7 @@ export default function DotsBoxes({ slug, name }: { slug: string; name: string }
           got = true;
         }
       }
+    sfx(got ? "coin" : "place");
     setLines(nl);
     setBoxes(nbx);
     if (!got) setTurn(who === 1 ? 2 : 1);

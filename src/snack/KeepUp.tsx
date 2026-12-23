@@ -1,5 +1,6 @@
 "use client";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
+import { sfx } from "../play/sound";
 import { clear, dist, emoji, rand, text } from "../arcade/util";
 
 /** 공 띄우기: 떨어지는 공을 눌러 튕겨 올려요. 바닥에 닿으면 끝. */
@@ -33,6 +34,7 @@ export class KeepUp implements ArcadeGame {
         b.vy = -rand(480, 560) - Math.min(200, this.score * 4);
         b.vx = (b.x - tap.x) * 6 + rand(-50, 50);
         this.score++;
+        sfx("pop");
         this.pops.push({ x: b.x, y: b.y, t: 0.4 });
         tap = null;
       }

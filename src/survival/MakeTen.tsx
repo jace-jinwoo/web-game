@@ -5,6 +5,7 @@ import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
 import { Stats } from "../board/common";
 import { calc, makeTenPuzzle, solveTarget, type Op } from "./logic";
+import { sfx } from "../play/sound";
 
 type Item = { v: number; label: string; id: number };
 const fmt = (v: number) => (Number.isInteger(v) ? String(v) : (Math.round(v * 100) / 100).toString());
@@ -71,10 +72,14 @@ export default function MakeTen({ slug, name }: { slug: string; name: string }) 
     setOp(null);
     if (next.length === 1) {
       if (Math.abs(v - 10) < 1e-9) {
+        sfx("coin");
         setSolved((s) => s + 1);
         setMsg(`🎉 정답! (${base.join(", ")})`);
         setTimeout(load, 600);
-      } else setMsg(`${fmt(v)}이 됐어요. 되돌리기로 다시 해 보세요`);
+      } else {
+        sfx("bad");
+        setMsg(`${fmt(v)}이 됐어요. 되돌리기로 다시 해 보세요`);
+      }
     }
   };
   const undo = () => {

@@ -5,6 +5,7 @@ import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
 import { LevelTabs, Stats, type LevelKey } from "./common";
 import { neighbors4, shuffle15, solved15 } from "./logic";
+import { sfx } from "../play/sound";
 
 const N: Record<LevelKey, number> = { easy: 3, normal: 4, hard: 5 };
 
@@ -40,6 +41,7 @@ export default function Fifteen({ slug, name }: { slug: string; name: string }) 
       ng[nx] = 0;
       cur = nx;
     }
+    sfx("place");
     setG(ng);
     const m = moves + 1;
     setMoves(m);

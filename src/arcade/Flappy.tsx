@@ -1,5 +1,6 @@
 "use client";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
+import { sfx } from "../play/sound";
 import { clear, rand, roundRect } from "./util";
 
 export class Flappy implements ArcadeGame {
@@ -14,7 +15,10 @@ export class Flappy implements ArcadeGame {
   t = 0;
   update(dt: number, inp: Input) {
     this.t += dt;
-    if (inp.tapped || inp.pressed.has(" ") || inp.pressed.has("ArrowUp") || inp.pressed.has("w") || inp.pressed.has("Enter")) this.vy = -330;
+    if (inp.tapped || inp.pressed.has(" ") || inp.pressed.has("ArrowUp") || inp.pressed.has("w") || inp.pressed.has("Enter")) {
+      this.vy = -330;
+      sfx("swing");
+    }
     this.vy += 980 * dt;
     this.y += this.vy * dt;
     const speed = 150 + Math.min(80, this.score * 2);
@@ -29,12 +33,14 @@ export class Flappy implements ArcadeGame {
       if (!p.passed && p.x + 30 < 90) {
         p.passed = true;
         this.score += 1;
+        sfx("coin");
       }
       const inX = 90 + 14 > p.x - 30 && 90 - 14 < p.x + 30;
       if (inX && (this.y - 12 < p.gap - gapH / 2 || this.y + 12 > p.gap + gapH / 2)) this.over = true;
     }
     this.pipes = this.pipes.filter((p) => p.x > -60);
     if (this.y > this.height - 40 || this.y < -40) this.over = true;
+    if (this.over) sfx("hurt");
   }
   draw(ctx: CanvasRenderingContext2D) {
     clear(ctx, this.width, this.height, "#4fc3f7", "#b3e5fc");

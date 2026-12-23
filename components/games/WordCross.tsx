@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { buildPuzzle, type BuiltEntry, type Puzzle } from "../../lib/crosswords";
 import { generatePuzzle, type GenOptions } from "../../lib/crossGen";
 import { WORDS } from "../../lib/wordBank";
+import { sfx } from "../../src/play/sound";
 
 type Level = { label: string; opt: GenOptions };
 
@@ -125,6 +126,7 @@ function Board({
         if (!next[key(r, c)]) next[key(r, c)] = "a";
       });
       setFilled(next);
+      sfx("ok");
       setGuess("");
       setMsg({ text: "정답이에요! 🎉", ok: true });
       const n = puzzle.entries.length;
@@ -136,6 +138,7 @@ function Board({
         }
       }
     } else {
+      sfx("bad");
       setMistakes((m) => m + 1);
       setShake((s) => s + 1);
       setMsg({

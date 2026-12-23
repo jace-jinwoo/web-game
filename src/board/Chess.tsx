@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Result from "../play/Result";
 import { bestMove, chessInit, apply, inCheck, legalMoves, status, type CMove, type CState } from "./chess";
 import { LevelTabs, Stats, loadWLD, saveWLD, type LevelKey } from "./common";
+import { sfx } from "../play/sound";
 
 const DEPTH: Record<LevelKey, [number, number]> = { easy: [1, 160], normal: [2, 30], hard: [3, 0] };
 // 글꼴 기호 + 텍스트 표시 선택자(이모지로 바뀌지 않게)
@@ -34,6 +35,7 @@ export default function Chess({ slug, name }: { slug: string; name: string }) {
   const play = (m: CMove) => {
     const p = st.b[m.from];
     const note = `${NAME[p.toLowerCase()]} ${sqName(m.from)}→${sqName(m.to)}${st.b[m.to] || m.ep ? " ✕" : ""}${m.castle ? " (캐슬링)" : ""}${m.promo ? " (퀸 승격)".replace("퀸", NAME[m.promo.toLowerCase()]) : ""}`;
+    sfx(st.b[m.to] || m.ep ? "hit" : "place");
     setHist((h) => [...h, st]);
     setSt(apply(st, m));
     setLast(m);
@@ -69,6 +71,7 @@ export default function Chess({ slug, name }: { slug: string; name: string }) {
     setSt(hist[hist.length - 2]);
     setHist(hist.slice(0, -2));
     setSel(null);
+    setPromo(null);
     setLast(null);
     setLog((l) => l.slice(2));
   };
@@ -76,6 +79,7 @@ export default function Chess({ slug, name }: { slug: string; name: string }) {
     setSt(chessInit());
     setHist([]);
     setSel(null);
+    setPromo(null);
     setLast(null);
     setLog([]);
   };

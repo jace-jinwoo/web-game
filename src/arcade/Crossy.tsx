@@ -1,5 +1,6 @@
 "use client";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
+import { sfx } from "../play/sound";
 import { rand, roundRect, text } from "./util";
 
 const COLS = 9;
@@ -64,6 +65,7 @@ export class Crossy implements ArcadeGame {
       if (nx >= 0 && nx < COLS && ny >= this.cam - 1) {
         this.fx = nx;
         this.py = ny;
+        sfx("move");
       }
     }
     this.idle += dt;
@@ -85,6 +87,7 @@ export class Crossy implements ArcadeGame {
       else this.fx += cur.speed * dt;
       if (this.fx < -0.4 || this.fx > COLS - 0.6) this.over = true;
     } else this.fx = Math.round(this.fx);
+    if (this.over) sfx(cur.kind === "river" ? "splash" : "hit");
     this.score = Math.max(this.score, this.py);
     if (this.py > this.cam + 4) this.cam = this.py - 4;
     // 너무 오래 머무르면 독수리가 잡아가요

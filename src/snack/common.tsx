@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useBest } from "../../lib/useBest";
+import { gameKeyOk, onButton } from "../../lib/utils";
+import { sfx } from "../play/sound";
 import Result from "../play/Result";
 
 /**
@@ -25,6 +27,7 @@ export function useTimed(seconds: number) {
     end.current = Date.now() + seconds * 1000;
     setLeft(seconds);
     setPhase("play");
+    sfx("start");
   }, [seconds]);
   const stop = useCallback(() => setPhase("over"), []);
   const addTime = useCallback((s: number) => {
@@ -36,7 +39,9 @@ export function useTimed(seconds: number) {
 export function Ready({ title, desc, onStart, best, unit }: { title: string; desc: ReactNode; onStart: () => void; best: number | null; unit: string }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key === "Enter") onStart();
+      // 버튼에 초점이 있으면 버튼이 알아서 눌리므로 두 번 시작되지 않게 해요
+      if (e.key !== "Enter" || e.repeat || onButton(e) || !gameKeyOk(e)) return;
+      onStart();
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
@@ -69,5 +74,15 @@ export function useRecord(slug: string, mode: "max" | "min" = "max", key = "best
   const save = useCallback((v: number) => setIsNew(submit(v)), [submit]);
   return { best, save, isNew };
 }
+
+/** 누르는 즉시 반응하는 버튼: 터치·마우스는 pointerdown, 키보드는 Enter·스페이스 */
+export const press = (f: () => void) => ({
+  onPointerDown: f,
+  onKeyDown: (e: React.KeyboardEvent) => {
+    if ((e.key !== "Enter" && e.key !== " ") || e.repeat) return;
+    e.preventDefault();
+    f();
+  },
+});
 
 export const ri = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));

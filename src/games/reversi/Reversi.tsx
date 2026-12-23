@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { N, aiMove, count, initialBoard, legalMoves, place, type AiLevel, type Board } from "./logic";
+import { sfx } from "../../play/sound";
 
 const LEVELS: { key: AiLevel; label: string }[] = [
   { key: "easy", label: "쉬움" },
@@ -44,6 +45,7 @@ export default function Reversi() {
         timer.current = window.setTimeout(() => {
           const m = aiMove(b, 2, lv);
           const nb = place(b, m, 2);
+          sfx("place");
           setBoard(nb);
           setLast(m);
           advance(nb, 1, lv);
@@ -61,6 +63,7 @@ export default function Reversi() {
   const play = (i: number) => {
     if (over || turn !== 1) return;
     if (!legalMoves(board, 1).includes(i)) return;
+    sfx("place");
     const nb = place(board, i, 1);
     setBoard(nb);
     setLast(i);

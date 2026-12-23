@@ -8,6 +8,7 @@ import { isCorrect, toChoseong } from "./logic";
 import { pickUnseen } from "../../../lib/seen";
 import { mulberry32, shuffleWith } from "../../../lib/rng";
 import { dailySeed, getDaily, saveDaily, todayKST } from "../../../lib/daily";
+import { sfx } from "../../play/sound";
 
 const ROUNDS = 10;
 const SEEN_KEY = "minigames:choseong:seen";
@@ -91,6 +92,7 @@ export default function Choseong() {
       const gain = Math.max(1, 10 - (hintCat ? 3 : 0) - (hintFirst ? 3 : 0) - wrong * 2);
       finishRound("ok", gain, item.answer);
     } else {
+      sfx("bad");
       setWrong((w) => w + 1);
       setShake(true);
       window.setTimeout(() => setShake(false), 300);

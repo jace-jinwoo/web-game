@@ -5,6 +5,7 @@ import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
 import { Stats } from "../board/common";
 import { allHaps, makeHapBoard, type Tile } from "./logic";
+import { sfx } from "../play/sound";
 
 const SHAPES = ["●", "▲", "■"];
 const COLORS = ["#e53935", "#1e88e5", "#fdd835"];
@@ -69,15 +70,18 @@ export default function Hap({ slug, name }: { slug: string; name: string }) {
     setSel([]);
     if (found.includes(key)) return setMsg("이미 외친 합이에요 (-1점)"), setScore((x) => x - 1);
     if (answers.includes(key)) {
+      sfx("ok");
       setFound([...found, key]);
       setScore((x) => x + 1);
       setMsg(`합! +1점 (${found.length + 1}개 찾음)`);
     } else {
+      sfx("bad");
       setScore((x) => x - 1);
       setMsg("합이 아니에요 (-1점)");
     }
   };
   const gyeol = () => {
+    sfx(found.length === answers.length ? "power" : "bad");
     if (found.length === answers.length) {
       setScore((x) => x + 3);
       next("결! 정답이에요 +3점", 3);

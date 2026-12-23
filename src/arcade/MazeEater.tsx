@@ -1,5 +1,6 @@
 "use client";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
+import { sfx } from "../play/sound";
 import { text } from "./util";
 
 // # 벽, . 먹이, o 파워 먹이, 빈칸 통로, G 유령 집
@@ -36,7 +37,7 @@ const wall = (x: number, y: number) => {
   const c = MAP[y][((x % W) + W) % W];
   return c === "#" || c === "-";
 };
-type Ghost = { x: number; y: number; d: Dir; color: string; home: number };
+type Ghost = { x: number; y: number; d: Dir; color: string; home: number; ox?: number; oy?: number };
 
 export class Maze implements ArcadeGame {
   width = W * S;
@@ -50,6 +51,9 @@ export class Maze implements ArcadeGame {
   pd: Dir = [0, 0];
   want: Dir = [0, 0];
   prog = 0;
+  /** 부드럽게 그리기 위한 직전 칸 */
+  ox = 9;
+  oy = 15;
   ghosts: Ghost[] = [];
   fright = 0;
   lives = 3;
@@ -72,6 +76,8 @@ export class Maze implements ArcadeGame {
     this.pd = [0, 0];
     this.want = [0, 0];
     this.prog = 0;
+    this.ox = 9;
+    this.oy = 15;
     this.ghosts = [
       { x: 9, y: 7, d: [1, 0], color: "#ff5252", home: 0 },
       { x: 8, y: 9, d: [0, -1], color: "#ff80ab", home: 12 },
@@ -95,25 +101,37 @@ export class Maze implements ArcadeGame {
     this.prog += dt * pSpeed;
     while (this.prog >= 1) {
       this.prog -= 1;
+      this.ox = this.px;
+      this.oy = this.py;
+      for (const g of this.ghosts) {
+        g.ox = g.x;
+        g.oy = g.y;
+      }
       if (!wall(this.px + this.want[0], this.py + this.want[1])) this.pd = this.want;
       if (!wall(this.px + this.pd[0], this.py + this.pd[1])) {
         this.px = (((this.px + this.pd[0]) % W) + W) % W;
         this.py += this.pd[1];
       }
       const k = `${this.px},${this.py}`;
-      if (this.dots.delete(k)) this.score += 10;
+      if (this.dots.delete(k)) {
+        this.score += 10;
+        sfx("eat");
+      }
       if (this.power.delete(k)) {
         this.score += 50;
+        sfx("power");
         this.fright = Math.max(4, 8 - this.level);
         for (const g of this.ghosts) g.d = [-g.d[0], -g.d[1]] as Dir;
       }
+      // 서로 자리를 맞바꾸며 스쳐 지나가지 않도록, 움직이기 전과 후 모두 확인해요
+      if (this.collide()) return;
       this.moveGhosts();
-      this.collide();
-      if (this.over) return;
+      if (this.collide()) return;
     }
     if (this.dots.size === 0 && this.power.size === 0) {
       this.level++;
       this.score += 500;
+      sfx("level");
       this.reset(true);
     }
   }
@@ -156,22 +174,26 @@ export class Maze implements ArcadeGame {
       g.y += best[1];
     }
   }
-  collide() {
+  /** 유령에게 잡혔으면 true */
+  collide(): boolean {
     for (const g of this.ghosts) {
       if (g.home === 0 && g.x === this.px && g.y === this.py) {
         if (this.fright > 0) {
           this.score += 200;
+          sfx("coin");
           g.home = 8;
           g.x = 9;
           g.y = 9;
         } else {
           this.lives--;
+          sfx("hurt");
           if (this.lives <= 0) this.over = true;
           else this.reset(false);
-          return;
+          return true;
         }
       }
     }
+    return false;
   }
   draw(ctx: CanvasRenderingContext2D) {
     ctx.fillStyle = "#05061a";
@@ -198,18 +220,22 @@ export class Maze implements ArcadeGame {
       ctx.arc(x * S + S / 2, y * S + S / 2, 6, 0, Math.PI * 2);
       ctx.fill();
     }
+    // 칸과 칸 사이를 이어서 그려요 (통로 끝에서 반대편으로 넘어갈 때는 바로 옮겨요)
+    const mix = (a: number | undefined, b: number) => (a === undefined || Math.abs(a - b) > 1 ? b : a + (b - a) * Math.min(1, this.prog));
+    const dx = mix(this.ox, this.px);
+    const dy = mix(this.oy, this.py);
     const m = Math.abs(Math.sin(this.mouth)) * 0.6;
     const ang = Math.atan2(this.pd[1], this.pd[0] || (this.pd[1] ? 0 : 1));
     ctx.fillStyle = "#ffeb3b";
     ctx.beginPath();
-    ctx.moveTo(this.px * S + S / 2, this.py * S + S / 2);
-    ctx.arc(this.px * S + S / 2, this.py * S + S / 2, S / 2 - 1, ang + m, ang + Math.PI * 2 - m);
+    ctx.moveTo(dx * S + S / 2, dy * S + S / 2);
+    ctx.arc(dx * S + S / 2, dy * S + S / 2, S / 2 - 1, ang + m, ang + Math.PI * 2 - m);
     ctx.fill();
     for (const g of this.ghosts) {
       const blink = this.fright > 0 && this.fright < 1.5 && Math.floor(this.fright * 6) % 2 === 0;
       ctx.fillStyle = this.fright > 0 && g.home === 0 ? (blink ? "#fff" : "#3949ab") : g.color;
-      const gx = g.x * S + S / 2;
-      const gy = g.y * S + S / 2;
+      const gx = mix(g.ox, g.x) * S + S / 2;
+      const gy = mix(g.oy, g.y) * S + S / 2;
       ctx.beginPath();
       ctx.arc(gx, gy - 2, S / 2 - 2, Math.PI, 0);
       ctx.lineTo(gx + S / 2 - 2, gy + S / 2 - 2);

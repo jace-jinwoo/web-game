@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Ready, SnackResult, useRecord, useTimed } from "./common";
+import { Ready, SnackResult, press, useRecord, useTimed } from "./common";
+import { sfx } from "../play/sound";
+import { gameKeyOk } from "../../lib/utils";
 
 const H = ["✊", "✌️", "🖐️"]; // 바위 가위 보
 const NAME = ["바위", "가위", "보"];
@@ -23,9 +25,11 @@ export default function RpsRush({ slug, name }: { slug: string; name: string }) 
     const ok = q.goal === "win" ? beats(i, q.cpu) : q.goal === "lose" ? beats(q.cpu, i) : i === q.cpu;
     if (ok) {
       sc.current++;
+      sfx("ok");
       setScore(sc.current);
     } else {
       t.addTime(-2);
+      sfx("bad");
       setBad(true);
       setTimeout(() => setBad(false), 150);
     }
@@ -34,7 +38,7 @@ export default function RpsRush({ slug, name }: { slug: string; name: string }) 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const i = ["1", "2", "3"].indexOf(e.key);
-      if (i >= 0 && t.phase === "play") answer(i);
+      if (i >= 0 && t.phase === "play" && !e.repeat && gameKeyOk(e)) answer(i);
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
@@ -59,7 +63,7 @@ export default function RpsRush({ slug, name }: { slug: string; name: string }) 
       </div>
       <div className="quiz-opts" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
         {H.map((h, i) => (
-          <button key={i} type="button" className="quiz-opt" style={{ textAlign: "center", fontSize: 40 }} onPointerDown={() => t.phase === "play" && answer(i)} aria-label={NAME[i]}>
+          <button key={i} type="button" className="quiz-opt" style={{ textAlign: "center", fontSize: 40 }} {...press(() => void (t.phase === "play" && answer(i)))} aria-label={NAME[i]}>
             {h}
           </button>
         ))}

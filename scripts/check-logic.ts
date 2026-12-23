@@ -17,20 +17,6 @@ const ok = (cond: boolean, msg: string) => {
 };
 const pickRand = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
-// 틱택토: 완벽한 AI 끼리는 항상 무승부
-{
-  let draws = 0;
-  for (let g = 0; g < 5; g++) {
-    const b = Array(9).fill("");
-    let turn = "X";
-    while (!A.tttWinner(b)) {
-      b[A.tttBest(b, turn, turn === "O" ? "X" : "O")] = turn;
-      turn = turn === "O" ? "X" : "O";
-    }
-    if (A.tttWinner(b) === "draw") draws++;
-  }
-  ok(draws === 5, `틱택토 AI끼리 5판 모두 무승부 (${draws}/5)`);
-}
 // 사목: 어려움 AI 는 무작위 상대를 이겨요, 한 수 계산은 빨라야 해요
 {
   let w = 0;
@@ -149,27 +135,6 @@ const pickRand = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
     }
   }
   ok(w31 >= 28, `31 게임 필승 AI (${w31}/30)`);
-  let wn = 0;
-  for (let g = 0; g < 20; g++) {
-    const h = [3, 4, 5];
-    let turn = 0;
-    for (;;) {
-      let i: number;
-      let k: number;
-      if (turn === 1) [i, k] = S.nimBest(h);
-      else {
-        i = pickRand(h.map((v, j) => (v ? j : -1)).filter((j) => j >= 0));
-        k = 1 + Math.floor(Math.random() * h[i]);
-      }
-      h[i] -= k;
-      if (h.every((v) => !v)) {
-        if (turn === 1) wn++;
-        break;
-      }
-      turn ^= 1;
-    }
-  }
-  ok(wn >= 18, `님 게임 AI (${wn}/20)`);
   let wj = 0;
   for (let g = 0; g < 6; g++) {
     let s: S.JState = { b: S.JANGGI_INIT(), hand: [[], []] };

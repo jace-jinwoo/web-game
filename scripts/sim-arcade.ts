@@ -5,7 +5,7 @@ const ctx: any = new Proxy(
   {},
   {
     get(_t, p) {
-      if (p === "createLinearGradient") return () => ({ addColorStop() {} });
+      if (p === "createLinearGradient" || p === "createRadialGradient") return () => ({ addColorStop() {} });
       if (p === "measureText") return () => ({ width: 10 });
       return typeof p === "string" && /^[a-z]/.test(p) ? () => {} : undefined;
     },
@@ -16,24 +16,29 @@ const ctx: any = new Proxy(
 );
 
 const mods: Record<string, string> = {
-  snake: "Snake", dodge: "Dodge", flappy: "Flappy", runner: "Runner", helicopter: "Heli", catcher: "Catcher", doodle: "Doodle",
+  snake: "Snake", dodge: "Dodge", flappy: "Flappy", runner: "Runner", doodle: "Doodle",
   invaders: "Invaders", maze: "Maze", pong: "Pong", crossy: "Crossy", asteroids: "Hunt", missile: "MissileDefense",
   stack: "Stack", keepup: "KeepUp",
+  alkkagi: "AlkkagiGame", waterbomb: "WaterBombGame", bubble: "Bubble", land: "Land", racer: "Racer", dance: "Dance", jelly: "Jelly", fight: "Fight", squirrel: "Squirrel",
 };
 const files: Record<string, string> = {
-  snake: "Snake", dodge: "Dodge", flappy: "Flappy", runner: "Runner", helicopter: "Helicopter", catcher: "Catcher", doodle: "Doodle",
+  snake: "Snake", dodge: "Dodge", flappy: "Flappy", runner: "Runner", doodle: "Doodle",
   invaders: "Invaders", maze: "MazeEater", pong: "Pong", crossy: "Crossy", asteroids: "Asteroids", missile: "Missile",
   stack: "../snack/Stack", keepup: "../snack/KeepUp",
+  alkkagi: "../retro/Alkkagi", waterbomb: "../retro/WaterBomb", bubble: "../retro/BubbleShooter", land: "../retro/LandGrab", racer: "../retro/RoadRacer",
+  dance: "../retro/DanceStep", jelly: "../retro/JellyPop", fight: "../retro/StreetFight", squirrel: "../retro/LadderSquirrel",
 };
 const KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "];
 
+const only = process.argv.slice(2);
 async function main() {
   let fail = 0;
   for (const [k, cls] of Object.entries(mods)) {
+    if (only.length && !only.includes(k)) continue;
     const m: any = await import(`../src/arcade/${files[k]}.tsx`);
     const runs: string[] = [];
     for (let run = 0; run < 3; run++) {
-      const g: ArcadeGame = new m[cls]();
+      const g: ArcadeGame = k === "dance" ? new m[cls](run, (["easy", "normal", "hard"] as const)[run]) : new m[cls]();
       let t = 0;
       try {
         while (!g.over && t < 180) {

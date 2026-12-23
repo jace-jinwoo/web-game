@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Result from "../play/Result";
 import { kalahBest, kalahMove, kalahOver } from "./ai";
 import { LevelTabs, Stats, loadWLD, saveWLD, type LevelKey } from "./common";
+import { sfx } from "../play/sound";
 
 const DEPTH: Record<LevelKey, number> = { easy: 1, normal: 4, hard: 8 };
 const INIT = () => [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0];
@@ -19,6 +20,7 @@ export default function Mancala({ slug, name }: { slug: string; name: string }) 
   useEffect(() => setWld(loadWLD(slug)), [slug]);
   const apply = (pit: number, side: 0 | 1) => {
     const r = kalahMove(b, pit, side);
+    sfx(r.again ? "coin" : "place");
     setB(r.board);
     if (r.again && !kalahOver(r.board)) setMsg(side === 0 ? "창고에 딱 떨어졌어요! 한 번 더" : "컴퓨터가 한 번 더 해요");
     else {

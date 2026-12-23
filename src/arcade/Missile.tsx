@@ -1,5 +1,6 @@
 "use client";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
+import { sfx } from "../play/sound";
 import { clamp, dist, rand, text } from "./util";
 
 type M = { sx: number; sy: number; x: number; y: number; tx: number; ty: number; sp: number };
@@ -26,6 +27,7 @@ export class MissileDefense implements ArcadeGame {
   fire(tx: number, ty: number) {
     if (this.ammo <= 0 || ty > this.height - 60) return;
     this.ammo--;
+    sfx("shoot");
     this.mine.push({ x: 240, y: this.height - 40, tx, ty });
   }
   update(dt: number, inp: Input) {
@@ -68,16 +70,19 @@ export class MissileDefense implements ArcadeGame {
     }
     this.blasts = this.blasts.filter((b) => b.r > 0);
     for (const e of this.enemies) {
-      const d = dist(e.x, e.y, e.tx, e.ty);
+      const d = Math.max(0.01, dist(e.x, e.y, e.tx, e.ty));
       e.x += ((e.tx - e.x) / d) * e.sp * dt;
       e.y += ((e.ty - e.y) / d) * e.sp * dt;
       if (this.blasts.some((b) => dist(b.x, b.y, e.x, e.y) < b.r)) {
+        // 맞은 자리에서 연쇄 폭발이 일어나요
+        this.blasts.push({ x: e.x, y: e.y, r: 2, grow: true });
         e.y = -999;
         this.score += 25;
-        this.blasts.push({ x: e.x, y: e.y, r: 2, grow: true });
+        sfx("hit");
       } else if (e.y >= e.ty - 2) {
         const c = this.cities.find((ci) => ci.alive && Math.abs(ci.x - e.tx) < 2);
         if (c) c.alive = false;
+        sfx("boom");
         this.blasts.push({ x: e.tx, y: e.ty, r: 2, grow: true });
         e.y = -999;
       }
@@ -87,6 +92,7 @@ export class MissileDefense implements ArcadeGame {
     if (this.toSpawn === 0 && this.enemies.length === 0 && this.blasts.length === 0) {
       this.score += this.ammo * 5 + this.cities.filter((c) => c.alive).length * 50;
       this.wave++;
+      sfx("level");
       this.toSpawn = 8 + this.wave * 2;
       this.ammo = 18 + this.wave * 2;
       this.next = 1.5;

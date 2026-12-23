@@ -5,6 +5,8 @@ import { useBest } from "../../../lib/useBest";
 import ShareButton from "../../../components/ShareButton";
 import { dailySeed, getDaily, saveDaily, todayKST } from "../../../lib/daily";
 import { conflicts, isComplete, makePuzzle, peers, type Grid, type Level } from "./logic";
+import { sfx } from "../../play/sound";
+import { gameKeyOk } from "../../../lib/utils";
 
 const LEVELS: { key: Level; label: string }[] = [
   { key: "easy", label: "쉬움" },
@@ -124,7 +126,7 @@ export default function Sudoku() {
 
   useEffect(() => {
     if (!state || won) return;
-    const t = window.setInterval(() => setSeconds((s) => s + 1), 1000);
+    const t = window.setInterval(() => !document.hidden && setSeconds((s) => s + 1), 1000);
     return () => window.clearInterval(t);
   }, [state, won]);
 
@@ -132,6 +134,7 @@ export default function Sudoku() {
     if (!state || won || sel === null || state.puzzle[sel]) return;
     const cur = [...state.cur];
     cur[sel] = n;
+    sfx(!n ? "flip" : conflicts(cur).has(sel) ? "bad" : "place");
     setState({ ...state, cur });
     if (isComplete(cur, state.solution)) setWon(true);
   };
@@ -151,7 +154,7 @@ export default function Sudoku() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!state || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!state || !gameKeyOk(e)) return;
       if (/^[1-9]$/.test(e.key)) input(Number(e.key));
       else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") input(0);
       else if (sel !== null) {

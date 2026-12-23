@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { GameMeta } from "../lib/games";
 import { COMPANY, SITE_URL } from "../lib/seo";
 import { GROUPS, GUIDES } from "../lib/seoContent";
+import GameAudio from "./GameAudio";
 import GameGuide from "./GameGuide";
 import PlayTracker from "./PlayTracker";
 
@@ -39,6 +40,7 @@ export default function GameShell({
       <section className="shell-body" aria-label={`${game.title} 게임 화면`}>
         {children}
       </section>
+      <GameAudio slug={game.slug} group={group} />
       <p className="report-bug muted small">
         게임이 이상하게 동작하나요?{" "}
         <a

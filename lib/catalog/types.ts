@@ -3,7 +3,7 @@
  * 홈 목록·검색 제목·설명·구조화 데이터·sitemap·llms.txt 가 모두 여기서 자동으로 만들어져요.
  * 실제 게임 동작과 다른 내용을 쓰지 않도록, 게임을 고치면 이 글도 함께 확인해 주세요.
  */
-export type Group = "puzzle" | "word" | "arcade" | "board" | "brain" | "quiz" | "snack" | "survival" | "fortress";
+export type Group = "puzzle" | "word" | "arcade" | "board" | "brain" | "quiz" | "snack" | "survival" | "retro";
 
 export type CatalogEntry = {
   slug: string;

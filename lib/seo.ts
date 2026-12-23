@@ -6,16 +6,16 @@ import { CATALOG } from "./catalog";
 export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "미니게임 놀이터 – 무료 온라인 게임" };
 
 export const SITE_NAME = "미니게임 놀이터";
-export const SITE_TITLE = "미니게임 놀이터 – 설치 없는 무료게임·웹게임 100여 종 바로 하기";
+export const SITE_TITLE = "미니게임 놀이터 – 설치 없는 무료게임·웹게임 90여 종 바로 하기";
 export const SITE_DESCRIPTION =
-  "무료게임을 설치·로그인 없이 바로 해 보세요. 지뢰찾기·체스·오목·스도쿠·솔리테어 카드게임, 추억의 플래시게임 같은 오락실 게임, 포트리스 스타일 포격전, 상식 퀴즈까지 100여 종 미니게임을 PC·모바일에서 즐길 수 있어요.";
+  "무료게임을 설치·로그인 없이 바로 해 보세요. 지뢰찾기·체스·오목·스도쿠·솔리테어 카드게임, 추억의 플래시게임 같은 오락실 게임, 포트리스 스타일 포격전, 알까기·장기 같은 추억의 게임, 상식 퀴즈까지 90여 종 미니게임을 PC·모바일에서 즐길 수 있어요.";
 
 /** 운영 도메인 (Cloudflare). 다른 주소로 바꿀 때만 빌드 환경 변수 NEXT_PUBLIC_SITE_URL 을 쓰세요. */
 export const SITE_HOST = "minigame.jshowcase.com";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? `https://${SITE_HOST}`).replace(/\/$/, "");
 
 /** 콘텐츠를 마지막으로 크게 고친 날 (sitemap lastmod, 구조화 데이터 dateModified). 게임·설명을 고치면 같이 바꿔 주세요. */
-export const CONTENT_UPDATED = "2026-12-18";
+export const CONTENT_UPDATED = "2026-12-23";
 
 /** 운영 배포인지 여부. 검색 노출을 막아야 하는 시험 빌드에서만 NEXT_PUBLIC_NOINDEX=1 로 빌드해요. */
 export const IS_PRODUCTION = process.env.NEXT_PUBLIC_NOINDEX !== "1";

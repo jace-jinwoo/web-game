@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BreakoutEngine, H, W, type Hud } from "./engine";
 import { useBest } from "../../../lib/useBest";
+import { gameKeyOk } from "../../../lib/utils";
 
 const BEST_KEY = "minigames:breakout:best";
 
@@ -30,11 +31,11 @@ export default function Breakout() {
     raf = requestAnimationFrame(loop);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      if (!gameKeyOk(e)) return;
       if (e.key === "ArrowLeft") eng.keyDir = -1;
       else if (e.key === "ArrowRight") eng.keyDir = 1;
       else if (e.key === " " || e.key === "Enter") {
+        if (e.repeat) return e.preventDefault();
         if (eng.status === "ready") eng.launch();
         else if (eng.status === "clear") eng.nextLevel();
         else if (eng.status === "over" && eng.canRestart()) eng.newGame();
