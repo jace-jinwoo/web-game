@@ -2,7 +2,7 @@
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { emoji, roundRect, text } from "../arcade/util";
-import { D4, hitAction, padWith, type Dir4 } from "./util";
+import { Banner, D4, hitAction, padWith, type Dir4 } from "./util";
 
 export const BW = 13;
 export const BH = 11;
@@ -25,7 +25,7 @@ export class WaterBombGame implements ArcadeGame {
   bombs: Bomb[] = [];
   water = new Map<number, number>();
   units: Unit[] = [];
-  banner = 0;
+  banner = new Banner("");
   end = 0;
   safe = 0;
   constructor() {
@@ -52,7 +52,7 @@ export class WaterBombGame implements ArcadeGame {
     this.items.clear();
     this.bombs = [];
     this.water.clear();
-    this.banner = 1.5;
+    this.banner.show(`${this.stage}판 시작!`, 1.5);
     this.end = 0;
     this.safe = 0;
   }
@@ -171,7 +171,7 @@ export class WaterBombGame implements ArcadeGame {
     }
   }
   update(dt: number, inp: Input) {
-    this.banner = Math.max(0, this.banner - dt);
+    this.banner.tick();
     this.safe = Math.max(0, this.safe - dt);
     const me = this.units[0];
     if (this.end > 0) {
@@ -326,7 +326,7 @@ export class WaterBombGame implements ArcadeGame {
         ctx.stroke();
       }
     }
-    if (this.banner > 0) text(ctx, `${this.stage}판 시작!`, this.width / 2, this.height / 2, 34, "#d81b60", "center");
+    if (this.banner.text) text(ctx, this.banner.text, this.width / 2, this.height / 2, 34, "#d81b60", "center");
   }
 }
 export default function WaterBomb({ slug, name }: { slug: string; name: string }) {

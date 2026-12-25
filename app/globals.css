@@ -61,7 +61,7 @@ input {
 
 /* ---------- home ---------- */
 .hero {
-  padding: 28px 0 26px;
+  padding: 4px 0 14px;
 }
 .eyebrow {
   margin: 0 0 6px;
@@ -70,9 +70,9 @@ input {
   letter-spacing: 0.04em;
 }
 .hero h1 {
-  margin: 0 0 10px;
-  font-size: clamp(32px, 6vw, 52px);
-  line-height: 1.1;
+  margin: 0 0 6px;
+  font-size: clamp(26px, 5vw, 40px);
+  line-height: 1.15;
 }
 .lead {
   margin: 0;
@@ -1311,13 +1311,10 @@ input {
 @media (max-width: 600px) { .ad-slot { min-height: 250px; margin: 28px auto; } }
 
 /* 오늘의 도전 · 내 기록 */
-.today { margin: 0 0 24px; gap: 12px; display: flex; flex-direction: column; }
-.today-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
-.today-head h2 { margin: 0; font-size: 18px; }
+.today { margin: 0 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.today h2 { margin: 0; font-size: 15px; }
 .streak { font-weight: 700; color: #ffb35c; }
-.today-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-.today-card { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: inherit; text-decoration: none; }
-.today-card span { font-size: 14px; color: #9aa0c3; }
+.today-card { display: inline-flex; align-items: center; min-height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14); color: inherit; text-decoration: none; font-size: 14px; font-weight: 700; }
 .today-card.done { border-color: rgba(56, 211, 159, 0.5); }
 .today-card:hover { border-color: rgba(255, 255, 255, 0.3); }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
@@ -1419,3 +1416,22 @@ input {
 @keyframes pet-hop { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-22px) scale(1.06); } 70% { transform: translateY(0) scale(1.05, 0.94); } }
 .pet-hop { display: inline-block; line-height: 1; animation: pet-hop 0.55s ease; }
 @media (prefers-reduced-motion: reduce) { .pet-hop { animation: none; } }
+
+/* 홈 '처음이라면' 대표 게임 6개 (한 줄) */
+.starters { margin: 0 0 16px; }
+.starters h2 { margin: 0 0 8px; font-size: 18px; }
+.starters nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.starter { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 4px 12px; border-radius: 14px; border: 1px solid var(--line); border-top: 3px solid var(--accent); background: linear-gradient(180deg, var(--panel2), var(--panel)); color: inherit; text-decoration: none; text-align: center; }
+.starter:hover, .starter:focus-visible { border-color: var(--accent); }
+.starter span { font-size: 34px; line-height: 1; }
+.starter strong { font-size: 15px; line-height: 1.25; word-break: keep-all; }
+@media (max-width: 520px) {
+  .container:has(.starters) { padding-top: 14px; }
+  .starters nav { gap: 6px; }
+  .starter { padding: 10px 2px 8px; border-radius: 12px; }
+  .starter span { font-size: 28px; }
+  .starter strong { font-size: 12px; }
+  .streak-word { display: none; }
+  .home-filter input { padding: 10px 12px; margin-bottom: 8px; }
+  .home-group { margin-top: 14px; }
+}
