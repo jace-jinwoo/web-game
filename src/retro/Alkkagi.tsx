@@ -3,7 +3,7 @@ import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clamp, dist, text } from "../arcade/util";
 import { MAXV, R, S, aiFlick, moving, setup, step, type Flick, type Stone } from "./alkkagi";
-import { hitAction } from "./util";
+import { Banner, hitAction } from "./util";
 
 const M = 40;
 /** 알까기: 돌을 뒤로 당겼다 놓아 상대 돌을 판 밖으로 떨어뜨려요. 이기면 더 센 상대가 나와요. */
@@ -24,8 +24,7 @@ export class AlkkagiGame implements ArcadeGame {
   pow = 0.7;
   keys = false;
   live = false;
-  banner = 1.6;
-  msg = "1번째 상대";
+  banner = new Banner("1번째 상대");
   hud() {
     return `${this.stage}번째 상대 · 내 돌 ${this.left(0)} : ${this.left(1)}`;
   }
@@ -49,7 +48,7 @@ export class AlkkagiGame implements ArcadeGame {
     return { i: this.drag!.i, a: Math.atan2(s.y - y, s.x - x), p: clamp(d / 130, 0, 1) };
   }
   update(dt: number, inp: Input) {
-    this.banner = Math.max(0, this.banner - dt);
+    this.banner.tick(inp.tapped || inp.pressed.size > 0);
     if (this.live) {
       for (let k = 0; k < 2; k++) step(this.st, dt / 2, (v) => v > 40 && sfx("knock"), () => sfx("drop"));
       if (moving(this.st)) return;
@@ -60,8 +59,7 @@ export class AlkkagiGame implements ArcadeGame {
         this.stage++;
         this.st = setup(5);
         this.turn = 0;
-        this.banner = 1.8;
-        this.msg = `이겼어요! ${this.stage}번째 상대`;
+        this.banner.show(`이겼어요! ${this.stage}번째 상대`, 1.8);
         this.sel = 0;
         sfx("win");
         return;
@@ -169,7 +167,7 @@ export class AlkkagiGame implements ArcadeGame {
         ctx.stroke();
       }
     });
-    if (this.banner > 0) text(ctx, this.msg, S / 2, S / 2, 28, "#b71c1c", "center");
+    if (this.banner.text) text(ctx, this.banner.text, S / 2, S / 2, 28, "#b71c1c", "center");
     ctx.restore();
     text(ctx, this.live ? "" : this.turn === 0 ? "내 차례 — 검은 돌을 뒤로 당겼다 놓으세요" : "상대가 노리는 중…", this.width / 2, this.height - 26, 16, "#ffe0b2", "center");
   }

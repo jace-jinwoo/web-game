@@ -6,7 +6,6 @@ import { SITE_NAME, SITE_URL } from "../lib/seo";
 import AdSlot from "../components/AdSlot";
 import TodayPanel from "../components/TodayPanel";
 import HomeGames, { type HomeGroup } from "../components/HomeGames";
-import { CATALOG_BY_SLUG } from "../lib/catalog";
 
 /** 홈 화면 게임 목록 (검색 결과·AI 답변에서 "어떤 게임이 있나"를 바로 읽을 수 있게) */
 const listJsonLd = {
@@ -23,12 +22,18 @@ const listJsonLd = {
   })),
 };
 
+/** NEW 표시는 최근에 추가한 것 중 몇 개에만. 새 게임을 넣을 때 이 목록을 바꿔 주세요. */
+const NEW_SLUGS = new Set(["monster-raise", "hero-rpg", "water-bomb"]);
+
+/** '처음이라면' 대표 게임: 규칙이 쉽고 장르가 서로 다른 6개를 직접 골랐어요 (이용 통계로 뽑은 순위가 아니에요) */
+const STARTERS = ["alkkagi", "blocks", "snake", "memory", "capital-world", "1to50"].map((s) => GAMES.find((g) => g.slug === s)!);
+
 const HOME_GROUPS: HomeGroup[] = (Object.keys(GROUPS) as (keyof typeof GROUPS)[])
   .map((k) => ({
     key: k,
     title: GROUPS[k].title,
     desc: GROUPS[k].desc,
-    games: GAMES.filter((g) => GUIDES[g.slug]?.group === k).map((g) => ({ slug: g.slug, title: g.title, emoji: g.emoji, color: g.color, tagline: g.tagline, isNew: CATALOG_BY_SLUG[g.slug]?.group === "retro" && g.slug !== "tank-fortress" })),
+    games: GAMES.filter((g) => GUIDES[g.slug]?.group === k).map((g) => ({ slug: g.slug, title: g.title, emoji: g.emoji, color: g.color, tagline: g.tagline, isNew: NEW_SLUGS.has(g.slug) })),
   }))
   .filter((g) => g.games.length);
 
@@ -37,13 +42,21 @@ export default function Home() {
     <main className="container">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listJsonLd) }} />
       <header className="hero">
-        <p className="eyebrow">설치·로그인 없는 무료게임</p>
         <h1>미니게임 놀이터</h1>
-        <p className="lead">
-          무료게임을 설치도 가입도 없이 바로 해 보세요. 지뢰찾기·체스·오목·스도쿠부터 알까기·몬스터 키우기 같은 추억의 게임,
-          오락실 게임, 카드게임, 상식 퀴즈까지 {GAMES.length}가지 웹게임을 PC와 휴대폰에서 바로 즐길 수 있어요.
-        </p>
+        <p className="lead">설치·가입 없이 바로 하는 무료 게임 {GAMES.length}가지</p>
       </header>
+
+      <section className="starters" aria-labelledby="h-starters">
+        <h2 id="h-starters">처음이라면</h2>
+        <nav aria-label="처음이라면 이 게임">
+          {STARTERS.map((g) => (
+            <Link key={g.slug} href={`/${g.slug}`} className="starter" style={{ "--accent": g.color } as CSSProperties}>
+              <span aria-hidden>{g.emoji}</span>
+              <strong>{g.title}</strong>
+            </Link>
+          ))}
+        </nav>
+      </section>
 
       <TodayPanel />
 

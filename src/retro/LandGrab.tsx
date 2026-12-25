@@ -2,7 +2,7 @@
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { emoji, text } from "../arcade/util";
-import { D4, PAD4, pressedDirs, type Dir4 } from "./util";
+import { Banner, D4, PAD4, pressedDirs, type Dir4 } from "./util";
 
 export const LW = 48;
 export const LH = 60;
@@ -28,7 +28,7 @@ export class Land implements ArcadeGame {
   pct = 0;
   hue = 200;
   hurt = 0;
-  banner = 1.2;
+  banner = new Banner("1단계", 1.2);
   constructor() {
     this.setup();
   }
@@ -49,7 +49,7 @@ export class Land implements ArcadeGame {
     });
     this.pct = 0;
     this.hue = (this.stage * 67 + 130) % 360;
-    this.banner = 1.2;
+    this.banner.show(`${this.stage}단계`, 1.2);
   }
   /** 선이 완성되면: 적이 갈 수 있는 빈 땅만 남기고 모두 내 땅으로 */
   close() {
@@ -105,7 +105,7 @@ export class Land implements ArcadeGame {
   }
   update(dt: number, inp: Input) {
     this.hurt = Math.max(0, this.hurt - dt);
-    this.banner = Math.max(0, this.banner - dt);
+    this.banner.tick();
     const ds = pressedDirs(inp);
     const want = ds[ds.length - 1] ?? inp.swipe;
     const back: Record<Dir4, Dir4> = { up: "down", down: "up", left: "right", right: "left" };
@@ -186,7 +186,7 @@ export class Land implements ArcadeGame {
       ctx.arc(this.px * P + P / 2, this.py * P + P / 2, 5, 0, Math.PI * 2);
       ctx.fill();
     }
-    if (this.banner > 0) text(ctx, `${this.stage}단계`, this.width / 2, this.height / 2, 34, "#fff", "center");
+    if (this.banner.text) text(ctx, this.banner.text, this.width / 2, this.height / 2, 34, "#fff", "center");
   }
 }
 export default function LandGrab({ slug, name }: { slug: string; name: string }) {
