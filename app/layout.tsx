@@ -27,7 +27,7 @@ const jsonLd = {
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
-      alternateName: ["미니게임 놀이터", "무료게임 사이트", "웹게임 모음", "Minigame Playground"],
+      alternateName: ["미니게임놀이터", "Minigame Playground"],
       keywords: "무료게임, 미니게임, 웹게임, 온라인게임, 게임하기, 플래시게임, 지뢰찾기, 체스, 오목, 스도쿠, 카드게임",
       description: SITE_DESCRIPTION,
       inLanguage: "ko-KR",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    template: `%s · ${SITE_NAME}`,
+    template: `%s - ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,

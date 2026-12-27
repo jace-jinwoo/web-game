@@ -4,6 +4,7 @@ import { GAMES } from "../lib/games";
 
 export const metadata: Metadata = {
   title: "페이지를 찾을 수 없어요",
+  description: "주소가 바뀌었거나 없는 페이지예요. 전체 게임 목록에서 다른 게임을 골라 보세요.",
   robots: { index: false, follow: true },
 };
 
