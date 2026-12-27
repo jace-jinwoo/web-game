@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
-import { getGame } from "./games";
+import { GAMES, getGame } from "./games";
 import { GROUPS, GUIDES } from "./seoContent";
 import { CATALOG } from "./catalog";
 
 export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "미니게임 놀이터 – 무료 온라인 게임" };
 
 export const SITE_NAME = "미니게임 놀이터";
-export const SITE_TITLE = "미니게임 놀이터 – 설치 없는 무료게임·웹게임 90여 종 바로 하기";
-export const SITE_DESCRIPTION =
-  "무료게임을 설치·로그인 없이 바로 해 보세요. 지뢰찾기·체스·오목·스도쿠·솔리테어 카드게임, 추억의 플래시게임 같은 오락실 게임, 포트리스 스타일 포격전, 알까기·장기 같은 추억의 게임, 상식 퀴즈까지 90여 종 미니게임을 PC·모바일에서 즐길 수 있어요.";
+/** 게임 수는 여기 한 곳에서 세어 제목·설명·본문이 늘 같아요 */
+export const GAME_COUNT = `${GAMES.length}종`;
+export const SITE_TITLE = `${SITE_NAME} - 설치 없이 바로 하는 무료 웹게임 ${GAME_COUNT}`;
+export const SITE_DESCRIPTION = `${SITE_NAME}는 설치와 가입 없이 브라우저에서 바로 하는 무료 웹게임 ${GAME_COUNT}을 모은 곳이에요. 지뢰찾기, 오목, 알까기부터 상식 퀴즈까지 PC와 휴대폰에서 즐길 수 있어요.`;
+
+/** 페이지 제목에 사이트 이름 붙이기: '이름 - 검색어, 미니게임 놀이터' / 검색어가 없으면 '이름 - 미니게임 놀이터' */
+export const withSite = (title: string) => `${title}${title.includes(" - ") ? ", " : " - "}${SITE_NAME}`;
 
 /** 운영 도메인 (Cloudflare). 다른 주소로 바꿀 때만 빌드 환경 변수 NEXT_PUBLIC_SITE_URL 을 쓰세요. */
 export const SITE_HOST = "minigame.jshowcase.com";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? `https://${SITE_HOST}`).replace(/\/$/, "");
 
 /** 콘텐츠를 마지막으로 크게 고친 날 (sitemap lastmod, 구조화 데이터 dateModified). 게임·설명을 고치면 같이 바꿔 주세요. */
-export const CONTENT_UPDATED = "2026-12-23";
+export const CONTENT_UPDATED = "2026-12-28";
 
 /** 운영 배포인지 여부. 검색 노출을 막아야 하는 시험 빌드에서만 NEXT_PUBLIC_NOINDEX=1 로 빌드해요. */
 export const IS_PRODUCTION = process.env.NEXT_PUBLIC_NOINDEX !== "1";
@@ -66,7 +70,7 @@ export const EXTRA_VERIFICATION: Record<string, string> = Object.fromEntries(
 /** 일반 페이지(소개·개인정보 등)용 메타데이터. og:url 이 홈으로 잘못 잡히지 않도록 페이지 주소를 직접 넣어요. */
 export function pageMetadata(path: string, title: string, description: string): Metadata {
   return {
-    title,
+    title: { absolute: withSite(title) },
     description,
     alternates: { canonical: path },
     openGraph: {
@@ -74,11 +78,11 @@ export function pageMetadata(path: string, title: string, description: string): 
       locale: "ko_KR",
       siteName: SITE_NAME,
       url: path,
-      title: `${title} · ${SITE_NAME}`,
+      title: withSite(title),
       description,
       images: [OG_IMAGE],
     },
-    twitter: { card: "summary_large_image", title: `${title} · ${SITE_NAME}`, description, images: [OG_IMAGE.url] },
+    twitter: { card: "summary_large_image", title: withSite(title), description, images: [OG_IMAGE.url] },
   };
 }
 
@@ -116,7 +120,6 @@ export const SITE_KEYWORDS = [
   "오목",
   "오델로",
   "리버시",
-  "테트리스",
   "벽돌깨기",
   "초성퀴즈",
   "틀린그림찾기",
@@ -126,56 +129,67 @@ export const SITE_KEYWORDS = [
   "반응속도 테스트",
 ];
 
-/** 게임별 검색 제목 (검색 결과에서 게임마다 다르게 보이도록 직접 지은 제목) */
-export const SEO_TITLES: Record<string, string> = {
-  words: "낱말 크로스 – 무료 한글 십자말풀이 퍼즐",
-  reply: "딱 한마디 – 상황 속 대화 문해력 퀴즈",
-  blocks: "블록 쌓기 – 무료 떨어지는 블록 퍼즐 게임 (999 스테이지)",
-  strike: "숫자 스트라이크 – 무료 숫자야구 추리 게임",
-  twenty: "스무고개 탐정 – 20번 안에 정체 맞히기 추리 게임",
-  sudoku: "스도쿠 – 무료 온라인 스도쿠 게임 하기 (매번 새 퍼즐)",
-  memory: "메모리카드 – 같은 그림 짝 맞추기 기억력 게임",
-  flood: "색 채우기 – 판 전체를 한 색으로 만드는 퍼즐",
-  choseong: "초성퀴즈 – 초성 보고 낱말 맞히기 무료 퀴즈",
-  hangman: "행맨 – 한글 자음·모음으로 낱말 맞히기",
-  spot: "틀린그림찾기 – 매번 새 그림에서 다른 곳 5군데 찾기",
-  reaction: "반응속도 테스트 – 내 반응속도 ms 측정하기",
-  shooter: "비행기 슈팅 – 보스·아이템 있는 무료 슈팅 게임",
-  breakout: "벽돌깨기 – 무료 온라인 벽돌깨기 게임",
-  gomoku: "오목 게임 – 컴퓨터와 두는 무료 온라인 오목 (설치 없음)",
-  reversi: "리버시(오델로) – 컴퓨터와 대결하는 무료 보드게임",
+/**
+ * 게임별 검색어: 사람들이 검색창에 칠 만한 말 (게임마다 다르게).
+ * 제목은 '게임 이름 - 검색어, 미니게임 놀이터' 순서로 만들어요. 다른 게임·방송의 상표를 빌린 표현은 쓰지 않아요.
+ */
+export const SEARCH_WORDS: Record<string, string> = {
+  words: "가로세로 낱말 퍼즐 무료 십자말풀이",
+  reply: "대화로 푸는 문해력 퀴즈",
+  blocks: "줄을 채워 지우는 낙하 블록 퍼즐",
+  strike: "혼자 하는 숫자야구 게임",
+  twenty: "20번 질문으로 맞히는 온라인 스무고개",
+  sudoku: "무료 스도쿠 하기, 쉬움부터 어려움까지",
+  memory: "같은 그림 찾기 기억력 게임",
+  flood: "한 색으로 물들이는 컬러 퍼즐",
+  choseong: "초성 보고 단어 맞히기 게임",
+  hangman: "한글 단어 맞히기 게임",
+  spot: "다른 그림 찾기 무료 게임",
+  reaction: "내 반응속도 측정 (ms)",
+  shooter: "보스전 있는 비행기 게임",
+  breakout: "무료 벽돌깨기 게임 하기",
+  gomoku: "컴퓨터와 두는 무료 온라인 오목",
+  reversi: "컴퓨터와 두는 돌 뒤집기 보드게임",
 };
+// 카탈로그 게임의 검색어는 lib/catalog/*.ts 의 seoTitle 에 있어요
+for (const c of CATALOG) SEARCH_WORDS[c.slug] = c.seoTitle;
 
-// 새로 추가한 게임의 검색 제목
-for (const c of CATALOG) SEO_TITLES[c.slug] = c.seoTitle;
+/** 화면 이름에 상표가 들어간 게임은 검색 제목에서 이 이름을 써요 */
+const META_NAME: Record<string, string> = { game31: "31 게임", "connect-four": "사목" };
 
 /** 게임별 공유 카드 이미지 (scripts/make-og.py 로 만든 public/og/<slug>.png) */
 export function ogImageFor(slug: string) {
   return `${SITE_URL}/og/${slug}.png`;
 }
 
+/** 문장 끝에 마침표가 없으면 붙여요 */
+const sentence = (t: string) => (/[.!?)]$/.test(t) ? t : `${t}.`);
+
 /** 게임 화면용 메타데이터: 제목·설명·키워드·대표 주소(canonical)·공유 카드를 한 번에 만들어요. */
 export function gameMetadata(slug: string): Metadata {
   const g = getGame(slug);
   const group = GUIDES[g.slug] ? GROUPS[GUIDES[g.slug].group].title : "미니게임";
-  const description = `${g.tagline}. ${g.variety}. 설치·가입 없이 PC·모바일에서 바로 하는 무료 ${group}, ${SITE_NAME}.`;
+  // 퀴즈는 하는 방법이 모두 같아서, 퀴즈마다 다른 소개 글의 첫 문장을 써요
+  const how = GUIDES[g.slug]?.group === "quiz" ? GUIDES[g.slug].intro.split(/(?<=[.!?])\s/)[0] : g.howto;
+  const description = `${sentence(g.tagline)} ${sentence(how)} 설치 없이 무료로 바로 해 보세요.`;
   const path = `/${g.slug}`;
-  const title = SEO_TITLES[g.slug] ?? `${g.title} 무료 온라인 게임`;
+  const name = META_NAME[g.slug] ?? g.title;
+  const title = withSite(`${name} - ${SEARCH_WORDS[g.slug]}`);
   const image = { url: `/og/${g.slug}.png`, width: 1200, height: 630, alt: `${g.title} – ${g.tagline}` };
   return {
-    title,
+    title: { absolute: title },
     description,
-    keywords: [g.title, `${g.title} 게임`, `${g.title} 무료`, `${g.title} 온라인`, `${g.title} 하기`, group, ...BASE_KEYWORDS],
+    keywords: [name, `${name} 게임`, `${name} 무료`, `${name} 온라인`, `${name} 하기`, group, ...BASE_KEYWORDS],
     alternates: { canonical: path },
     openGraph: {
       type: "website",
       locale: "ko_KR",
       siteName: SITE_NAME,
       url: path,
-      title: `${title} · ${SITE_NAME}`,
+      title,
       description,
       images: [image],
     },
-    twitter: { card: "summary_large_image", title: `${title} · ${SITE_NAME}`, description, images: [image.url] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
 }
