@@ -1,10 +1,11 @@
 # 운영 주소는 https://minigame.jshowcase.com (Cloudflare) 이에요.
 # 2026-12-28: 애드센스 승인이 난 옛 Netlify 주소에서도 잠시 같은 사이트를 보여 줘요(광고 게재용).
 # - 검색 중복을 막기 위해 모든 페이지의 대표 주소(canonical)는 계속 minigame.jshowcase.com 이에요.
+# - minigame.jshowcase.com 방문자를 이 주소로 보내는 임시 이동은 public/_redirects 에 있어요(그대로 두면 서로 맴돌아서 Netlify 빌드에서는 지워요).
 # - 다시 이동만 시키려면 아래 주석의 [[redirects]] 를 살리면 돼요.
 # - public/_headers 의 '미리보기 주소(workers.dev) noindex' 규칙을 Netlify 는 모든 페이지에 적용해 버려서, 빌드 뒤에 그 부분을 지워요.
 [build]
-  command = "pnpm run build && sed -i '/workers\\.dev/d; /X-Robots-Tag/d' out/_headers"
+  command = "pnpm run build && sed -i '/workers\\.dev/d; /X-Robots-Tag/d' out/_headers && sed -i '/^# >>>/,/^# <<</d' out/_redirects"
   publish = "out"
 
 # [[redirects]]

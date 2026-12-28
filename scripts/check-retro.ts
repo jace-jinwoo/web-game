@@ -83,6 +83,7 @@ const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
   let mx = 0;
   for (let k = 0; k < 24; k++) {
     const t = Date.now();
+    if (!G.germMoves(b, 1 + (k % 2)).length) break; // 한쪽이 둘 곳이 없으면 그만
     b = G.germApply(b, G.germBest(b, 1 + (k % 2), 3), 1 + (k % 2));
     mx = Math.max(mx, Date.now() - t);
   }
@@ -242,7 +243,7 @@ for (const [k, m] of Object.entries(MOODS)) {
 // 없앤 주소 → 살아 있는 게임으로 이동
 {
   const all = new Set(GAMES.map((g) => g.slug));
-  const lines = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8").split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split(" "));
+  const lines = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8").split("\n").filter((l) => / 301$/.test(l)).map((l) => l.split(" "));
   const bad = lines.filter(([a, b, c]) => c !== "301" || all.has(a.slice(1)) || !(all.has(b.slice(1)) || b.startsWith("/category/")));
   ok(!bad.length, `옛 주소 ${lines.length}개 이동 규칙 ${bad.join(" ")}`);
   const og = [...all].filter((s) => !existsSync(new URL(`../public/og/${s}.png`, import.meta.url)));
