@@ -27,14 +27,16 @@
 /arrow-rush /dance-step 301
 /category/fortress /category/retro 301
 
-# >>> 임시 이동 (2026-12-28~): 애드센스 승인이 난 Netlify 주소로 방문자를 잠시 보내요. 끝내려면 여기부터 <<< 까지 지우면 돼요.
+# >>> 임시 이동 (준비만 해 둠, 지금은 꺼짐): 애드센스 승인이 난 Netlify 주소로 방문자를 잠시 보내요. 끝내려면 여기부터 <<< 까지 지우면 돼요.
+# 꺼 둔 이유: Netlify 무료 사용량이 다 돼 새 배포가 막혀서, Netlify 페이지에 남은 noindex 를 못 지워요. 이대로 보내면 검색에서 빠질 수 있어요.
+# Netlify 새 배포가 되고 x-robots-tag 가 사라진 것을 확인한 뒤에 아래 줄 앞의 "# " 를 지워 켜요.
 # 302(임시)라서 검색엔진의 대표 주소는 minigame.jshowcase.com 으로 유지돼요. Netlify 빌드에서는 이 부분을 지워요(netlify.toml).
-/robots.txt /robots.txt 200
-/sitemap.xml /sitemap.xml 200
-/ads.txt /ads.txt 200
-/2a4c684dcacc51947704f81042803d4f.txt /2a4c684dcacc51947704f81042803d4f.txt 200
-/og.png /og.png 200
-/og/* /og/:splat 200
-/_next/* /_next/:splat 200
-/* https://stellular-pothos-6d79c8.netlify.app/:splat 302
+# /robots.txt /robots.txt 200
+# /sitemap.xml /sitemap.xml 200
+# /ads.txt /ads.txt 200
+# /2a4c684dcacc51947704f81042803d4f.txt /2a4c684dcacc51947704f81042803d4f.txt 200
+# /og.png /og.png 200
+# /og/* /og/:splat 200
+# /_next/* /_next/:splat 200
+# /* https://stellular-pothos-6d79c8.netlify.app/:splat 302
 # <<< 임시 이동 끝
