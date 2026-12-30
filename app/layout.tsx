@@ -142,6 +142,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </p>
           <p>{COMPANY.copyright}</p>
         </footer>
+        <script async src="https://pulse.jshowcase.com/j.js" />
       </body>
     </html>
   );
