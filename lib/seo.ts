@@ -33,7 +33,9 @@ export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "your.jmar
 /** Cloudflare Web Analytics 토큰 (쿠키 없는 방문 통계). 공개용 값이라 코드에 둬도 돼요. 비어 있으면 넣지 않아요. */
 export const CF_BEACON_TOKEN = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN ?? "";
 /** 운영 정책 시행일 */
-export const POLICY_DATE = "2026-12-30";
+export const POLICY_DATE = "2026-12-18";
+/** 개인정보처리방침 시행일 (약관과 따로 관리) */
+export const PRIVACY_DATE = "2026-12-30";
 
 /** 사이트를 만든 사람 (소개 글·필자·제작자 표기) */
 export const AUTHOR = "Jace";

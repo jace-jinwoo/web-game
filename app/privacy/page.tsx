@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COMPANY, POLICY_DATE, SITE_NAME, pageMetadata } from "../../lib/seo";
+import { COMPANY, PRIVACY_DATE, SITE_NAME, pageMetadata } from "../../lib/seo";
 
 export const metadata: Metadata = pageMetadata(
   "/privacy",
@@ -104,7 +104,7 @@ export default function Privacy() {
           참고해 주세요.
         </p>
         <p className="muted small">
-          회사: {COMPANY.name} | 대표자: {COMPANY.ceo} | 사업자등록번호: {COMPANY.bizNo} | 시행일: {POLICY_DATE}
+          회사: {COMPANY.name} | 대표자: {COMPANY.ceo} | 사업자등록번호: {COMPANY.bizNo} | 시행일: {PRIVACY_DATE}
         </p>
       </article>
     </main>
