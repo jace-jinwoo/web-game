@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { emoji, roundRect, text } from "../arcade/util";
@@ -33,7 +34,7 @@ export class WaterBombGame implements ArcadeGame {
   }
   hud() {
     const m = this.units[0];
-    return `${this.stage}판 · ${"❤️".repeat(Math.max(0, this.lives))} · 🎈${m.bombs} 💧${m.range}`;
+    return tr("{0}판 · {1} · 🎈{2} 💧{3}", this.stage, "❤️".repeat(Math.max(0, this.lives)), m.bombs, m.range);
   }
   unit(x: number, y: number, face: string, me: boolean): Unit {
     return { x, y, tx: x, ty: y, face, bombs: 1, range: 1, speed: me ? 4.6 : 2.4 + Math.min(1.6, this.stage * 0.2), trapped: 0, dead: false, me, plan: [], wait: 1 };
@@ -52,7 +53,7 @@ export class WaterBombGame implements ArcadeGame {
     this.items.clear();
     this.bombs = [];
     this.water.clear();
-    this.banner.show(`${this.stage}판 시작!`, 1.5);
+    this.banner.show(tr("{0}판 시작!", this.stage), 1.5);
     this.end = 0;
     this.safe = 0;
   }
@@ -330,5 +331,5 @@ export class WaterBombGame implements ArcadeGame {
   }
 }
 export default function WaterBomb({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} create={() => new WaterBombGame()} pad={padWith("🎈", "물풍선 놓기")} help="방향키로 움직이고 스페이스로 물풍선을 놓아요. 상자를 부숴 🎈개수 💧길이 👟속도 아이템을 모으고, 상대를 물방울에 가두세요. 내 물줄기도 조심!" />;
+  return <CanvasGame slug={slug} name={name} create={() => new WaterBombGame()} pad={padWith("🎈", tr("물풍선 놓기"))} help={tr("방향키로 움직이고 스페이스로 물풍선을 놓아요. 상자를 부숴 🎈개수 💧길이 👟속도 아이템을 모으고, 상대를 물방울에 가두세요. 내 물줄기도 조심!")} />;
 }

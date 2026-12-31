@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { dist, drawStars, makeStars, rand } from "./util";
@@ -19,7 +20,7 @@ export class Hunt implements ArcadeGame {
   hurt = 0;
   stars = makeStars(70, 480, 480);
   hud() {
-    return `보호막 ${"🟦".repeat(Math.max(0, this.hp))}`;
+    return tr("보호막 {0}", "🟦".repeat(Math.max(0, this.hp)));
   }
   spawn() {
     const side = Math.random() * Math.PI * 2;
@@ -116,5 +117,5 @@ export class Hunt implements ArcadeGame {
   }
 }
 export default function AsteroidsGame({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} create={() => new Hunt()} help="← → 키로 회전하고 스페이스로 쏴요. 마우스·손가락을 대면 그쪽을 향해 자동으로 쏴요. 큰 운석은 쏘면 두 조각으로 갈라져요!" />;
+  return <CanvasGame slug={slug} name={name} create={() => new Hunt()} help={tr("← → 키로 회전하고 스페이스로 쏴요. 마우스·손가락을 대면 그쪽을 향해 자동으로 쏴요. 큰 운석은 쏘면 두 조각으로 갈라져요!")} />;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clear, rand, roundRect } from "./util";
@@ -70,5 +71,5 @@ export class Flappy implements ArcadeGame {
   }
 }
 export default function FlappyGame({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} unit="점" create={() => new Flappy()} help="스페이스바나 화면을 눌러 날갯짓! 기둥 사이 틈으로 빠져나가면 1점이에요." />;
+  return <CanvasGame slug={slug} name={name} unit={tr("점")} create={() => new Flappy()} help={tr("스페이스바나 화면을 눌러 날갯짓! 기둥 사이 틈으로 빠져나가면 1점이에요.")} />;
 }

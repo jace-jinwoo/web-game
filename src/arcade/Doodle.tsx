@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clamp, clear, rand, roundRect, text } from "./util";
@@ -73,5 +74,5 @@ export class Doodle implements ArcadeGame {
   }
 }
 export default function DoodleGame({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} unit="m" create={() => new Doodle()} help="← → 키나 화면을 누른 채 좌우로 움직여 발판을 밟고 위로 올라가세요. 갈색 발판은 부서지고, 회색 스프링은 높이 튀어 올라요!" />;
+  return <CanvasGame slug={slug} name={name} unit="m" create={() => new Doodle()} help={tr("← → 키나 화면을 누른 채 좌우로 움직여 발판을 밟고 위로 올라가세요. 갈색 발판은 부서지고, 회색 스프링은 높이 튀어 올라요!")} />;
 }

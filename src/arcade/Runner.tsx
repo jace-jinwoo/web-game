@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clear, rand, roundRect, text } from "./util";
@@ -66,6 +67,6 @@ export class Runner implements ArcadeGame {
 }
 export default function RunnerGame({ slug, name }: { slug: string; name: string }) {
   return (
-    <CanvasGame slug={slug} name={name} unit="m" create={() => new Runner()} help="스페이스·↑ 또는 화면 위쪽을 눌러 점프, ↓ 또는 화면 아래쪽을 누르고 있으면 몸을 숙여요. 선인장과 독수리를 피해 멀리 달려요!" />
+    <CanvasGame slug={slug} name={name} unit="m" create={() => new Runner()} help={tr("스페이스·↑ 또는 화면 위쪽을 눌러 점프, ↓ 또는 화면 아래쪽을 누르고 있으면 몸을 숙여요. 선인장과 독수리를 피해 멀리 달려요!")} />
   );
 }

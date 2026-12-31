@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import type { ReactNode } from "react";
 import ShareButton from "../../components/ShareButton";
 
@@ -8,7 +9,7 @@ export default function Result({
   title,
   children,
   onRetry,
-  retryLabel = "다시 하기",
+  retryLabel = tr("다시 하기"),
   share,
   extra,
   quiet = false,

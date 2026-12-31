@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GAMES, getGame } from "./games";
 import { GROUPS, GUIDES } from "./seoContent";
 import { CATALOG } from "./catalog";
+import { LANGS, altPath, type Lang } from "./i18n/lang";
 
 export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "미니게임 놀이터 – 무료 온라인 게임" };
 
@@ -19,7 +20,7 @@ export const SITE_HOST = "minigame.jshowcase.com";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? `https://${SITE_HOST}`).replace(/\/$/, "");
 
 /** 콘텐츠를 마지막으로 크게 고친 날 (sitemap lastmod, 구조화 데이터 dateModified). 게임·설명을 고치면 같이 바꿔 주세요. */
-export const CONTENT_UPDATED = "2026-12-28";
+export const CONTENT_UPDATED = "2026-12-31";
 
 /** 운영 배포인지 여부. 검색 노출을 막아야 하는 시험 빌드에서만 NEXT_PUBLIC_NOINDEX=1 로 빌드해요. */
 export const IS_PRODUCTION = process.env.NEXT_PUBLIC_NOINDEX !== "1";
@@ -69,12 +70,20 @@ export const EXTRA_VERIFICATION: Record<string, string> = Object.fromEntries(
   ].filter((e): e is [string, string] => Boolean(e[1])),
 );
 
+/** 같은 화면의 다른 언어 주소 (hreflang). 번역이 없는 언어는 빼고, 한국어만 있으면 아예 넣지 않아요. 그 밖의 언어 이용자(x-default)는 영어로 안내해요 */
+export function hreflang(path: string): Record<string, string> | undefined {
+  const all = LANGS.map((l) => [l.html, altPath(l.key, path)] as const).filter((e): e is readonly [string, string] => e[1] !== null);
+  if (all.length < 2) return undefined;
+  const map = Object.fromEntries(all);
+  return { ...map, "x-default": map.en ?? map.ko };
+}
+
 /** 일반 페이지(소개·개인정보 등)용 메타데이터. og:url 이 홈으로 잘못 잡히지 않도록 페이지 주소를 직접 넣어요. */
 export function pageMetadata(path: string, title: string, description: string): Metadata {
   return {
     title: { absolute: withSite(title) },
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, languages: hreflang(path) },
     openGraph: {
       type: "website",
       locale: "ko_KR",
@@ -160,8 +169,8 @@ for (const c of CATALOG) SEARCH_WORDS[c.slug] = c.seoTitle;
 const META_NAME: Record<string, string> = { game31: "31 게임", "connect-four": "사목" };
 
 /** 게임별 공유 카드 이미지 (scripts/make-og.py 로 만든 public/og/<slug>.png) */
-export function ogImageFor(slug: string) {
-  return `${SITE_URL}/og/${slug}.png`;
+export function ogImageFor(slug: string, lang: Lang = "ko") {
+  return `${SITE_URL}/og/${lang === "ko" ? "" : `${lang}/`}${slug}.png`;
 }
 
 /** 문장 끝에 마침표가 없으면 붙여요 */
@@ -182,7 +191,7 @@ export function gameMetadata(slug: string): Metadata {
     title: { absolute: title },
     description,
     keywords: [name, `${name} 게임`, `${name} 무료`, `${name} 온라인`, `${name} 하기`, group, ...BASE_KEYWORDS],
-    alternates: { canonical: path },
+    alternates: { canonical: path, languages: hreflang(path) },
     openGraph: {
       type: "website",
       locale: "ko_KR",

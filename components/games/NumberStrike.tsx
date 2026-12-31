@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useState } from "react";
 import ShareButton from "../ShareButton";
 import type { FormEvent } from "react";
@@ -39,11 +40,11 @@ export default function NumberStrike() {
     ev.preventDefault();
     if (phase !== "play") return;
     if (input.length !== digits) {
-      setErr(`${digits}자리 숫자를 입력해 주세요.`);
+      setErr(tr("{0}자리 숫자를 입력해 주세요.", digits));
       return;
     }
     if (new Set(input.split("")).size !== digits) {
-      setErr("서로 다른 숫자만 사용할 수 있어요.");
+      setErr(tr("서로 다른 숫자만 사용할 수 있어요."));
       return;
     }
 
@@ -67,9 +68,9 @@ export default function NumberStrike() {
   if (phase === "setup") {
     return (
       <div className="panel stack center">
-        <h2 style={{ margin: 0 }}>몇 자리 숫자를 맞혀 볼까요?</h2>
+        <h2 style={{ margin: 0 }}>{tr("몇 자리 숫자를 맞혀 볼까요?")}</h2>
         <div>
-          <div className="seg" role="radiogroup" aria-label="자릿수">
+          <div className="seg" role="radiogroup" aria-label={tr("자릿수")}>
             {DIGIT_OPTIONS.map((n) => (
               <button
                 key={n}
@@ -84,13 +85,13 @@ export default function NumberStrike() {
           </div>
         </div>
         <p className="muted" style={{ margin: 0 }}>
-          0~9 중 서로 다른 숫자 {digits}개가 숨겨져요. 가능한 조합은 무려 {combos(digits).toLocaleString()}가지! 기회는 {maxTries}번이에요.
+          {tr("0~9 중 서로 다른 숫자 {0}개가 숨겨져요. 가능한 조합은 무려 {1}가지! 기회는 {2}번이에요.", digits, combos(digits).toLocaleString(), maxTries)}
           <br />
-          자리까지 맞으면 <b>스트라이크(S)</b>, 숫자만 맞으면 <b>볼(B)</b>, 하나도 없으면 <b>아웃</b>이에요.
+          {tr("자리까지 맞으면")}{" "}<b>{tr("스트라이크(S)")}</b>{tr(", 숫자만 맞으면")}{" "}<b>{tr("볼(B)")}</b>{tr(", 하나도 없으면")}{" "}<b>{tr("아웃")}</b>{tr("이에요.")}
         </p>
         <div>
           <button className="btn primary" onClick={start}>
-            게임 시작
+            {tr("게임 시작")}
           </button>
         </div>
       </div>
@@ -103,10 +104,10 @@ export default function NumberStrike() {
     <div className="stack">
       <div className="stats">
         <span className="stat">
-          {digits}자리
+          {tr("{0}자리", digits)}
         </span>
         <span className="stat">
-          시도 <b>{guesses.length}</b> / {maxTries}
+          {tr("시도")}{" "}<b>{guesses.length}</b> / {maxTries}
         </span>
       </div>
 
@@ -120,19 +121,19 @@ export default function NumberStrike() {
               inputMode="numeric"
               pattern="[0-9]*"
               maxLength={digits}
-              placeholder={`${digits}자리 숫자`}
+              placeholder={tr("{0}자리 숫자", digits)}
               autoComplete="off"
               autoFocus
               style={{ letterSpacing: "0.3em" }}
             />
             <button className="btn primary" type="submit">
-              던지기 ⚾
+              {tr("던지기 ⚾")}
             </button>
           </div>
           <div className="toast bad">{err}</div>
           <div>
             <div className="muted" style={{ marginBottom: 6 }}>
-              메모장 · 아닌 것 같은 숫자를 눌러 지워 두세요
+              {tr("메모장 · 아닌 것 같은 숫자를 눌러 지워 두세요")}
             </div>
             <div className="memo">
               {Array.from({ length: 10 }, (_, i) => String(i)).map((d) => (
@@ -152,23 +153,23 @@ export default function NumberStrike() {
 
       {phase === "won" && (
         <div className="result">
-          <h2>🎉 홈런! 정답 {secret}</h2>
-          <p className="muted">{guesses.length}번 만에 맞혔어요.</p>
+          <h2>{tr("🎉 홈런! 정답 {0}", secret)}</h2>
+          <p className="muted">{tr("{0}번 만에 맞혔어요.", guesses.length)}</p>
           <div className="row" style={{ justifyContent: "center" }}>
             <button className="btn primary" onClick={() => setPhase("setup")}>
-              다시 하기
+              {tr("다시 하기")}
             </button>
-            <ShareButton text={`숫자 스트라이크 ${digits}자리를 ${guesses.length}번 만에 맞혔어요! ⚾`} path="/strike" />
+            <ShareButton text={tr("숫자 스트라이크 {0}자리를 {1}번 만에 맞혔어요! ⚾", digits, guesses.length)} path="/strike" />
           </div>
         </div>
       )}
 
       {phase === "lost" && (
         <div className="result">
-          <h2>😭 아쉬워요! 정답은 {secret}</h2>
-          <p className="muted">기회를 모두 사용했어요.</p>
+          <h2>{tr("😭 아쉬워요! 정답은 {0}", secret)}</h2>
+          <p className="muted">{tr("기회를 모두 사용했어요.")}</p>
           <button className="btn primary" onClick={() => setPhase("setup")}>
-            다시 도전
+            {tr("다시 도전")}
           </button>
         </div>
       )}
@@ -196,7 +197,7 @@ export default function NumberStrike() {
       {playing && guesses.length > 0 && (
         <div>
           <button className="btn small" onClick={() => setPhase("lost")}>
-            포기하고 정답 보기
+            {tr("포기하고 정답 보기")}
           </button>
         </div>
       )}

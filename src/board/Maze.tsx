@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import { SCROLL_KEYS, gameKeyOk } from "../../lib/utils";
@@ -79,13 +80,13 @@ export default function Maze({ slug, name }: { slug: string; name: string }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [go]);
-  if (!walls.length) return <div className="game-loading">미로 만드는 중…</div>;
+  if (!walls.length) return <div className="game-loading">{tr("미로 만드는 중…")}</div>;
 
   const line = "2px solid var(--text, #333)";
   return (
     <div className="stack">
       <LevelTabs value={level} onChange={(k) => { setLevel(k); reset(k); }} />
-      <Stats items={[["최고", best ? `${best}초` : "-"]]} />
+      <Stats items={[[tr("최고"), best ? tr("{0}초", best) : "-"]]} />
       <div
         style={{ display: "grid", gridTemplateColumns: `repeat(${n}, 1fr)`, maxWidth: 460, width: "100%", margin: "0 auto", aspectRatio: "1", touchAction: "none" }}
         onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
@@ -97,7 +98,7 @@ export default function Maze({ slug, name }: { slug: string; name: string }) {
           if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
           go(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0);
         }}
-        aria-label="미로 — 방향키나 밀기로 움직여요"
+        aria-label={tr("미로 — 방향키나 밀기로 움직여요")}
       >
         {walls.map((w, i) => (
           <div key={i} style={{ borderTop: w[0] ? line : "2px solid transparent", borderRight: w[1] ? line : "2px solid transparent", borderBottom: w[2] ? line : "2px solid transparent", borderLeft: w[3] ? line : "2px solid transparent", background: trail.has(i) ? "rgba(66,165,245,.18)" : undefined, display: "flex", alignItems: "center", justifyContent: "center", fontSize: `min(${60 / n}vw, ${300 / n}px)`, lineHeight: 1 }}>
@@ -107,13 +108,13 @@ export default function Maze({ slug, name }: { slug: string; name: string }) {
       </div>
       <div className="pad-grid" style={{ maxWidth: 220 }}>
         <span />
-        <button type="button" className="btn" onClick={() => go(0)} aria-label="위">↑</button>
+        <button type="button" className="btn" onClick={() => go(0)} aria-label={tr("위")}>↑</button>
         <span />
-        <button type="button" className="btn" onClick={() => go(3)} aria-label="왼쪽">←</button>
-        <button type="button" className="btn" onClick={() => go(2)} aria-label="아래">↓</button>
-        <button type="button" className="btn" onClick={() => go(1)} aria-label="오른쪽">→</button>
+        <button type="button" className="btn" onClick={() => go(3)} aria-label={tr("왼쪽")}>←</button>
+        <button type="button" className="btn" onClick={() => go(2)} aria-label={tr("아래")}>↓</button>
+        <button type="button" className="btn" onClick={() => go(1)} aria-label={tr("오른쪽")}>→</button>
       </div>
-      {done && <Result title="🧀 치즈 도착!" onRetry={() => reset()} share={{ text: `${name} ${n}×${n} 미로를 ${sec}초에 탈출!`, path: `/${slug}` }}><p style={{ margin: 0 }}>{sec}초</p></Result>}
+      {done && <Result title={tr("🧀 치즈 도착!")} onRetry={() => reset()} share={{ text: tr("{0} {1}×{2} 미로를 {3}초에 탈출!", name, n, n, sec), path: `/${slug}` }}><p style={{ margin: 0 }}>{tr("{0}초", sec)}</p></Result>}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../lib/tr";
 import { SCROLL_KEYS, gameKeyOk } from "../../../lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { H, ShooterEngine, W, type Hud } from "./engine";
@@ -88,19 +89,19 @@ export default function Shooter() {
     <div className="stack">
       <div className="stats">
         <span className="stat">
-          점수 <b>{hud.score}</b>
+          {tr("점수")}{" "}<b>{hud.score}</b>
         </span>
         <span className="stat">
-          웨이브 <b>{hud.wave}</b>
+          {tr("웨이브")}{" "}<b>{hud.wave}</b>
         </span>
         <span className="stat">
-          목숨 <b>{"❤️".repeat(Math.max(0, hud.lives)) || "—"}</b>
+          {tr("목숨")}{" "}<b>{"❤️".repeat(Math.max(0, hud.lives)) || "—"}</b>
         </span>
         <span className="stat">
-          화력 <b>{"★".repeat(hud.power)}</b>
+          {tr("화력")}{" "}<b>{"★".repeat(hud.power)}</b>
         </span>
         <span className="stat">
-          최고 <b>{best ?? 0}</b>
+          {tr("최고")}{" "}<b>{best ?? 0}</b>
         </span>
       </div>
 
@@ -113,21 +114,21 @@ export default function Shooter() {
           if (eng && eng.status !== "play" && eng.canRestart()) eng.start();
         }}
       >
-        <canvas ref={canvasRef} width={W} height={H} className="arcade-canvas" aria-label="비행기 슈팅 화면" />
+        <canvas ref={canvasRef} width={W} height={H} className="arcade-canvas" aria-label={tr("비행기 슈팅 화면")} />
         {hud.status !== "play" && (
           <div className="overlay">
-            <h2>{hud.status === "over" ? "게임 오버" : "🚀 비행기 슈팅"}</h2>
+            <h2>{hud.status === "over" ? tr("게임 오버") : tr("🚀 비행기 슈팅")}</h2>
             {hud.status === "over" && (
               <p className="muted">
-                점수 {hud.score} · 웨이브 {hud.wave}
+                {tr("점수 {0} · 웨이브 {1}", hud.score, hud.wave)}
               </p>
             )}
-            <p className="muted">화면을 누르거나 스페이스바를 눌러 {hud.status === "over" ? "다시 시작" : "시작"}!</p>
+            <p className="muted">{tr("화면을 누르거나 스페이스바를 눌러 {0}!", hud.status === "over" ? tr("다시 시작") : tr("시작"))}</p>
           </div>
         )}
       </div>
       <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-        조작: 마우스/터치로 이동 · 방향키 또는 WASD. 총알은 자동 발사예요. ⭐을 먹으면 화력이 오르고 💖은 목숨을 채워요. 5웨이브마다 보스가 나와요.
+        {tr("조작: 마우스/터치로 이동 · 방향키 또는 WASD. 총알은 자동 발사예요. ⭐을 먹으면 화력이 오르고 💖은 목숨을 채워요. 5웨이브마다 보스가 나와요.")}
       </p>
     </div>
   );

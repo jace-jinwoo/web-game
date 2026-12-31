@@ -1,11 +1,12 @@
+import { tr } from "../../../lib/tr";
 import { shuffle } from "../../../lib/utils";
 
 export type MemLevel = { key: string; label: string; cols: number; rows: number };
 
 export const MEM_LEVELS: MemLevel[] = [
-  { key: "easy", label: "쉬움 (4×3)", cols: 4, rows: 3 },
-  { key: "normal", label: "보통 (4×4)", cols: 4, rows: 4 },
-  { key: "hard", label: "어려움 (6×5)", cols: 6, rows: 5 },
+  { key: "easy", label: tr("쉬움 (4×3)"), cols: 4, rows: 3 },
+  { key: "normal", label: tr("보통 (4×4)"), cols: 4, rows: 4 },
+  { key: "hard", label: tr("어려움 (6×5)"), cols: 6, rows: 5 },
 ];
 
 export const EMOJIS = [

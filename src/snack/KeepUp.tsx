@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clear, dist, emoji, rand, text } from "../arcade/util";
@@ -53,5 +54,5 @@ export class KeepUp implements ArcadeGame {
   }
 }
 export default function KeepUpGame({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} unit="번" create={() => new KeepUp()} help="떨어지는 공을 눌러 위로 튕기세요. 공의 옆을 치면 반대쪽으로 날아가요. 바닥에 닿으면 끝! (PC: 스페이스)" />;
+  return <CanvasGame slug={slug} name={name} unit={tr("번")} create={() => new KeepUp()} help={tr("떨어지는 공을 눌러 위로 튕기세요. 공의 옆을 치면 반대쪽으로 날아가요. 바닥에 닿으면 끝! (PC: 스페이스)")} />;
 }

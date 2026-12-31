@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clamp, roundRect, text } from "./util";
@@ -23,10 +24,10 @@ export class Pong implements ArcadeGame {
     this.serve(1);
   }
   hud() {
-    return `나 ${this.me} : ${this.ai} 컴퓨터 (${WIN}점 선승)`;
+    return tr("나 {0} : {1} 컴퓨터 ({2}점 선승)", this.me, this.ai, WIN);
   }
   result() {
-    return this.me >= WIN ? { title: "🎉 승리!", win: true } : { title: "😢 패배", win: false };
+    return this.me >= WIN ? { title: tr("🎉 승리!"), win: true } : { title: tr("😢 패배"), win: false };
   }
   serve(toward: number) {
     this.bx = 200;
@@ -108,5 +109,5 @@ export class Pong implements ArcadeGame {
   }
 }
 export default function PongGame({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} create={() => new Pong()} help="← → 키나 마우스·손가락으로 아래쪽 라켓을 움직여 컴퓨터와 탁구 대결! 라켓 가장자리로 치면 공이 비스듬히 날아가요. 7점 먼저 내면 승리." />;
+  return <CanvasGame slug={slug} name={name} create={() => new Pong()} help={tr("← → 키나 마우스·손가락으로 아래쪽 라켓을 움직여 컴퓨터와 탁구 대결! 라켓 가장자리로 치면 공이 비스듬히 날아가요. 7점 먼저 내면 승리.")} />;
 }

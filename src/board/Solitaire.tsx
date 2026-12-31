@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
@@ -34,7 +35,7 @@ export default function Solitaire({ slug, name }: { slug: string; name: string }
   useEffect(() => {
     if (won) submit(moves);
   }, [won, moves, submit]);
-  if (!st) return <div className="game-loading">카드 섞는 중…</div>;
+  if (!st) return <div className="game-loading">{tr("카드 섞는 중…")}</div>;
 
   const picked = (s: Sel): Card[] => (s.from === "waste" ? st.waste.slice(-1) : s.from === "found" ? st.found[s.f].slice(-1) : st.tab[s.col].slice(s.idx));
   const canFound = (c: Card, f: number) => {
@@ -124,18 +125,18 @@ export default function Solitaire({ slug, name }: { slug: string; name: string }
 
   return (
     <div className="stack">
-      <Stats items={[["이동", moves], ["최고", best ?? "-"]]} />
-      <p className="muted small" style={{ margin: 0 }}>카드를 누르면 선택, 옮길 곳을 누르면 이동해요. 두 번 누르면 맨 위 카드가 기초 더미로 올라가요.</p>
+      <Stats items={[[tr("이동"), moves], [tr("최고"), best ?? "-"]]} />
+      <p className="muted small" style={{ margin: 0 }}>{tr("카드를 누르면 선택, 옮길 곳을 누르면 이동해요. 두 번 누르면 맨 위 카드가 기초 더미로 올라가요.")}</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6, maxWidth: 560, margin: "0 auto", width: "100%" }}>
-        <button type="button" style={btn} onClick={draw} aria-label={`카드 뒤집기, 남은 ${st.stock.length}장`}>
+        <button type="button" style={btn} onClick={draw} aria-label={tr("카드 뒤집기, 남은 {0}장", st.stock.length)}>
           {st.stock.length ? face({ s: 0, r: 1, up: false }) : face(undefined, false, { display: "flex", alignItems: "center", justifyContent: "center" })}
         </button>
-        <button type="button" style={btn} onClick={() => (isSel({ from: "waste" }) ? autoFound({ from: "waste" }) || setSel(null) : tapSource({ from: "waste" }))} aria-label="버린 카드">
+        <button type="button" style={btn} onClick={() => (isSel({ from: "waste" }) ? autoFound({ from: "waste" }) || setSel(null) : tapSource({ from: "waste" }))} aria-label={tr("버린 카드")}>
           {face(st.waste[st.waste.length - 1], !!isSel({ from: "waste" }))}
         </button>
         <span />
         {st.found.map((f, k) => (
-          <button key={k} type="button" style={btn} onClick={() => (sel ? dropFound(k) : tapSource({ from: "found", f: k }))} aria-label={`기초 더미 ${k + 1}`}>
+          <button key={k} type="button" style={btn} onClick={() => (sel ? dropFound(k) : tapSource({ from: "found", f: k }))} aria-label={tr("기초 더미 {0}", k + 1)}>
             {f.length ? face(f[f.length - 1], !!isSel({ from: "found", f: k })) : <span style={{ display: "flex", alignItems: "center", justifyContent: "center", aspectRatio: "5 / 7", border: "1px dashed var(--line)", borderRadius: 6, color: "var(--muted)" }}>{SUIT[k]}</span>}
           </button>
         ))}
@@ -154,7 +155,7 @@ export default function Solitaire({ slug, name }: { slug: string; name: string }
                   if (isSel({ from: "tab", col: c, idx: i }) && i === col.length - 1) return void (autoFound({ from: "tab", col: c, idx: i }) || setSel(null));
                   setSel({ from: "tab", col: c, idx: i });
                 }}
-                aria-label={card.up ? `${SUIT[card.s]} ${RANK[card.r]}` : "뒤집힌 카드"}
+                aria-label={card.up ? `${SUIT[card.s]} ${RANK[card.r]}` : tr("뒤집힌 카드")}
               >
                 {face(card, !!(sel && sel.from === "tab" && sel.col === c && i >= sel.idx))}
               </button>
@@ -163,10 +164,10 @@ export default function Solitaire({ slug, name }: { slug: string; name: string }
         ))}
       </div>
       <div className="row" style={{ justifyContent: "center" }}>
-        <button type="button" className="btn small" onClick={undo} disabled={!hist.length || won}>↩ 되돌리기</button>
-        <button type="button" className="btn small" onClick={reset}>새 게임</button>
+        <button type="button" className="btn small" onClick={undo} disabled={!hist.length || won}>{tr("↩ 되돌리기")}</button>
+        <button type="button" className="btn small" onClick={reset}>{tr("새 게임")}</button>
       </div>
-      {won && <Result title="🎉 모든 카드를 정리했어요!" onRetry={reset} share={{ text: `${name} ${moves}번 만에 클리어!`, path: `/${slug}` }}><p style={{ margin: 0 }}>{moves}번 이동</p></Result>}
+      {won && <Result title={tr("🎉 모든 카드를 정리했어요!")} onRetry={reset} share={{ text: tr("{0} {1}번 만에 클리어!", name, moves), path: `/${slug}` }}><p style={{ margin: 0 }}>{tr("{0}번 이동", moves)}</p></Result>}
     </div>
   );
 }

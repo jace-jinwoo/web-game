@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clear, roundRect, text } from "../arcade/util";
@@ -71,10 +72,10 @@ export class Stack implements ArcadeGame {
     });
     if (!this.over) roundRect(ctx, this.cur.x, this.yOf(this.blocks.length), this.cur.w, this.bh - 2, 4, hue(this.blocks.length));
     for (const f of this.falling) roundRect(ctx, f.x, f.y, f.w, this.bh - 2, 4, "rgba(255,255,255,.5)");
-    text(ctx, `${this.blocks.length - 1}층`, this.width / 2, 40, 28, "#fff", "center");
-    if (this.perfect >= 1) text(ctx, this.perfect >= 2 ? `퍼펙트 ×${this.perfect}!` : "퍼펙트!", this.width / 2, 72, 16, "#ffeb3b", "center");
+    text(ctx, tr("{0}층", this.blocks.length - 1), this.width / 2, 40, 28, "#fff", "center");
+    if (this.perfect >= 1) text(ctx, this.perfect >= 2 ? tr("퍼펙트 ×{0}!", this.perfect) : tr("퍼펙트!"), this.width / 2, 72, 16, "#ffeb3b", "center");
   }
 }
 export default function StackGame({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} unit="점" create={() => new Stack()} help="움직이는 층이 아래층과 겹칠 때 화면을 누르거나 스페이스바! 딱 맞추면 퍼펙트 보너스예요." />;
+  return <CanvasGame slug={slug} name={name} unit={tr("점")} create={() => new Stack()} help={tr("움직이는 층이 아래층과 겹칠 때 화면을 누르거나 스페이스바! 딱 맞추면 퍼펙트 보너스예요.")} />;
 }

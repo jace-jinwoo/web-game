@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import { shuffle } from "../board/common";
 import { Ready, SnackResult, press, ri, useRecord, useTimed } from "./common";
@@ -62,20 +63,20 @@ export default function SpeedMath({ slug, name }: { slug: string; name: string }
       sfx("ok");
       setScore(sc.current);
       t.addTime(1);
-      setMsg("+1초");
+      setMsg(tr("+1초"));
     } else {
       t.addTime(-3);
       sfx("bad");
-      setMsg(`땡! ${q.text} = ${q.ans} (-3초)`);
+      setMsg(tr("땡! {0} = {1} (-3초)", q.text, q.ans));
     }
     setQ(make(sc.current));
   };
-  if (t.phase === "ready") return <Ready title="스피드 암산" desc="60초 동안 계산 문제를 최대한 많이 맞히세요. 정답 +1초, 오답 -3초. 맞힐수록 어려워져요. (키보드 1~4)" onStart={start} best={best} unit="문제" />;
+  if (t.phase === "ready") return <Ready title={tr("스피드 암산")} desc={tr("60초 동안 계산 문제를 최대한 많이 맞히세요. 정답 +1초, 오답 -3초. 맞힐수록 어려워져요. (키보드 1~4)")} onStart={start} best={best} unit={tr("문제")} />;
   return (
     <div className="stack">
       <div className="stats">
         <span className="stat">⏱️ <b>{t.left.toFixed(1)}</b></span>
-        <span className="stat">정답 <b>{score}</b></span>
+        <span className="stat">{tr("정답")}{" "}<b>{score}</b></span>
       </div>
       <div className="panel big-num" style={{ textAlign: "center" }}>{q.text} = ?</div>
       <p className="muted small" role="status" style={{ margin: 0, textAlign: "center", minHeight: 20 }}>{msg}</p>
@@ -86,7 +87,7 @@ export default function SpeedMath({ slug, name }: { slug: string; name: string }
           </button>
         ))}
       </div>
-      {t.phase === "over" && <SnackResult name={name} slug={slug} score={score} unit="문제" best={best} isNew={isNew} onRetry={start} />}
+      {t.phase === "over" && <SnackResult name={name} slug={slug} score={score} unit={tr("문제")} best={best} isNew={isNew} onRetry={start} />}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clamp, dist, rand, text } from "./util";
@@ -22,7 +23,7 @@ export class MissileDefense implements ArcadeGame {
   next = 1;
   ammo = 20;
   hud() {
-    return `웨이브 ${this.wave} · 요격탄 ${this.ammo} · 도시 ${this.cities.filter((c) => c.alive).length}`;
+    return tr("웨이브 {0} · 요격탄 {1} · 도시 {2}", this.wave, this.ammo, this.cities.filter((c) => c.alive).length);
   }
   fire(tx: number, ty: number) {
     if (this.ammo <= 0 || ty > this.height - 60) return;
@@ -136,5 +137,5 @@ export class MissileDefense implements ArcadeGame {
   }
 }
 export default function MissileGame({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} create={() => new MissileDefense()} help="떨어지는 미사일 앞쪽을 누르면 요격탄이 날아가 폭발해요. 키보드는 방향키로 조준, 스페이스로 발사! 도시 6곳을 지켜 내세요." />;
+  return <CanvasGame slug={slug} name={name} create={() => new MissileDefense()} help={tr("떨어지는 미사일 앞쪽을 누르면 요격탄이 날아가 폭발해요. 키보드는 방향키로 조준, 스페이스로 발사! 도시 6곳을 지켜 내세요.")} />;
 }

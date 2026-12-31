@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import { N, aiMove, emptyBoard, isFull, winLine, type Board } from "./logic";
 import { sfx } from "../../play/sound";
@@ -74,18 +75,18 @@ export default function Gomoku() {
     <div className="stack">
       <div className="stats">
         <span className="stat">
-          나 <b>{humanFirst ? "● 흑" : "○ 백"}</b>
+          {tr("나")}{" "}<b>{humanFirst ? tr("● 흑") : tr("○ 백")}</b>
         </span>
         <span className="stat">
-          컴퓨터 <b>{humanFirst ? "○ 백" : "● 흑"}</b>
+          {tr("컴퓨터")}{" "}<b>{humanFirst ? tr("○ 백") : tr("● 흑")}</b>
         </span>
         <span className="stat">
-          {result ? "게임 끝" : thinking ? "컴퓨터 생각 중…" : "내 차례"} · 수 <b>{stones}</b>
+          {tr("{0} · 수", result ? tr("게임 끝") : thinking ? tr("컴퓨터 생각 중…") : tr("내 차례"))}{" "}<b>{stones}</b>
         </span>
       </div>
 
       <div className="gm-wrap">
-        <div className="gm-board" style={{ gridTemplateColumns: `repeat(${N}, 1fr)` }} role="grid" aria-label="오목판">
+        <div className="gm-board" style={{ gridTemplateColumns: `repeat(${N}, 1fr)` }} role="grid" aria-label={tr("오목판")}>
           {board.map((v, i) => {
             const r = Math.floor(i / N);
             const c = i % N;
@@ -95,7 +96,7 @@ export default function Gomoku() {
                 className={`gm-cell${r === 0 ? " t" : ""}${r === N - 1 ? " b" : ""}${c === 0 ? " l" : ""}${c === N - 1 ? " r" : ""}`}
                 onClick={() => play(i)}
                 disabled={!!result || thinking || v !== 0}
-                aria-label={`${r + 1}행 ${c + 1}열 ${v === 0 ? "빈칸" : colorOf(v) === 1 ? "흑돌" : "백돌"}`}
+                aria-label={tr("{0}행 {1}열 {2}", r + 1, c + 1, v === 0 ? tr("빈칸") : colorOf(v) === 1 ? tr("흑돌") : tr("백돌"))}
               >
                 {v !== 0 && (
                   <span className={`gm-stone s${colorOf(v)}${last === i ? " last" : ""}${lineSet.has(i) ? " win" : ""}`} />
@@ -108,13 +109,13 @@ export default function Gomoku() {
 
       {result && (
         <div className="result">
-          <h2>{result.who === 1 ? "🎉 오목 완성! 내가 이겼어요" : result.who === 2 ? "🤖 컴퓨터가 이겼어요" : "🤝 무승부"}</h2>
+          <h2>{result.who === 1 ? tr("🎉 오목 완성! 내가 이겼어요") : result.who === 2 ? tr("🤖 컴퓨터가 이겼어요") : tr("🤝 무승부")}</h2>
           <div className="row" style={{ justifyContent: "center" }}>
             <button className="btn primary" onClick={() => reset(true)}>
-              내가 먼저
+              {tr("내가 먼저")}
             </button>
             <button className="btn" onClick={() => reset(false)}>
-              컴퓨터가 먼저
+              {tr("컴퓨터가 먼저")}
             </button>
           </div>
         </div>
@@ -123,10 +124,10 @@ export default function Gomoku() {
       {!result && (
         <div className="row">
           <button className="btn small" onClick={() => reset(humanFirst)}>
-            🔄 다시 시작
+            {tr("🔄 다시 시작")}
           </button>
           <span className="muted" style={{ fontSize: 14 }}>
-            가로·세로·대각선으로 먼저 5개를 이으면 이겨요.
+            {tr("가로·세로·대각선으로 먼저 5개를 이으면 이겨요.")}
           </span>
         </div>
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../lib/tr";
 import { useEffect, useState } from "react";
 import { useBest } from "../../../lib/useBest";
 import ShareButton from "../../../components/ShareButton";
@@ -9,9 +10,9 @@ import { sfx } from "../../play/sound";
 import { gameKeyOk } from "../../../lib/utils";
 
 const LEVELS: { key: Level; label: string }[] = [
-  { key: "easy", label: "쉬움" },
-  { key: "normal", label: "보통" },
-  { key: "hard", label: "어려움" },
+  { key: "easy", label: tr("쉬움") },
+  { key: "normal", label: tr("보통") },
+  { key: "hard", label: tr("어려움") },
 ];
 
 /** 난이도 3가지 + 오늘의 퍼즐(날짜마다 모두에게 같은 '보통' 판) */
@@ -172,7 +173,7 @@ export default function Sudoku() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (!state) return <div className="panel center muted">퍼즐을 만드는 중…</div>;
+  if (!state) return <div className="panel center muted">{tr("퍼즐을 만드는 중…")}</div>;
 
   const bad = conflicts(state.cur);
   const wrongFilled = (i: number) => !state.puzzle[i] && state.cur[i] !== 0 && state.cur[i] !== state.solution[i];
@@ -189,7 +190,7 @@ export default function Sudoku() {
           </button>
         ))}
         <button className={`tab ${state.mode === "daily" ? "on" : ""}`} onClick={() => start("daily")}>
-          📅 오늘의 퍼즐
+          {tr("📅 오늘의 퍼즐")}
         </button>
       </div>
 
@@ -198,19 +199,19 @@ export default function Sudoku() {
           ⏱ <b>{fmt(seconds)}</b>
         </span>
         <span className="stat">
-          힌트 사용 <b>{hints}</b>
+          {tr("힌트 사용")}{" "}<b>{hints}</b>
         </span>
         <span className="stat">
-          남은 칸 <b>{state.cur.filter((v) => !v).length}</b>
+          {tr("남은 칸")}{" "}<b>{state.cur.filter((v) => !v).length}</b>
         </span>
         <span className="stat">
-          최고 <b>{best !== null ? fmt(best) : "-"}</b>
+          {tr("최고")}{" "}<b>{best !== null ? fmt(best) : "-"}</b>
         </span>
       </div>
-      {resumed && !won && <p className="muted" style={{ margin: 0, fontSize: 14 }}>💾 풀던 판을 이어서 불러왔어요. 진행 상황은 자동으로 저장돼요.</p>}
+      {resumed && !won && <p className="muted" style={{ margin: 0, fontSize: 14 }}>{tr("💾 풀던 판을 이어서 불러왔어요. 진행 상황은 자동으로 저장돼요.")}</p>}
 
       <div className="sd-wrap">
-        <div className="sd-grid" role="grid" aria-label="스도쿠 판">
+        <div className="sd-grid" role="grid" aria-label={tr("스도쿠 판")}>
           {state.cur.map((v, i) => {
             const given = state.puzzle[i] !== 0;
             const cls = [
@@ -225,7 +226,7 @@ export default function Sudoku() {
               .filter(Boolean)
               .join(" ");
             return (
-              <button key={i} className={cls} onClick={() => setSel(i)} aria-label={`${Math.floor(i / 9) + 1}행 ${(i % 9) + 1}열 ${v || "빈칸"}`}>
+              <button key={i} className={cls} onClick={() => setSel(i)} aria-label={tr("{0}행 {1}열 {2}", Math.floor(i / 9) + 1, (i % 9) + 1, v || tr("빈칸"))}>
                 {v || ""}
               </button>
             );
@@ -235,27 +236,26 @@ export default function Sudoku() {
 
       {won ? (
         <div className="result">
-          <h2>{state.mode === "daily" ? `📅 ${state.date} 오늘의 퍼즐 완료!` : "🎉 스도쿠 완성!"}</h2>
+          <h2>{state.mode === "daily" ? tr("📅 {0} 오늘의 퍼즐 완료!", state.date) : tr("🎉 스도쿠 완성!")}</h2>
           <p className="muted">
-            {fmt(seconds)} 걸렸고 힌트는 {hints}번 썼어요.
-            {hints === 0 && best === seconds && !dailyDone ? " 🏆 최고 기록!" : hints > 0 ? " (힌트 없이 풀면 최고 기록에 남아요)" : ""}
+            {tr("{0} 걸렸고 힌트는 {1}번 썼어요.{2}", fmt(seconds), hints, hints === 0 && best === seconds && !dailyDone ? tr(" 🏆 최고 기록!") : hints > 0 ? tr(" (힌트 없이 풀면 최고 기록에 남아요)") : "")}
           </p>
-          {state.mode === "daily" && <p className="muted" style={{ margin: 0 }}>오늘의 퍼즐은 모두에게 같은 판이에요. 내일 새 퍼즐이 나와요.</p>}
+          {state.mode === "daily" && <p className="muted" style={{ margin: 0 }}>{tr("오늘의 퍼즐은 모두에게 같은 판이에요. 내일 새 퍼즐이 나와요.")}</p>}
           <div className="row" style={{ justifyContent: "center" }}>
             {state.mode === "daily" ? (
               <button className="btn primary" onClick={() => start("normal")}>
-                보통 난이도 더 풀기
+                {tr("보통 난이도 더 풀기")}
               </button>
             ) : (
               <button className="btn primary" onClick={() => start(state.mode, true)}>
-                새 퍼즐
+                {tr("새 퍼즐")}
               </button>
             )}
             <ShareButton
               text={
                 state.mode === "daily"
-                  ? `📅 ${state.date} 오늘의 스도쿠 ${fmt(seconds)}에 풀었어요! 힌트 ${hints}번. 같은 판으로 겨뤄 볼래?`
-                  : `스도쿠(${LEVELS.find((l) => l.key === state.level)?.label}) ${fmt(seconds)}에 풀었어요! 힌트 ${hints}번`
+                  ? tr("📅 {0} 오늘의 스도쿠 {1}에 풀었어요! 힌트 {2}번. 같은 판으로 겨뤄 볼래?", state.date, fmt(seconds), hints)
+                  : tr("스도쿠({0}) {1}에 풀었어요! 힌트 {2}번", LEVELS.find((l) => l.key === state.level)?.label, fmt(seconds), hints)
               }
               path={state.mode === "daily" ? "/sudoku#daily" : "/sudoku"}
             />
@@ -273,17 +273,17 @@ export default function Sudoku() {
           </div>
           <div className="row">
             <button className="btn small" onClick={() => input(0)}>
-              ⌫ 지우기
+              {tr("⌫ 지우기")}
             </button>
             <button className="btn small" onClick={hint}>
-              💡 힌트
+              {tr("💡 힌트")}
             </button>
             <button className="btn small" onClick={() => start(state.mode, true)}>
-              {state.mode === "daily" ? "↺ 처음부터" : "🔄 새 퍼즐"}
+              {state.mode === "daily" ? tr("↺ 처음부터") : tr("🔄 새 퍼즐")}
             </button>
           </div>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-            칸을 누르고 숫자를 고르세요. 키보드 숫자·방향키도 쓸 수 있어요. 규칙에 어긋나는 칸은 빨갛게 표시되고, 풀던 판은 난이도별로 자동 저장돼요.
+            {tr("칸을 누르고 숫자를 고르세요. 키보드 숫자·방향키도 쓸 수 있어요. 규칙에 어긋나는 칸은 빨갛게 표시되고, 풀던 판은 난이도별로 자동 저장돼요.")}
           </p>
         </>
       )}

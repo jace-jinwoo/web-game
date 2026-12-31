@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clamp, clear, text } from "../arcade/util";
@@ -32,7 +33,7 @@ export class Bubble implements ArcadeGame {
     this.nextLevel();
   }
   hud() {
-    return `${this.level}단계 · 천장까지 ${this.every() - (this.shots % this.every())}발`;
+    return tr("{0}단계 · 천장까지 {1}발", this.level, this.every() - (this.shots % this.every()));
   }
   every() {
     return Math.max(5, 9 - Math.floor(this.level / 2));
@@ -240,9 +241,9 @@ export class Bubble implements ArcadeGame {
     if (this.ball) this.bub(ctx, this.ball.x, this.ball.y, this.ball.c);
     this.bub(ctx, x, y, this.cur);
     this.bub(ctx, 34, this.height - 26, this.nxt, 13);
-    text(ctx, "다음", 34, this.height - 50, 12, "#fff", "center");
+    text(ctx, tr("다음"), 34, this.height - 50, 12, "#fff", "center");
   }
 }
 export default function BubbleShooter({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} create={() => new Bubble()} help="마우스나 손가락으로 방향을 겨누고 떼면 방울이 날아가요. 같은 색 3개 이상이 모이면 펑! 매달린 방울은 함께 떨어져 점수가 두 배예요. (키보드: ←→ 겨누기, 스페이스 발사, ↓ 방울 바꾸기)" />;
+  return <CanvasGame slug={slug} name={name} create={() => new Bubble()} help={tr("마우스나 손가락으로 방향을 겨누고 떼면 방울이 날아가요. 같은 색 3개 이상이 모이면 펑! 매달린 방울은 함께 떨어져 점수가 두 배예요. (키보드: ←→ 겨누기, 스페이스 발사, ↓ 방울 바꾸기)")} />;
 }

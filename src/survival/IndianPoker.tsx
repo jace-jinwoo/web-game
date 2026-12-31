@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
@@ -50,18 +51,18 @@ export default function IndianPoker({ slug, name }: { slug: string; name: string
       // 기권: 낸 참가비만 잃어요. 단, 10을 들고 기권하면 10개 벌칙
       const penalty = mine === 10 ? Math.min(c[0], 10) : 0;
       c = [c[0] - penalty, c[1] + 2 + penalty];
-      m = `기권했어요. 내 카드는 ${mine}${penalty ? " — 10을 들고 기권해서 벌칙 10개!" : ""}`;
+      m = tr("기권했어요. 내 카드는 {0}{1}", mine, penalty ? tr(" — 10을 들고 기권해서 벌칙 10개!") : "");
     } else {
       c = [c[0] - aiBet, c[1] - aiBet];
       if (mine > ai) {
         c[0] += pot;
-        m = `내 ${mine} > 컴퓨터 ${ai} — 칩 ${pot}개 획득!`;
+        m = tr("내 {0} > 컴퓨터 {1} — 칩 {2}개 획득!", mine, ai, pot);
       } else if (mine < ai) {
         c[1] += pot;
-        m = `내 ${mine} < 컴퓨터 ${ai} — 칩 ${pot}개를 잃었어요`;
+        m = tr("내 {0} < 컴퓨터 {1} — 칩 {2}개를 잃었어요", mine, ai, pot);
       } else {
         c = [c[0] + pot / 2, c[1] + pot / 2];
-        m = `둘 다 ${mine} — 무승부, 칩을 나눠요`;
+        m = tr("둘 다 {0} — 무승부, 칩을 나눠요", mine);
       }
     }
     sfx(c[0] > chips[0] ? "coin" : "bad");
@@ -75,36 +76,36 @@ export default function IndianPoker({ slug, name }: { slug: string; name: string
 
   return (
     <div className="stack">
-      <Stats items={[["라운드", `${round}/15`], ["내 칩", chips[0]], ["컴퓨터 칩", chips[1]], ["최고", best ?? "-"]]} />
+      <Stats items={[[tr("라운드"), `${round}/15`], [tr("내 칩"), chips[0]], [tr("컴퓨터 칩"), chips[1]], [tr("최고"), best ?? "-"]]} />
       <div className="row" style={{ justifyContent: "center", gap: 24 }}>
         <div className="stack" style={{ alignItems: "center", gap: 4 }}>
-          <span className="muted small">컴퓨터 카드 (보여요)</span>
+          <span className="muted small">{tr("컴퓨터 카드 (보여요)")}</span>
           <span style={{ width: 80, height: 112, borderRadius: 10, background: "#fff", color: "#c62828", fontSize: 44, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid #999" }}>{ai}</span>
         </div>
         <div className="stack" style={{ alignItems: "center", gap: 4 }}>
-          <span className="muted small">내 카드 (이마에 붙임)</span>
+          <span className="muted small">{tr("내 카드 (이마에 붙임)")}</span>
           <span style={{ width: 80, height: 112, borderRadius: 10, background: phase === "bet" ? "repeating-linear-gradient(45deg,#1e88e5,#1e88e5 6px,#1565c0 6px,#1565c0 12px)" : "#fff", color: "#1565c0", fontSize: 44, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid #999" }}>{phase === "bet" ? "?" : mine}</span>
         </div>
       </div>
       {phase === "bet" && (
         <>
           <p role="status" style={{ margin: 0, textAlign: "center" }}>
-            컴퓨터가 내 카드를 보고 <b>{aiBet ? `칩 ${aiBet}개를 걸었어요` : "추가로 걸지 않았어요"}</b>. 따라갈까요?
+            {tr("컴퓨터가 내 카드를 보고")}{" "}<b>{aiBet ? tr("칩 {0}개를 걸었어요", aiBet) : tr("추가로 걸지 않았어요")}</b>{tr(". 따라갈까요?")}
           </p>
           <div className="row" style={{ justifyContent: "center" }}>
-            <button className="btn primary" type="button" onClick={() => settle(false)} disabled={chips[0] < aiBet}>따라가기 (칩 {aiBet})</button>
-            <button className="btn" type="button" onClick={() => settle(true)}>기권</button>
+            <button className="btn primary" type="button" onClick={() => settle(false)} disabled={chips[0] < aiBet}>{tr("따라가기 (칩 {0})", aiBet)}</button>
+            <button className="btn" type="button" onClick={() => settle(true)}>{tr("기권")}</button>
           </div>
-          <p className="muted small" style={{ margin: 0, textAlign: "center" }}>컴퓨터가 많이 걸면 내 카드가 낮다는 뜻일 수도, 허세일 수도 있어요. 남은 카드 {cards.length}장.</p>
+          <p className="muted small" style={{ margin: 0, textAlign: "center" }}>{tr("컴퓨터가 많이 걸면 내 카드가 낮다는 뜻일 수도, 허세일 수도 있어요. 남은 카드 {0}장.", cards.length)}</p>
         </>
       )}
       {phase === "show" && (
         <>
           <p role="status" style={{ margin: 0, textAlign: "center" }}>{msg}</p>
-          <button className="btn primary" type="button" onClick={() => deal(cards, chips, round + 1)} autoFocus>다음 라운드</button>
+          <button className="btn primary" type="button" onClick={() => deal(cards, chips, round + 1)} autoFocus>{tr("다음 라운드")}</button>
         </>
       )}
-      {phase === "end" && <Result title={chips[0] > chips[1] ? "🎉 승리!" : chips[0] === chips[1] ? "🤝 무승부" : "😢 패배"} onRetry={restart} share={{ text: `${name} 칩 ${chips[0]}개로 마무리!`, path: `/${slug}` }}><p style={{ margin: 0 }}>{msg}<br />내 칩 {chips[0]} : 컴퓨터 {chips[1]}</p></Result>}
+      {phase === "end" && <Result title={chips[0] > chips[1] ? tr("🎉 승리!") : chips[0] === chips[1] ? tr("🤝 무승부") : tr("😢 패배")} onRetry={restart} share={{ text: tr("{0} 칩 {1}개로 마무리!", name, chips[0]), path: `/${slug}` }}><p style={{ margin: 0 }}>{msg}<br />{tr("내 칩 {0} : 컴퓨터 {1}", chips[0], chips[1])}</p></Result>}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
@@ -54,16 +55,16 @@ export default function Fifteen({ slug, name }: { slug: string; name: string }) 
   return (
     <div className="stack">
       <LevelTabs value={level} onChange={(k) => { setLevel(k); reset(k); }} labels={[{ key: "easy", label: "3×3" }, { key: "normal", label: "4×4" }, { key: "hard", label: "5×5" }]} />
-      <Stats items={[["이동", moves], ["최고", best ?? "-"]]} />
+      <Stats items={[[tr("이동"), moves], [tr("최고"), best ?? "-"]]} />
       <div className="board-grid" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, maxWidth: 380 }}>
         {g.map((v, i) => (
-          <button key={i} type="button" className="cell-btn" onClick={() => tap(i)} aria-label={v ? `${v}번 조각` : "빈 칸"} style={{ visibility: v ? "visible" : "hidden", background: v === i + 1 ? "rgba(56,211,159,.25)" : undefined }}>
+          <button key={i} type="button" className="cell-btn" onClick={() => tap(i)} aria-label={v ? tr("{0}번 조각", v) : tr("빈 칸")} style={{ visibility: v ? "visible" : "hidden", background: v === i + 1 ? "rgba(56,211,159,.25)" : undefined }}>
             {v || ""}
           </button>
         ))}
       </div>
-      <button type="button" className="btn small" onClick={() => reset()}>섞기</button>
-      {done && <Result title="🎉 완성!" onRetry={() => reset()} share={{ text: `${name} ${n}×${n}를 ${moves}번 만에 맞췄어요!`, path: `/${slug}` }}><p style={{ margin: 0 }}>{moves}번 이동</p></Result>}
+      <button type="button" className="btn small" onClick={() => reset()}>{tr("섞기")}</button>
+      {done && <Result title={tr("🎉 완성!")} onRetry={() => reset()} share={{ text: tr("{0} {1}×{2}를 {3}번 만에 맞췄어요!", name, n, n, moves), path: `/${slug}` }}><p style={{ margin: 0 }}>{tr("{0}번 이동", moves)}</p></Result>}
     </div>
   );
 }

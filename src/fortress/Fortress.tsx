@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import { SCROLL_KEYS, gameKeyOk, onButton } from "../../lib/utils";
@@ -8,15 +9,15 @@ import { BLAST, H, MODES, W, WATER, aiAim, damage, explode, groundY, makeTerrain
 import { sfx } from "../play/sound";
 
 const LEVELS = [
-  { key: "easy", label: "쉬움", skill: 0.25 },
-  { key: "normal", label: "보통", skill: 0.6 },
-  { key: "hard", label: "어려움", skill: 0.88 },
+  { key: "easy", label: tr("쉬움"), skill: 0.25 },
+  { key: "normal", label: tr("보통"), skill: 0.6 },
+  { key: "hard", label: tr("어려움"), skill: 0.88 },
 ] as const;
 
 const MAPS = [
-  { key: "tank", label: "🏞️ 언덕" },
-  { key: "moon", label: "🌙 달 (저중력)" },
-  { key: "island", label: "🏝️ 섬" },
+  { key: "tank", label: tr("🏞️ 언덕") },
+  { key: "moon", label: tr("🌙 달 (저중력)") },
+  { key: "island", label: tr("🏝️ 섬") },
 ] as const;
 
 type Shot = { path: [number, number][]; i: number; hit: string; x: number; y: number; by: 0 | 1 };
@@ -69,7 +70,7 @@ export default function Fortress({ slug, name }: { slug: string; name: string })
     };
     busy.current = false;
     setResult(null);
-    setMsg("내 차례예요. 각도와 힘을 정하고 발사!");
+    setMsg(tr("내 차례예요. 각도와 힘을 정하고 발사!"));
     setTurn(0);
     force((n) => n + 1);
   }, [mode, modeKey]);
@@ -150,7 +151,7 @@ export default function Fortress({ slug, name }: { slug: string; name: string })
     ctx.font = "700 14px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(`바람 ${s.wind === 0 ? "없음" : `${s.wind > 0 ? "→" : "←"} ${Math.abs(s.wind)}`}`, W / 2, 21);
+    ctx.fillText(tr("바람 {0}", s.wind === 0 ? tr("없음") : `${s.wind > 0 ? "→" : "←"} ${Math.abs(s.wind)}`), W / 2, 21);
   }, [mode]);
 
   useEffect(() => {
@@ -193,7 +194,7 @@ export default function Fortress({ slug, name }: { slug: string; name: string })
         s.fuel = 60;
         busy.current = false;
         setTurn(next);
-        setMsg(next === 0 ? "내 차례예요. 바람이 바뀌었어요!" : "컴퓨터가 조준하는 중…");
+        setMsg(next === 0 ? tr("내 차례예요. 바람이 바뀌었어요!") : tr("컴퓨터가 조준하는 중…"));
         force((n) => n + 1);
       }, 450);
     },
@@ -284,41 +285,41 @@ export default function Fortress({ slug, name }: { slug: string; name: string })
 
   return (
     <div className="stack">
-      <div className="tabs" role="group" aria-label="전장 고르기">
+      <div className="tabs" role="group" aria-label={tr("전장 고르기")}>
         {MAPS.map((m) => (
           <button key={m.key} type="button" className={`tab ${modeKey === m.key ? "on" : ""}`} aria-pressed={modeKey === m.key} onClick={() => setModeKey(m.key)}>
             {m.label}
           </button>
         ))}
       </div>
-      <div className="tabs" role="group" aria-label="난이도">
+      <div className="tabs" role="group" aria-label={tr("난이도")}>
         {LEVELS.map((l) => (
           <button key={l.key} type="button" className={`tab ${level.key === l.key ? "on" : ""}`} onClick={() => setLevel(l)}>
-            컴퓨터 {l.label}
+            {tr("컴퓨터 {0}", l.label)}
           </button>
         ))}
       </div>
       <div className="stats">
         <span className="stat">
-          내 체력 <b>{Math.max(0, me?.hp ?? 0)}</b>
+          {tr("내 체력")}{" "}<b>{Math.max(0, me?.hp ?? 0)}</b>
         </span>
         <span className="stat">
-          컴퓨터 체력 <b>{Math.max(0, st.current.tanks[1]?.hp ?? 0)}</b>
+          {tr("컴퓨터 체력")}{" "}<b>{Math.max(0, st.current.tanks[1]?.hp ?? 0)}</b>
         </span>
         <span className="stat">
-          최고 <b>{best ?? "-"}</b>
+          {tr("최고")}{" "}<b>{best ?? "-"}</b>
         </span>
       </div>
       <div className="cg-stage" style={{ aspectRatio: `${W} / ${H}`, maxWidth: 760 }}>
-        <canvas ref={canvas} className="cg-canvas" aria-label={`${name} 게임 화면`} />
+        <canvas ref={canvas} className="cg-canvas" aria-label={tr("{0} 게임 화면", name)} />
         {result && (
           <div className="cg-overlay">
             <Result
-              title={result.win ? "🎉 승리!" : "💥 패배…"}
+              title={result.win ? tr("🎉 승리!") : tr("💥 패배…")}
               onRetry={newGame}
-              share={{ text: `${name} 컴퓨터(${level.label})를 상대로 ${result.win ? "승리" : "도전"}! ${result.score}점`, path: `/${slug}` }}
+              share={{ text: tr("{0} 컴퓨터({1})를 상대로 {2}! {3}점", name, level.label, result.win ? tr("승리") : tr("도전"), result.score), path: `/${slug}` }}
             >
-              <p style={{ margin: 0 }}>{result.score.toLocaleString()}점</p>
+              <p style={{ margin: 0 }}>{tr("{0}점", result.score.toLocaleString())}</p>
             </Result>
           </div>
         )}
@@ -329,26 +330,26 @@ export default function Fortress({ slug, name }: { slug: string; name: string })
       {me && (
         <div className="panel stack" style={{ gap: 10 }}>
           <label className="row" style={{ gap: 8 }}>
-            <span style={{ width: 56 }}>각도 {me.angle}°</span>
+            <span style={{ width: 56 }}>{tr("각도 {0}°", me.angle)}</span>
             <input type="range" min={0} max={90} value={me.angle} disabled={turn !== 0} onPointerUp={(e) => e.currentTarget.blur()} onChange={(e) => adjust(Number(e.target.value) - me.angle, 0)} style={{ flex: 1 }} />
           </label>
           <label className="row" style={{ gap: 8 }}>
-            <span style={{ width: 56 }}>힘 {me.power}</span>
+            <span style={{ width: 56 }}>{tr("힘 {0}", me.power)}</span>
             <input type="range" min={10} max={100} value={me.power} disabled={turn !== 0} onPointerUp={(e) => e.currentTarget.blur()} onChange={(e) => adjust(0, Number(e.target.value) - me.power)} style={{ flex: 1 }} />
           </label>
           <div className="row">
             <button className="btn small" type="button" disabled={turn !== 0} onClick={() => move(-8)}>
-              ◀ 이동
+              {tr("◀ 이동")}
             </button>
             <button className="btn small" type="button" disabled={turn !== 0} onClick={() => move(8)}>
-              이동 ▶
+              {tr("이동 ▶")}
             </button>
-            <span className="muted small">연료 {Math.max(0, Math.round(st.current.fuel))}</span>
+            <span className="muted small">{tr("연료 {0}", Math.max(0, Math.round(st.current.fuel)))}</span>
             <button className="btn primary" type="button" disabled={turn !== 0} onClick={() => fire(0)} style={{ marginLeft: "auto" }}>
-              🔥 발사
+              {tr("🔥 발사")}
             </button>
           </div>
-          <span className="muted small">키보드: ← → 각도, ↑ ↓ 힘, A·D 이동, 스페이스 발사</span>
+          <span className="muted small">{tr("키보드: ← → 각도, ↑ ↓ 힘, A·D 이동, 스페이스 발사")}</span>
         </div>
       )}
     </div>

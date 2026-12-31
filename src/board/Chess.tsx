@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useMemo, useState } from "react";
 import Result from "../play/Result";
 import { bestMove, chessInit, apply, inCheck, legalMoves, status, type CMove, type CState } from "./chess";
@@ -9,10 +10,10 @@ import { sfx } from "../play/sound";
 const DEPTH: Record<LevelKey, [number, number]> = { easy: [1, 160], normal: [2, 30], hard: [3, 0] };
 // 글꼴 기호 + 텍스트 표시 선택자(이모지로 바뀌지 않게)
 const GLYPH: Record<string, string> = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
-const NAME: Record<string, string> = { k: "킹", q: "퀸", r: "룩", b: "비숍", n: "나이트", p: "폰" };
+const NAME: Record<string, string> = { k: tr("킹"), q: tr("퀸"), r: tr("룩"), b: tr("비숍"), n: tr("나이트"), p: tr("폰") };
 const FILES = "abcdefgh";
 const sqName = (i: number) => `${FILES[i % 8]}${8 - Math.floor(i / 8)}`;
-const END: Record<string, string> = { stale: "스테일메이트 (무승부)", draw50: "50수 규칙 (무승부)", material: "기물 부족 (무승부)" };
+const END: Record<string, string> = { stale: tr("스테일메이트 (무승부)"), draw50: tr("50수 규칙 (무승부)"), material: tr("기물 부족 (무승부)") };
 
 export default function Chess({ slug, name }: { slug: string; name: string }) {
   const [level, setLevel] = useState<LevelKey>("normal");
@@ -34,14 +35,14 @@ export default function Chess({ slug, name }: { slug: string; name: string }) {
 
   const play = (m: CMove) => {
     const p = st.b[m.from];
-    const note = `${NAME[p.toLowerCase()]} ${sqName(m.from)}→${sqName(m.to)}${st.b[m.to] || m.ep ? " ✕" : ""}${m.castle ? " (캐슬링)" : ""}${m.promo ? " (퀸 승격)".replace("퀸", NAME[m.promo.toLowerCase()]) : ""}`;
+    const note = `${NAME[p.toLowerCase()]} ${sqName(m.from)}→${sqName(m.to)}${st.b[m.to] || m.ep ? " ✕" : ""}${m.castle ? tr(" (캐슬링)") : ""}${m.promo ? tr(" (퀸 승격)").replace(tr("퀸"), NAME[m.promo.toLowerCase()]) : ""}`;
     sfx(st.b[m.to] || m.ep ? "hit" : "place");
     setHist((h) => [...h, st]);
     setSt(apply(st, m));
     setLast(m);
     setSel(null);
     setPromo(null);
-    setLog((l) => [`${st.turn === "w" ? "나" : "컴퓨터"}: ${note}`, ...l].slice(0, 6));
+    setLog((l) => [`${st.turn === "w" ? tr("나") : tr("컴퓨터")}: ${note}`, ...l].slice(0, 6));
   };
 
   // 컴퓨터(흑) 차례: 화면을 먼저 그린 뒤 계산해요
@@ -90,11 +91,11 @@ export default function Chess({ slug, name }: { slug: string; name: string }) {
   return (
     <div className="stack">
       <LevelTabs value={level} onChange={(k) => { setLevel(k); reset(); }} />
-      <Stats items={[["내 말", material("w")], ["상대 말", material("b")], ["전적", `${wld[0]}승 ${wld[1]}무 ${wld[2]}패`]]} />
+      <Stats items={[[tr("내 말"), material("w")], [tr("상대 말"), material("b")], [tr("전적"), tr("{0}승 {1}무 {2}패", wld[0], wld[1], wld[2])]]} />
       <p className="muted" role="status" style={{ margin: 0 }}>
-        {end ? "" : st.turn === "w" ? (check ? "⚠️ 체크! 킹을 지켜야 해요" : "내 차례 (흰색) — 말을 고르고 갈 칸을 누르세요") : "컴퓨터 생각 중…"}
+        {end ? "" : st.turn === "w" ? (check ? tr("⚠️ 체크! 킹을 지켜야 해요") : tr("내 차례 (흰색) — 말을 고르고 갈 칸을 누르세요")) : tr("컴퓨터 생각 중…")}
       </p>
-      <div className="chess-board" role="grid" aria-label="체스판">
+      <div className="chess-board" role="grid" aria-label={tr("체스판")}>
         {st.b.map((p, i) => {
           const dark = (Math.floor(i / 8) + (i % 8)) % 2 === 1;
           const hi = last && (last.from === i || last.to === i);
@@ -105,7 +106,7 @@ export default function Chess({ slug, name }: { slug: string; name: string }) {
               type="button"
               className={`chess-sq ${dark ? "dark" : "light"}${sel === i ? " sel" : ""}${hi ? " last" : ""}${kingInCheck ? " check" : ""}`}
               onClick={() => tap(i)}
-              aria-label={`${sqName(i)} ${p ? `${p === p.toUpperCase() ? "내" : "상대"} ${NAME[p.toLowerCase()]}` : "빈칸"}${targets.has(i) ? ", 이동 가능" : ""}`}
+              aria-label={`${sqName(i)} ${p ? `${p === p.toUpperCase() ? tr("내") : tr("상대")} ${NAME[p.toLowerCase()]}` : tr("빈칸")}${targets.has(i) ? tr(", 이동 가능") : ""}`}
             >
               {p && <span className={`chess-pc ${p === p.toUpperCase() ? "w" : "b"}`}>{GLYPH[p.toLowerCase()]}{"\uFE0E"}</span>}
               {targets.has(i) && <span className={p ? "chess-cap" : "chess-dot"} aria-hidden />}
@@ -116,8 +117,8 @@ export default function Chess({ slug, name }: { slug: string; name: string }) {
         })}
       </div>
       {promo && (
-        <div className="row" style={{ justifyContent: "center" }} role="dialog" aria-label="승격할 말 고르기">
-          <span>승격:</span>
+        <div className="row" style={{ justifyContent: "center" }} role="dialog" aria-label={tr("승격할 말 고르기")}>
+          <span>{tr("승격:")}</span>
           {promo.map((m) => (
             <button key={m.promo} type="button" className="btn" onClick={() => play(m)}>
               {GLYPH[m.promo!.toLowerCase()]} {NAME[m.promo!.toLowerCase()]}
@@ -127,10 +128,10 @@ export default function Chess({ slug, name }: { slug: string; name: string }) {
       )}
       <div className="row" style={{ justifyContent: "center" }}>
         <button type="button" className="btn small" onClick={undo} disabled={st.turn !== "w" || hist.length < 2 || !!end}>
-          ↩ 한 수 무르기
+          {tr("↩ 한 수 무르기")}
         </button>
         <button type="button" className="btn small" onClick={reset}>
-          새 게임
+          {tr("새 게임")}
         </button>
       </div>
       {log.length > 0 && (
@@ -142,9 +143,9 @@ export default function Chess({ slug, name }: { slug: string; name: string }) {
       )}
       {result && (
         <Result
-          title={result === "win" ? "🎉 체크메이트! 승리" : result === "lose" ? "😢 체크메이트… 패배" : `🤝 ${END[end!]}`}
+          title={result === "win" ? tr("🎉 체크메이트! 승리") : result === "lose" ? tr("😢 체크메이트… 패배") : `🤝 ${END[end!]}`}
           onRetry={reset}
-          share={{ text: `${name} 컴퓨터(${{ easy: "쉬움", normal: "보통", hard: "어려움" }[level]})와 대결 — 전적 ${wld[0]}승 ${wld[1]}무 ${wld[2]}패`, path: `/${slug}` }}
+          share={{ text: tr("{0} 컴퓨터({1})와 대결 — 전적 {2}승 {3}무 {4}패", name, { easy: tr("쉬움"), normal: tr("보통"), hard: tr("어려움") }[level], wld[0], wld[1], wld[2]), path: `/${slug}` }}
         />
       )}
     </div>

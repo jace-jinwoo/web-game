@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
@@ -29,7 +30,7 @@ export default function Nonogram({ slug, name }: { slug: string; name: string })
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => reset(), []);
-  if (!ans.length) return <div className="game-loading">퍼즐 만드는 중…</div>;
+  if (!ans.length) return <div className="game-loading">{tr("퍼즐 만드는 중…")}</div>;
 
   const rows = Array.from({ length: n }, (_, r) => clues(ans.slice(r * n, r * n + n)));
   const cols = Array.from({ length: n }, (_, c) => clues(Array.from({ length: n }, (_, r) => ans[r * n + c])));
@@ -52,10 +53,10 @@ export default function Nonogram({ slug, name }: { slug: string; name: string })
   return (
     <div className="stack">
       <LevelTabs value={level} onChange={(k) => { setLevel(k); reset(k); }} labels={[{ key: "easy", label: "5×5" }, { key: "normal", label: "8×8" }, { key: "hard", label: "10×10" }]} />
-      <Stats items={[["최고", best ? `${best}초` : "-"]]} />
+      <Stats items={[[tr("최고"), best ? tr("{0}초", best) : "-"]]} />
       <div className="row">
-        <button type="button" className={`btn small ${xMode ? "primary" : ""}`} onClick={() => setXMode((v) => !v)} aria-pressed={xMode}>✕ 표시 모드 {xMode ? "켜짐" : "꺼짐"}</button>
-        <span className="muted small">PC: 오른쪽 클릭 = ✕</span>
+        <button type="button" className={`btn small ${xMode ? "primary" : ""}`} onClick={() => setXMode((v) => !v)} aria-pressed={xMode}>{tr("✕ 표시 모드 {0}", xMode ? tr("켜짐") : tr("꺼짐"))}</button>
+        <span className="muted small">{tr("PC: 오른쪽 클릭 = ✕")}</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: `auto repeat(${n}, 1fr)`, gap: 2, maxWidth: 46 + n * 38, margin: "0 auto", width: "100%", fontSize: n > 8 ? 11 : 13 }}>
         <span />
@@ -71,14 +72,14 @@ export default function Nonogram({ slug, name }: { slug: string; name: string })
           ...Array.from({ length: n }, (_, c) => {
             const i = r * n + c;
             return (
-              <button key={i} type="button" className="cell-btn" onClick={() => tap(i, xMode)} onContextMenu={(e) => { e.preventDefault(); tap(i, true); }} aria-label={`${r + 1}행 ${c + 1}열`} style={{ borderRadius: 3, background: st[i] === 1 ? "var(--text, #222)" : "var(--panel2)", fontSize: 14, color: "var(--muted)", borderRight: c % 5 === 4 ? "2px solid var(--muted)" : undefined, borderBottom: r % 5 === 4 ? "2px solid var(--muted)" : undefined }}>
+              <button key={i} type="button" className="cell-btn" onClick={() => tap(i, xMode)} onContextMenu={(e) => { e.preventDefault(); tap(i, true); }} aria-label={tr("{0}행 {1}열", r + 1, c + 1)} style={{ borderRadius: 3, background: st[i] === 1 ? "var(--text, #222)" : "var(--panel2)", fontSize: 14, color: "var(--muted)", borderRight: c % 5 === 4 ? "2px solid var(--muted)" : undefined, borderBottom: r % 5 === 4 ? "2px solid var(--muted)" : undefined }}>
                 {st[i] === 2 ? "✕" : ""}
               </button>
             );
           }),
         ])}
       </div>
-      {done && <Result title="🎉 그림 완성!" onRetry={() => reset()} share={{ text: `${name} ${n}×${n}를 ${sec}초에 풀었어요!`, path: `/${slug}` }}><p style={{ margin: 0 }}>{sec}초</p></Result>}
+      {done && <Result title={tr("🎉 그림 완성!")} onRetry={() => reset()} share={{ text: tr("{0} {1}×{2}를 {3}초에 풀었어요!", name, n, n, sec), path: `/${slug}` }}><p style={{ margin: 0 }}>{tr("{0}초", sec)}</p></Result>}
     </div>
   );
 }

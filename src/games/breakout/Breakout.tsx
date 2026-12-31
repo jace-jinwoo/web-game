@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import { BreakoutEngine, H, W, type Hud } from "./engine";
 import { useBest } from "../../../lib/useBest";
@@ -84,16 +85,16 @@ export default function Breakout() {
     <div className="stack">
       <div className="stats">
         <span className="stat">
-          점수 <b>{hud.score}</b>
+          {tr("점수")}{" "}<b>{hud.score}</b>
         </span>
         <span className="stat">
-          레벨 <b>{hud.level}</b>
+          {tr("레벨")}{" "}<b>{hud.level}</b>
         </span>
         <span className="stat">
-          목숨 <b>{"❤️".repeat(Math.max(0, hud.lives)) || "—"}</b>
+          {tr("목숨")}{" "}<b>{"❤️".repeat(Math.max(0, hud.lives)) || "—"}</b>
         </span>
         <span className="stat">
-          최고 <b>{best ?? 0}</b>
+          {tr("최고")}{" "}<b>{best ?? 0}</b>
         </span>
       </div>
 
@@ -110,36 +111,36 @@ export default function Breakout() {
           width={W}
           height={H}
           className="arcade-canvas"
-          aria-label="벽돌깨기 화면"
+          aria-label={tr("벽돌깨기 화면")}
         />
         {hud.status !== "play" && (
           <div className="overlay">
             {hud.status === "ready" && (
               <>
-                <h2>준비!</h2>
-                <p className="muted">마우스·터치로 패들을 움직이고, 화면을 누르거나 스페이스바로 공을 발사하세요.</p>
+                <h2>{tr("준비!")}</h2>
+                <p className="muted">{tr("마우스·터치로 패들을 움직이고, 화면을 누르거나 스페이스바로 공을 발사하세요.")}</p>
               </>
             )}
             {hud.status === "clear" && (
               <>
-                <h2>🎉 레벨 {hud.level} 클리어!</h2>
-                <p className="muted">화면을 누르거나 스페이스바를 눌러 다음 레벨로!</p>
+                <h2>{tr("🎉 레벨 {0} 클리어!", hud.level)}</h2>
+                <p className="muted">{tr("화면을 누르거나 스페이스바를 눌러 다음 레벨로!")}</p>
               </>
             )}
             {hud.status === "over" && (
               <>
-                <h2>게임 오버</h2>
+                <h2>{tr("게임 오버")}</h2>
                 <p className="muted">
-                  점수 {hud.score} · 레벨 {hud.level}
+                  {tr("점수 {0} · 레벨 {1}", hud.score, hud.level)}
                 </p>
-                <p className="muted">화면을 누르거나 스페이스바를 눌러 다시 시작!</p>
+                <p className="muted">{tr("화면을 누르거나 스페이스바를 눌러 다시 시작!")}</p>
               </>
             )}
           </div>
         )}
       </div>
       <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-        조작: 마우스/터치로 이동 · 방향키 ← → · 스페이스바 발사. 패들 가장자리로 받으면 공이 비스듬히 날아가요.
+        {tr("조작: 마우스/터치로 이동 · 방향키 ← → · 스페이스바 발사. 패들 가장자리로 받으면 공이 비스듬히 날아가요.")}
       </p>
     </div>
   );

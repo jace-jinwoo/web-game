@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
@@ -49,7 +50,7 @@ export default function Sachunsung({ slug, name }: { slug: string; name: string 
   useEffect(() => {
     if (g && state === "play" && left <= 0) setState("lose");
   }, [left, g, state]);
-  if (!g) return <div className="game-loading">그림 놓는 중…</div>;
+  if (!g) return <div className="game-loading">{tr("그림 놓는 중…")}</div>;
 
   const remain = g.t.filter(Boolean).length;
   const tap = (i: number) => {
@@ -78,7 +79,7 @@ export default function Sachunsung({ slug, name }: { slug: string; name: string 
       setState("win");
     } else if (!findPair(n)) {
       n = shuffleSachun(n);
-      setMsg("이을 수 있는 짝이 없어 자동으로 섞었어요");
+      setMsg(tr("이을 수 있는 짝이 없어 자동으로 섞었어요"));
     } else setMsg("");
     setG(n);
   };
@@ -94,13 +95,13 @@ export default function Sachunsung({ slug, name }: { slug: string; name: string 
   return (
     <div className="stack">
       <LevelTabs value={level} onChange={(k) => { setLevel(k); reset(k); }} />
-      <Stats items={[["⏱️", `${left}초`], ["남은 그림", remain], ["최고", best ?? "-"]]} />
-      <p className="muted small" role="status" style={{ margin: 0 }}>{msg || "같은 그림 두 장을 눌러요. 두 번까지 꺾인 선으로 이을 수 있어야 사라져요."}</p>
+      <Stats items={[["⏱️", tr("{0}초", left)], [tr("남은 그림"), remain], [tr("최고"), best ?? "-"]]} />
+      <p className="muted small" role="status" style={{ margin: 0 }}>{msg || tr("같은 그림 두 장을 눌러요. 두 번까지 꺾인 선으로 이을 수 있어야 사라져요.")}</p>
       <div style={{ position: "relative", maxWidth: 460, width: "100%", margin: "0 auto" }}>
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${g.w}, 1fr)` }}>
           {g.t.map((v, i) =>
             v ? (
-              <button key={i} type="button" onClick={() => tap(i)} aria-label={`${PIC[v]} 그림`} aria-pressed={sel === i} style={{ aspectRatio: "1", padding: 0, border: "1px solid #b99b6b", borderBottomWidth: 4, borderRadius: 6, background: sel === i ? "#ffd54f" : hint.includes(i) ? "#a5d6a7" : "#fff8e7", fontSize: "clamp(16px,5.6vw,30px)", lineHeight: 1, cursor: "pointer" }}>
+              <button key={i} type="button" onClick={() => tap(i)} aria-label={tr("{0} 그림", PIC[v])} aria-pressed={sel === i} style={{ aspectRatio: "1", padding: 0, border: "1px solid #b99b6b", borderBottomWidth: 4, borderRadius: 6, background: sel === i ? "#ffd54f" : hint.includes(i) ? "#a5d6a7" : "#fff8e7", fontSize: "clamp(16px,5.6vw,30px)", lineHeight: 1, cursor: "pointer" }}>
                 {PIC[v]}
               </button>
             ) : (
@@ -116,13 +117,13 @@ export default function Sachunsung({ slug, name }: { slug: string; name: string 
       </div>
       {state === "play" ? (
         <div className="row" style={{ justifyContent: "center" }}>
-          <button type="button" className="btn small" onClick={giveHint}>💡 힌트 (-10초)</button>
-          <button type="button" className="btn small" onClick={() => { setG(shuffleSachun(g)); setSel(null); setHint([]); setLeft((l) => Math.max(1, l - 10)); sfx("flip"); }}>🔀 섞기 (-10초)</button>
-          <button type="button" className="btn small" onClick={() => reset()}>새 판</button>
+          <button type="button" className="btn small" onClick={giveHint}>{tr("💡 힌트 (-10초)")}</button>
+          <button type="button" className="btn small" onClick={() => { setG(shuffleSachun(g)); setSel(null); setHint([]); setLeft((l) => Math.max(1, l - 10)); sfx("flip"); }}>{tr("🔀 섞기 (-10초)")}</button>
+          <button type="button" className="btn small" onClick={() => reset()}>{tr("새 판")}</button>
         </div>
       ) : (
-        <Result title={state === "win" ? "🎉 모두 없앴어요!" : "😢 시간이 다 됐어요"} onRetry={() => reset()} share={state === "win" ? { text: `${name} ${score.toLocaleString()}점!`, path: `/${slug}` } : undefined}>
-          <p style={{ margin: 0 }}>{state === "win" ? `${score.toLocaleString()}점 (남은 시간 ${left}초)` : `${remain}장 남았어요`}</p>
+        <Result title={state === "win" ? tr("🎉 모두 없앴어요!") : tr("😢 시간이 다 됐어요")} onRetry={() => reset()} share={state === "win" ? { text: tr("{0} {1}점!", name, score.toLocaleString()), path: `/${slug}` } : undefined}>
+          <p style={{ margin: 0 }}>{state === "win" ? tr("{0}점 (남은 시간 {1}초)", score.toLocaleString(), left) : tr("{0}장 남았어요", remain)}</p>
         </Result>
       )}
     </div>

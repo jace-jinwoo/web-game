@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useState } from "react";
 import Result from "../play/Result";
 import { C4H, C4W, c4Best, c4Drop, c4Winner } from "./ai";
@@ -52,14 +53,14 @@ export default function Connect4({ slug, name }: { slug: string; name: string })
   return (
     <div className="stack">
       <LevelTabs value={level} onChange={(k) => { setLevel(k); reset(); }} />
-      <Stats items={[["승", wld[0]], ["무", wld[1]], ["패", wld[2]]]} />
-      <p className="muted" role="status" style={{ margin: 0 }}>{w ? "" : turn === 1 ? "내 차례 🔴 — 넣을 줄을 누르세요" : "컴퓨터 생각 중… 🟡"}</p>
+      <Stats items={[[tr("승"), wld[0]], [tr("무"), wld[1]], [tr("패"), wld[2]]]} />
+      <p className="muted" role="status" style={{ margin: 0 }}>{w ? "" : turn === 1 ? tr("내 차례 🔴 — 넣을 줄을 누르세요") : tr("컴퓨터 생각 중… 🟡")}</p>
       <div className="board-grid" style={{ gridTemplateColumns: `repeat(${C4W}, 1fr)`, maxWidth: 440, background: "#1e4fd8", padding: 8, borderRadius: 14 }}>
         {b.map((v, i) => (
-          <button key={i} type="button" className="cell-btn" onClick={() => drop(i % C4W)} disabled={!!w || turn !== 1} aria-label={`${(i % C4W) + 1}번째 줄에 넣기`} style={{ borderRadius: "50%", background: v === 1 ? "#ef4444" : v === 2 ? "#facc15" : "#0b1a4a", border: i === last ? "3px solid #fff" : "none" }} />
+          <button key={i} type="button" className="cell-btn" onClick={() => drop(i % C4W)} disabled={!!w || turn !== 1} aria-label={tr("{0}번째 줄에 넣기", (i % C4W) + 1)} style={{ borderRadius: "50%", background: v === 1 ? "#ef4444" : v === 2 ? "#facc15" : "#0b1a4a", border: i === last ? "3px solid #fff" : "none" }} />
         ))}
       </div>
-      {w !== 0 && <Result title={w === 1 ? "🎉 승리!" : w === -1 ? "🤝 무승부" : "😢 패배"} onRetry={reset} share={{ text: `${name} 전적 ${wld[0]}승 ${wld[1]}무 ${wld[2]}패`, path: `/${slug}` }} />}
+      {w !== 0 && <Result title={w === 1 ? tr("🎉 승리!") : w === -1 ? tr("🤝 무승부") : tr("😢 패배")} onRetry={reset} share={{ text: tr("{0} 전적 {1}승 {2}무 {3}패", name, wld[0], wld[1], wld[2]), path: `/${slug}` }} />}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { SCROLL_KEYS, gameKeyOk, onButton } from "../../lib/utils";
@@ -142,14 +143,13 @@ export default function BlockStack() {
       <div className="panel stack stage-bar">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <div>
-            <strong style={{ fontSize: 20 }}>스테이지 #{hud.stage}</strong>
+            <strong style={{ fontSize: 20 }}>{tr("스테이지 #{0}", hud.stage)}</strong>
             <span className="muted">
-              {" "}
-              · {hud.theme} · 장애물 {hud.garbage}줄 · 시작 Lv.{hud.startLevel}
+              {" "}{tr("· {0} · 장애물 {1}줄 · 시작 Lv.{2}", tr(hud.theme), hud.garbage, hud.startLevel)}
             </span>
           </div>
           <button className="btn small" onClick={() => eng()?.loadStage(randomStage())}>
-            🎲 다른 스테이지
+            {tr("🎲 다른 스테이지")}
           </button>
         </div>
         <form className="row" onSubmit={goStage}>
@@ -161,14 +161,14 @@ export default function BlockStack() {
             max={STAGE_COUNT}
             value={stageInput}
             onChange={(e) => setStageInput(e.target.value)}
-            placeholder={`번호 입력 (1~${STAGE_COUNT})`}
-            aria-label="스테이지 번호"
+            placeholder={tr("번호 입력 (1~{0})", STAGE_COUNT)}
+            aria-label={tr("스테이지 번호")}
           />
           <button className="btn small" type="submit">
-            이동
+            {tr("이동")}
           </button>
           <span className="muted" style={{ fontSize: 13 }}>
-            같은 번호는 항상 같은 판이에요.
+            {tr("같은 번호는 항상 같은 판이에요.")}
           </span>
         </form>
       </div>
@@ -178,30 +178,30 @@ export default function BlockStack() {
           <canvas ref={boardRef} width={COLS * CELL} height={ROWS * CELL} />
           {hud.status === "idle" && (
             <div className="overlay">
-              <h2>준비되셨나요?</h2>
+              <h2>{tr("준비되셨나요?")}</h2>
               <button className="btn primary" onClick={() => eng()?.start()}>
-                게임 시작
+                {tr("게임 시작")}
               </button>
-              <span className="muted">Enter 키로도 시작할 수 있어요</span>
+              <span className="muted">{tr("Enter 키로도 시작할 수 있어요")}</span>
             </div>
           )}
           {hud.status === "paused" && (
             <div className="overlay">
-              <h2>일시정지</h2>
+              <h2>{tr("일시정지")}</h2>
               <button className="btn primary" onClick={() => eng()?.togglePause()}>
-                계속하기
+                {tr("계속하기")}
               </button>
             </div>
           )}
           {hud.status === "over" && (
             <div className="overlay">
-              <h2>게임 오버</h2>
-              <div>점수 {hud.score.toLocaleString()}점</div>
+              <h2>{tr("게임 오버")}</h2>
+              <div>{tr("점수 {0}점", hud.score.toLocaleString())}</div>
               <button className="btn primary" onClick={() => eng()?.start()}>
-                같은 스테이지 다시
+                {tr("같은 스테이지 다시")}
               </button>
               <button className="btn" onClick={() => eng()?.loadStage(randomStage())}>
-                다른 스테이지
+                {tr("다른 스테이지")}
               </button>
             </div>
           )}
@@ -210,26 +210,26 @@ export default function BlockStack() {
         <aside className="side">
           <div className="panel next-box">
             <div className="muted" style={{ marginBottom: 8 }}>
-              다음 블록
+              {tr("다음 블록")}
             </div>
             <canvas ref={nextRef} width={NEXT_SIZE} height={NEXT_SIZE} />
           </div>
           <div className="panel stack" style={{ gap: 6 }}>
             <div>
-              <span className="muted">점수</span>
+              <span className="muted">{tr("점수")}</span>
               <div style={{ fontSize: 26, fontWeight: 800 }}>{hud.score.toLocaleString()}</div>
             </div>
             <div className="row" style={{ gap: 18 }}>
               <div>
-                <span className="muted">레벨</span>
+                <span className="muted">{tr("레벨")}</span>
                 <div style={{ fontWeight: 800 }}>{hud.level}</div>
               </div>
               <div>
-                <span className="muted">줄</span>
+                <span className="muted">{tr("줄")}</span>
                 <div style={{ fontWeight: 800 }}>{hud.lines}</div>
               </div>
               <div>
-                <span className="muted">최고</span>
+                <span className="muted">{tr("최고")}</span>
                 <div style={{ fontWeight: 800 }}>{best.toLocaleString()}</div>
               </div>
             </div>
@@ -239,28 +239,28 @@ export default function BlockStack() {
             onClick={() => eng()?.togglePause()}
             disabled={hud.status !== "playing" && hud.status !== "paused"}
           >
-            {hud.status === "paused" ? "계속하기" : "일시정지 (P)"}
+            {hud.status === "paused" ? tr("계속하기") : tr("일시정지 (P)")}
           </button>
           <div className="muted" style={{ fontSize: 13 }}>
-            ← → 이동 · ↑ 회전 · ↓ 천천히 · Space 한 번에
+            {tr("← → 이동 · ↑ 회전 · ↓ 천천히 · Space 한 번에")}
           </div>
         </aside>
       </div>
 
-      <div className="pad" aria-label="터치 컨트롤">
-        <button onClick={() => eng()?.move(-1)} aria-label="왼쪽">
+      <div className="pad" aria-label={tr("터치 컨트롤")}>
+        <button onClick={() => eng()?.move(-1)} aria-label={tr("왼쪽")}>
           ◀
         </button>
-        <button onClick={() => eng()?.rotate()} aria-label="회전">
+        <button onClick={() => eng()?.rotate()} aria-label={tr("회전")}>
           ⟳
         </button>
-        <button onClick={() => eng()?.move(1)} aria-label="오른쪽">
+        <button onClick={() => eng()?.move(1)} aria-label={tr("오른쪽")}>
           ▶
         </button>
-        <button onClick={() => eng()?.softDrop()} aria-label="아래로">
+        <button onClick={() => eng()?.softDrop()} aria-label={tr("아래로")}>
           ▼
         </button>
-        <button onClick={() => eng()?.hardDrop()} aria-label="바닥까지">
+        <button onClick={() => eng()?.hardDrop()} aria-label={tr("바닥까지")}>
           ⤓
         </button>
       </div>

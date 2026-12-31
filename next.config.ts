@@ -7,6 +7,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   output: "export",
+  // 언어마다 <html lang> 이 달라 최상위 레이아웃이 셋이라, 404 화면은 따로 만들어요
+  experimental: { globalNotFound: true },
   images: { unoptimized: true },
 };
 

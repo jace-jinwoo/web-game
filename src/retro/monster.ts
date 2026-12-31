@@ -1,3 +1,5 @@
+import { tr } from "../../lib/tr";
+
 /** 몬스터 키우기 규칙 (저장·시간 흐름·진화·대결). 캐릭터는 모두 이 사이트에서 만든 이름이에요. */
 export type Line = "fire" | "leaf" | "bolt";
 export type Pet = {
@@ -64,17 +66,17 @@ export type Act = "feed" | "snack" | "play" | "wash" | "sleep" | "heal" | "warm"
 export function doAct(p: Pet, a: Act): { p: Pet; msg: string; ok: boolean } {
   const no = (msg: string) => ({ p, msg, ok: false });
   const yes = (d: Partial<Pet>, line: Line, exp: number, msg: string) => ({ p: grow({ ...p, ...d, care: { ...p.care, [line]: p.care[line] + 1 }, exp: p.exp + exp }), msg, ok: true });
-  if (a === "warm") return p.stage === 0 ? { p: grow({ ...p, exp: p.exp + 1.5 }), msg: "알을 따뜻하게 품어 줬어요. 안에서 꿈틀!", ok: true } : no("이미 알에서 나왔어요");
-  if (p.stage === 0) return no("먼저 알을 따뜻하게 품어 주세요");
-  if (a === "sleep") return { p: { ...p, sleeping: !p.sleeping }, msg: p.sleeping ? "일어났어요!" : "쿨쿨… 기운을 채우고 있어요", ok: true };
-  if (p.sleeping) return no("자고 있어요. 깨우고 나서 해 주세요");
-  if (a === "heal") return p.sick ? { p: { ...p, sick: false, joy: c(p.joy - 5), clean: Math.max(p.clean, 30), hunger: Math.max(p.hunger, 20) }, msg: "약을 먹고 다 나았어요", ok: true } : no("아프지 않아요");
-  if (p.sick) return no("아파서 할 수 없어요. 약을 먼저 주세요");
-  if (a === "feed") return p.hunger > 92 ? no("배가 불러요") : yes({ hunger: c(p.hunger + 28), clean: c(p.clean - 4) }, "bolt", 3, "냠냠! 배가 든든해요");
-  if (a === "snack") return p.hunger > 97 ? no("배가 불러요") : yes({ hunger: c(p.hunger + 7), joy: c(p.joy + 12), energy: c(p.energy - 2) }, "leaf", 1.5, "간식이다! 신나요");
-  if (a === "wash") return p.clean > 92 ? no("이미 반짝반짝해요") : yes({ clean: 100, joy: c(p.joy + 3) }, "leaf", 3, "뽀득뽀득 깨끗해졌어요");
-  if (p.energy < 10) return no("기운이 없어요. 재워 주세요");
-  return yes({ joy: c(p.joy + 18), energy: c(p.energy - 9), hunger: c(p.hunger - 5) }, "bolt", 4, "함께 놀았어요!");
+  if (a === "warm") return p.stage === 0 ? { p: grow({ ...p, exp: p.exp + 1.5 }), msg: tr("알을 따뜻하게 품어 줬어요. 안에서 꿈틀!"), ok: true } : no(tr("이미 알에서 나왔어요"));
+  if (p.stage === 0) return no(tr("먼저 알을 따뜻하게 품어 주세요"));
+  if (a === "sleep") return { p: { ...p, sleeping: !p.sleeping }, msg: p.sleeping ? tr("일어났어요!") : tr("쿨쿨… 기운을 채우고 있어요"), ok: true };
+  if (p.sleeping) return no(tr("자고 있어요. 깨우고 나서 해 주세요"));
+  if (a === "heal") return p.sick ? { p: { ...p, sick: false, joy: c(p.joy - 5), clean: Math.max(p.clean, 30), hunger: Math.max(p.hunger, 20) }, msg: tr("약을 먹고 다 나았어요"), ok: true } : no(tr("아프지 않아요"));
+  if (p.sick) return no(tr("아파서 할 수 없어요. 약을 먼저 주세요"));
+  if (a === "feed") return p.hunger > 92 ? no(tr("배가 불러요")) : yes({ hunger: c(p.hunger + 28), clean: c(p.clean - 4) }, "bolt", 3, tr("냠냠! 배가 든든해요"));
+  if (a === "snack") return p.hunger > 97 ? no(tr("배가 불러요")) : yes({ hunger: c(p.hunger + 7), joy: c(p.joy + 12), energy: c(p.energy - 2) }, "leaf", 1.5, tr("간식이다! 신나요"));
+  if (a === "wash") return p.clean > 92 ? no(tr("이미 반짝반짝해요")) : yes({ clean: 100, joy: c(p.joy + 3) }, "leaf", 3, tr("뽀득뽀득 깨끗해졌어요"));
+  if (p.energy < 10) return no(tr("기운이 없어요. 재워 주세요"));
+  return yes({ joy: c(p.joy + 18), energy: c(p.energy - 9), hunger: c(p.hunger - 5) }, "bolt", 4, tr("함께 놀았어요!"));
 }
 /** 훈련: 0~1 정확도에 따라 힘이 올라요 */
 export function train(p: Pet, acc: number): { p: Pet; gain: number } {
@@ -82,9 +84,9 @@ export function train(p: Pet, acc: number): { p: Pet; gain: number } {
   return { gain, p: grow({ ...p, power: p.power + gain, energy: c(p.energy - 12), hunger: c(p.hunger - 7), clean: c(p.clean - 6), exp: p.exp + 3 + gain, care: { ...p.care, fire: p.care.fire + 1.4 } }) };
 }
 export type Hand = 0 | 1 | 2; // 0 공격, 1 막기, 2 기술.  공격>기술, 기술>막기, 막기>공격
-export const HAND = ["👊 공격", "🛡️ 막기", "✨ 기술"];
+export const HAND = [tr("👊 공격"), tr("🛡️ 막기"), tr("✨ 기술")];
 export const beats = (a: Hand, b: Hand) => (a === 0 && b === 2) || (a === 2 && b === 1) || (a === 1 && b === 0);
-export const RIVALS = ["🐀 들쥐단", "🦇 동굴박쥐", "🐗 돌진멧돼지", "🦂 사막전갈", "🐊 늪악어", "🦅 폭풍매", "🐻 바위곰", "🦈 심해상어", "👹 붉은도깨비", "🐉 고대룡"];
+export const RIVALS = [tr("🐀 들쥐단"), tr("🦇 동굴박쥐"), tr("🐗 돌진멧돼지"), tr("🦂 사막전갈"), tr("🐊 늪악어"), tr("🦅 폭풍매"), tr("🐻 바위곰"), tr("🦈 심해상어"), tr("👹 붉은도깨비"), tr("🐉 고대룡")];
 export const rival = (wins: number) => ({ name: RIVALS[Math.min(RIVALS.length - 1, wins)] + (wins >= RIVALS.length ? ` +${wins - RIVALS.length + 1}` : ""), power: 4 + wins * 5 });
 export const petHp = (power: number) => 40 + power * 2;
 export function clash(me: Hand, foe: Hand, myPow: number, foePow: number, r = Math.random()): [number, number] {

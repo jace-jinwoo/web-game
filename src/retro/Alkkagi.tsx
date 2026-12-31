@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clamp, dist, text } from "../arcade/util";
@@ -24,15 +25,15 @@ export class AlkkagiGame implements ArcadeGame {
   pow = 0.7;
   keys = false;
   live = false;
-  banner = new Banner("1번째 상대");
+  banner = new Banner(tr("1번째 상대"));
   hud() {
-    return `${this.stage}번째 상대 · 내 돌 ${this.left(0)} : ${this.left(1)}`;
+    return tr("{0}번째 상대 · 내 돌 {1} : {2}", this.stage, this.left(0), this.left(1));
   }
   left(s: 0 | 1) {
     return this.st.filter((x) => x.side === s && !x.out).length;
   }
   result() {
-    return { title: this.stage > 1 ? `${this.stage - 1}명을 이겼어요!` : "😢 패배", win: this.stage > 3 };
+    return { title: this.stage > 1 ? tr("{0}명을 이겼어요!", this.stage - 1) : tr("😢 패배"), win: this.stage > 3 };
   }
   shoot(f: Flick) {
     const s = this.st[f.i];
@@ -59,7 +60,7 @@ export class AlkkagiGame implements ArcadeGame {
         this.stage++;
         this.st = setup(5);
         this.turn = 0;
-        this.banner.show(`이겼어요! ${this.stage}번째 상대`, 1.8);
+        this.banner.show(tr("이겼어요! {0}번째 상대", this.stage), 1.8);
         this.sel = 0;
         sfx("win");
         return;
@@ -169,9 +170,9 @@ export class AlkkagiGame implements ArcadeGame {
     });
     if (this.banner.text) text(ctx, this.banner.text, S / 2, S / 2, 28, "#b71c1c", "center");
     ctx.restore();
-    text(ctx, this.live ? "" : this.turn === 0 ? "내 차례 — 검은 돌을 뒤로 당겼다 놓으세요" : "상대가 노리는 중…", this.width / 2, this.height - 26, 16, "#ffe0b2", "center");
+    text(ctx, this.live ? "" : this.turn === 0 ? tr("내 차례 — 검은 돌을 뒤로 당겼다 놓으세요") : tr("상대가 노리는 중…"), this.width / 2, this.height - 26, 16, "#ffe0b2", "center");
   }
 }
 export default function Alkkagi({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} create={() => new AlkkagiGame()} help="내 검은 돌을 손가락이나 마우스로 뒤로 당겼다 놓으면 튕겨 나가요. 상대 흰 돌을 모두 판 밖으로 떨어뜨리세요! (키보드: X 돌 고르기, ←→ 방향, ↑↓ 힘, 스페이스 발사)" />;
+  return <CanvasGame slug={slug} name={name} create={() => new AlkkagiGame()} help={tr("내 검은 돌을 손가락이나 마우스로 뒤로 당겼다 놓으면 튕겨 나가요. 상대 흰 돌을 모두 판 밖으로 떨어뜨리세요! (키보드: X 돌 고르기, ←→ 방향, ↑↓ 힘, 스페이스 발사)")} />;
 }

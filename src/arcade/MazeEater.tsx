@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { text } from "./util";
@@ -63,7 +64,7 @@ export class Maze implements ArcadeGame {
     this.reset(true);
   }
   hud() {
-    return `${"❤️".repeat(Math.max(0, this.lives))} · 레벨 ${this.level}${this.fright > 0 ? " · ⚡" : ""}`;
+    return tr("{0} · 레벨 {1}{2}", "❤️".repeat(Math.max(0, this.lives)), this.level, this.fright > 0 ? " · ⚡" : "");
   }
   reset(full: boolean) {
     if (full) {
@@ -249,5 +250,5 @@ export class Maze implements ArcadeGame {
   }
 }
 export default function MazeEaterGame({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} create={() => new Maze()} help="방향키·WASD나 스와이프로 미로를 돌며 먹이를 모두 먹으세요. 유령에 닿으면 목숨이 줄고, 큰 먹이를 먹으면 잠시 유령을 잡을 수 있어요!" />;
+  return <CanvasGame slug={slug} name={name} create={() => new Maze()} help={tr("방향키·WASD나 스와이프로 미로를 돌며 먹이를 모두 먹으세요. 유령에 닿으면 목숨이 줄고, 큰 먹이를 먹으면 잠시 유령을 잡을 수 있어요!")} />;
 }

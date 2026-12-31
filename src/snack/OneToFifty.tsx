@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useRef, useState } from "react";
 import { shuffle } from "../board/common";
 import { Ready, SnackResult, press, useRecord } from "./common";
@@ -41,10 +42,10 @@ export default function OneToFifty({ slug, name }: { slug: string; name: string 
     }
     setNext(next + 1);
   };
-  if (phase === "ready") return <Ready title="1 to 50" desc="1부터 50까지 순서대로 최대한 빨리 누르세요." onStart={start} best={best !== null ? best / 100 : null} unit="초" />;
+  if (phase === "ready") return <Ready title="1 to 50" desc={tr("1부터 50까지 순서대로 최대한 빨리 누르세요.")} onStart={start} best={best !== null ? best / 100 : null} unit={tr("초")} />;
   return (
     <div className="stack">
-      <p className="muted" style={{ margin: 0, textAlign: "center" }}>다음 숫자: <b style={{ fontSize: 22 }}>{Math.min(next, 50)}</b></p>
+      <p className="muted" style={{ margin: 0, textAlign: "center" }}>{tr("다음 숫자:")}{" "}<b style={{ fontSize: 22 }}>{Math.min(next, 50)}</b></p>
       <div className="board-grid" style={{ gridTemplateColumns: "repeat(5, 1fr)", maxWidth: 380 }}>
         {cells.map((v, i) => (
           <button key={i} type="button" className="cell-btn" {...press(() => void (v && tap(i)))} disabled={!v || phase !== "play"} style={{ visibility: v ? "visible" : "hidden", background: wrong === i ? "#ef5350" : v > 25 ? "rgba(66,165,245,.35)" : undefined }}>
@@ -52,7 +53,7 @@ export default function OneToFifty({ slug, name }: { slug: string; name: string 
           </button>
         ))}
       </div>
-      {phase === "over" && <SnackResult name={name} slug={slug} score={time} unit="초" best={best !== null ? best / 100 : null} isNew={isNew} onRetry={start} />}
+      {phase === "over" && <SnackResult name={name} slug={slug} score={time} unit={tr("초")} best={best !== null ? best / 100 : null} isNew={isNew} onRetry={start} />}
     </div>
   );
 }

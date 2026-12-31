@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clear, randInt, roundRect } from "./util";
@@ -21,7 +22,7 @@ export class Snake implements ArcadeGame {
   step = 0.13;
   eaten = 0;
   hud() {
-    return `길이 ${this.body.length}`;
+    return tr("길이 {0}", this.body.length);
   }
   turn(d: P) {
     const last = this.queue[this.queue.length - 1] ?? this.dir;
@@ -90,5 +91,5 @@ export class Snake implements ArcadeGame {
 }
 
 export default function SnakeGame({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} create={() => new Snake()} help="방향키·WASD 또는 화면을 밀어(스와이프) 뱀을 움직여요. 먹이를 먹으면 길어지고, 벽이나 몸에 부딪히면 끝!" />;
+  return <CanvasGame slug={slug} name={name} create={() => new Snake()} help={tr("방향키·WASD 또는 화면을 밀어(스와이프) 뱀을 움직여요. 먹이를 먹으면 길어지고, 벽이나 몸에 부딪히면 끝!")} />;
 }

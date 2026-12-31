@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useBest } from "../../lib/useBest";
 import { gameKeyOk, onButton } from "../../lib/utils";
@@ -50,20 +51,20 @@ export function Ready({ title, desc, onStart, best, unit }: { title: string; des
     <div className="panel stack" style={{ textAlign: "center", alignItems: "center" }}>
       <h2 style={{ margin: 0 }}>{title}</h2>
       <p style={{ margin: 0 }}>{desc}</p>
-      {best !== null && <p className="muted" style={{ margin: 0 }}>내 최고 기록: {best.toLocaleString()}{unit}</p>}
-      <button type="button" className="btn primary" onClick={onStart} autoFocus>시작 (Enter)</button>
+      {best !== null && <p className="muted" style={{ margin: 0 }}>{tr("내 최고 기록: {0}{1}", best.toLocaleString(), unit)}</p>}
+      <button type="button" className="btn primary" onClick={onStart} autoFocus>{tr("시작 (Enter)")}</button>
     </div>
   );
 }
 
 export function SnackResult({ name, slug, score, unit, best, isNew, onRetry, title }: { name: string; slug: string; score: number; unit: string; best: number | null; isNew: boolean; onRetry: () => void; title?: string }) {
   return (
-    <Result title={title ?? (isNew ? "🏆 새 최고 기록!" : "⏱️ 끝!")} onRetry={onRetry} share={{ text: `${name} ${score.toLocaleString()}${unit}!`, path: `/${slug}` }}>
+    <Result title={title ?? (isNew ? tr("🏆 새 최고 기록!") : tr("⏱️ 끝!"))} onRetry={onRetry} share={{ text: `${name} ${score.toLocaleString()}${unit}!`, path: `/${slug}` }}>
       <p className="big-num" style={{ margin: 0 }}>
         {score.toLocaleString()}
         <small style={{ fontSize: 18 }}>{unit}</small>
       </p>
-      {best !== null && <p className="muted" style={{ margin: 0 }}>최고 {best.toLocaleString()}{unit}</p>}
+      {best !== null && <p className="muted" style={{ margin: 0 }}>{tr("최고 {0}{1}", best.toLocaleString(), unit)}</p>}
     </Result>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useState } from "react";
 import { Ready, SnackResult, useRecord } from "./common";
 import { sfx } from "../play/sound";
@@ -48,10 +49,10 @@ export default function NumberMemory({ slug, name }: { slug: string; name: strin
       save(len - 1);
     }
   };
-  if (phase === "ready") return <Ready title="숫자 기억력" desc="잠깐 보이는 숫자를 기억했다가 입력하세요. 맞히면 한 자리씩 늘어나요. 보통 사람은 7자리 안팎이에요." onStart={start} best={best} unit="자리" />;
+  if (phase === "ready") return <Ready title={tr("숫자 기억력")} desc={tr("잠깐 보이는 숫자를 기억했다가 입력하세요. 맞히면 한 자리씩 늘어나요. 보통 사람은 7자리 안팎이에요.")} onStart={start} best={best} unit={tr("자리")} />;
   return (
     <div className="stack" style={{ alignItems: "center" }}>
-      <p className="muted" style={{ margin: 0 }}>{len}자리</p>
+      <p className="muted" style={{ margin: 0 }}>{tr("{0}자리", len)}</p>
       {phase === "show" && (
         <>
           <div className="big-num" style={{ letterSpacing: 4, wordBreak: "break-all", textAlign: "center" }}>{num}</div>
@@ -60,14 +61,14 @@ export default function NumberMemory({ slug, name }: { slug: string; name: strin
       )}
       {phase === "input" && (
         <form className="stack" style={{ alignItems: "center" }} onSubmit={(e) => { e.preventDefault(); submit(); }}>
-          <input inputMode="numeric" autoFocus value={input} onChange={(e) => setInput(e.target.value.replace(/\D/g, ""))} aria-label="기억한 숫자" style={{ fontSize: 28, textAlign: "center", padding: 10, borderRadius: 12, width: "min(90vw, 320px)", letterSpacing: 3 }} />
-          <button className="btn primary" type="submit">확인</button>
+          <input inputMode="numeric" autoFocus value={input} onChange={(e) => setInput(e.target.value.replace(/\D/g, ""))} aria-label={tr("기억한 숫자")} style={{ fontSize: 28, textAlign: "center", padding: 10, borderRadius: 12, width: "min(90vw, 320px)", letterSpacing: 3 }} />
+          <button className="btn primary" type="submit">{tr("확인")}</button>
         </form>
       )}
       {phase === "over" && (
-        <SnackResult name={name} slug={slug} score={len - 1} unit="자리" best={best} isNew={isNew} onRetry={start} title="틀렸어요!" />
+        <SnackResult name={name} slug={slug} score={len - 1} unit={tr("자리")} best={best} isNew={isNew} onRetry={start} title={tr("틀렸어요!")} />
       )}
-      {phase === "over" && <p className="muted" style={{ margin: 0 }}>정답 {num} · 입력 {input || "(없음)"}</p>}
+      {phase === "over" && <p className="muted" style={{ margin: 0 }}>{tr("정답 {0} · 입력 {1}", num, input || tr("(없음)"))}</p>}
     </div>
   );
 }
