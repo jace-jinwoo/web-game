@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clamp, emoji, text } from "../arcade/util";
@@ -39,7 +40,7 @@ export class Racer implements ArcadeGame {
     return Math.sin(i / 34) * 900 + Math.sin(i / 81) * 1300;
   }
   hud() {
-    return `⏱️ ${Math.ceil(this.time)}초 · ${Math.round((this.speed / MAX) * 240)}km/h · 구간 ${this.cp}`;
+    return tr("⏱️ {0}초 · {1}km/h · 구간 {2}", Math.ceil(this.time), Math.round((this.speed / MAX) * 240), this.cp);
   }
   update(dt: number, inp: Input) {
     this.time -= dt;
@@ -192,7 +193,7 @@ export class Racer implements ArcadeGame {
     ctx.fillRect(mx - 40, my + 18, 16, 12);
     ctx.fillRect(mx + 24, my + 18, 16, 12);
     text(ctx, `${Math.ceil(this.time)}`, W / 2, 30, 34, this.time < 8 ? "#ff1744" : "#fff", "center");
-    if (this.gain > 0) text(ctx, "체크포인트! 시간 추가", W / 2, 70, 22, "#fff59d", "center");
+    if (this.gain > 0) text(ctx, tr("체크포인트! 시간 추가"), W / 2, 70, 22, "#fff59d", "center");
   }
 }
 export default function RoadRacer({ slug, name }: { slug: string; name: string }) {
@@ -202,8 +203,8 @@ export default function RoadRacer({ slug, name }: { slug: string; name: string }
       name={name}
       unit="m"
       create={() => new Racer()}
-      pad={[{ key: "left", label: "◀", aria: "왼쪽" }, { key: "right", label: "▶", aria: "오른쪽" }, { key: "action", label: "🛑", aria: "브레이크" }]}
-      help="속도는 저절로 올라가요. ← → 로 앞차를 피하고 굽은 길에서 도로를 벗어나지 마세요. ↓ 는 브레이크! 시간이 끝나기 전에 노란 체크포인트를 지나면 시간이 늘어나요."
+      pad={[{ key: "left", label: "◀", aria: tr("왼쪽") }, { key: "right", label: "▶", aria: tr("오른쪽") }, { key: "action", label: "🛑", aria: tr("브레이크") }]}
+      help={tr("속도는 저절로 올라가요. ← → 로 앞차를 피하고 굽은 길에서 도로를 벗어나지 마세요. ↓ 는 브레이크! 시간이 끝나기 전에 노란 체크포인트를 지나면 시간이 늘어나요.")}
     />
   );
 }

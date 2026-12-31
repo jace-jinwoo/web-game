@@ -1,15 +1,16 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import { Ready, SnackResult, press, useRecord, useTimed } from "./common";
 import { sfx } from "../play/sound";
 import { gameKeyOk } from "../../lib/utils";
 
 const C = [
-  ["빨강", "#e53935"],
-  ["파랑", "#1e88e5"],
-  ["초록", "#43a047"],
-  ["노랑", "#fdd835"],
+  [tr("빨강"), "#e53935"],
+  [tr("파랑"), "#1e88e5"],
+  [tr("초록"), "#43a047"],
+  [tr("노랑"), "#fdd835"],
 ] as const;
 const make = () => {
   const w = Math.floor(Math.random() * 4);
@@ -60,13 +61,13 @@ export default function Stroop({ slug, name }: { slug: string; name: string }) {
     setTimeout(() => setFlash(null), 120);
     setQ(make());
   };
-  if (t.phase === "ready") return <Ready title="색깔 낱말 (스트룹)" desc={<>글자의 <b>뜻</b>이 아니라 <b>글자 색</b>을 고르세요. 틀리면 2초 감점! (키보드 1~4)</>} onStart={start} best={best} unit="개" />;
+  if (t.phase === "ready") return <Ready title={tr("색깔 낱말 (스트룹)")} desc={<>{tr("글자의")}{" "}<b>{tr("뜻")}</b>{tr("이 아니라")}{" "}<b>{tr("글자 색")}</b>{tr("을 고르세요. 틀리면 2초 감점! (키보드 1~4)")}</>} onStart={start} best={best} unit={tr("개")} />;
   return (
     <div className="stack">
       <div className="stats">
         <span className="stat">⏱️ <b>{t.left.toFixed(1)}</b></span>
-        <span className="stat">정답 <b>{score}</b></span>
-        <span className="stat">오답 <b>{miss}</b></span>
+        <span className="stat">{tr("정답")}{" "}<b>{score}</b></span>
+        <span className="stat">{tr("오답")}{" "}<b>{miss}</b></span>
       </div>
       <div className="panel" style={{ textAlign: "center", fontSize: "clamp(48px,14vw,84px)", fontWeight: 900, color: C[q.c][1], background: flash === "ok" ? "rgba(56,211,159,.15)" : flash === "ng" ? "rgba(255,107,129,.2)" : undefined, textShadow: "0 0 1px #000" }} aria-live="polite">
         {C[q.w][0]}
@@ -78,7 +79,7 @@ export default function Stroop({ slug, name }: { slug: string; name: string }) {
           </button>
         ))}
       </div>
-      {t.phase === "over" && <SnackResult name={name} slug={slug} score={score} unit="개" best={best} isNew={isNew} onRetry={start} />}
+      {t.phase === "over" && <SnackResult name={name} slug={slug} score={score} unit={tr("개")} best={best} isNew={isNew} onRetry={start} />}
     </div>
   );
 }

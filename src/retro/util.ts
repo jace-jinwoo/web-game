@@ -1,3 +1,4 @@
+import { tr } from "../../lib/tr";
 import type { Input, PadKey } from "../play/CanvasGame";
 
 export type Dir4 = "up" | "down" | "left" | "right";
@@ -9,10 +10,10 @@ export const D4: Record<Dir4, [number, number]> = { up: [0, -1], down: [0, 1], l
 
 type Pad = { key: PadKey; label: string; aria: string }[];
 export const PAD4: Pad = [
-  { key: "up", label: "▲", aria: "위" },
-  { key: "left", label: "◀", aria: "왼쪽" },
-  { key: "down", label: "▼", aria: "아래" },
-  { key: "right", label: "▶", aria: "오른쪽" },
+  { key: "up", label: "▲", aria: tr("위") },
+  { key: "left", label: "◀", aria: tr("왼쪽") },
+  { key: "down", label: "▼", aria: tr("아래") },
+  { key: "right", label: "▶", aria: tr("오른쪽") },
 ];
 export const padWith = (label: string, aria: string, extra: Pad = []): Pad => [...PAD4, { key: "action", label, aria }, ...extra];
 

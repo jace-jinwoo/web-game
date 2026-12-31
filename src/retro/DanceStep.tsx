@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import { useState } from "react";
 import { mulberry32 } from "../../lib/rng";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
@@ -12,9 +13,9 @@ const COL = ["#ff5252", "#42a5f5", "#ffca28", "#66bb6a"];
 const ARROW = ["◀", "▼", "▲", "▶"];
 const HITY = 74;
 const SONGS: { name: string; mood: MoodName; seed: number }[] = [
-  { name: "네온 거리", mood: "rush", seed: 11 },
-  { name: "별빛 질주", mood: "arcade", seed: 29 },
-  { name: "솜사탕 행진", mood: "cute", seed: 47 },
+  { name: tr("네온 거리"), mood: "rush", seed: 11 },
+  { name: tr("별빛 질주"), mood: "arcade", seed: 29 },
+  { name: tr("솜사탕 행진"), mood: "cute", seed: 47 },
 ];
 const LOOPS = 3;
 export type Note = { t: number; lane: number; hit?: boolean; miss?: boolean };
@@ -63,12 +64,12 @@ export class Dance implements ArcadeGame {
     this.c = makeChart(song, level);
   }
   hud() {
-    return `♪ ${SONGS[this.song].name} · 콤보 ${this.combo}`;
+    return tr("♪ {0} · 콤보 {1}", SONGS[this.song].name, this.combo);
   }
   result() {
-    if (this.life <= 0) return { title: "😵 스텝이 꼬였어요", win: false };
+    if (this.life <= 0) return { title: tr("😵 스텝이 꼬였어요"), win: false };
     const p = this.perfect / this.c.notes.length;
-    return { title: `🎉 완주! ${p > 0.9 ? "S" : p > 0.7 ? "A" : p > 0.5 ? "B" : "C"} 등급`, win: true };
+    return { title: tr("🎉 완주! {0} 등급", p > 0.9 ? "S" : p > 0.7 ? "A" : p > 0.5 ? "B" : "C"), win: true };
   }
   say(s: string, c: string) {
     this.judge = { s, c, t: 0.5 };
@@ -76,7 +77,7 @@ export class Dance implements ArcadeGame {
   miss() {
     this.combo = 0;
     this.life = Math.max(0, this.life - (this.level === "easy" ? 4 : 5));
-    this.say("놓침", "#ff8a80");
+    this.say(tr("놓침"), "#ff8a80");
   }
   press(lane: number) {
     this.flash[lane] = 0.15;
@@ -97,10 +98,10 @@ export class Dance implements ArcadeGame {
     if (d < 0.055) {
       this.perfect++;
       this.score += 300 * mult;
-      this.say("완벽!", "#fff59d");
+      this.say(tr("완벽!"), "#fff59d");
     } else {
       this.score += 120 * mult;
-      this.say("좋아요", "#a5d6a7");
+      this.say(tr("좋아요"), "#a5d6a7");
     }
     drum("snare");
   }
@@ -174,7 +175,7 @@ export class Dance implements ArcadeGame {
     ctx.fillStyle = this.life > 30 ? "#69f0ae" : "#ff5252";
     ctx.fillRect(10, 8, ((W - 20) * this.life) / 100, 8);
     if (this.judge.t > 0) text(ctx, this.judge.s, W / 2, 250 - (0.5 - this.judge.t) * 20, 30, this.judge.c, "center");
-    if (this.combo > 3) text(ctx, `${this.combo} 콤보`, W / 2, 286, 20, "#fff", "center");
+    if (this.combo > 3) text(ctx, tr("{0} 콤보", this.combo), W / 2, 286, 20, "#fff", "center");
     if (this.t < 2) text(ctx, String(Math.ceil(2 - this.t)), W / 2, 200, 60, "#fff", "center");
   }
 }
@@ -184,7 +185,7 @@ export default function DanceStep({ slug, name }: { slug: string; name: string }
   return (
     <div className="stack">
       <LevelTabs value={level} onChange={setLevel} />
-      <div className="tabs" role="group" aria-label="노래 고르기" style={{ marginBottom: 0 }}>
+      <div className="tabs" role="group" aria-label={tr("노래 고르기")} style={{ marginBottom: 0 }}>
         {SONGS.map((s, i) => (
           <button key={s.name} type="button" className={`tab ${song === i ? "on" : ""}`} aria-pressed={song === i} onClick={() => setSong(i)}>
             ♪ {s.name}
@@ -197,8 +198,8 @@ export default function DanceStep({ slug, name }: { slug: string; name: string }
         recordKey={`${slug}:${level}`}
         name={name}
         create={() => new Dance(song, level)}
-        pad={[{ key: "left", label: "◀", aria: "왼쪽" }, { key: "down", label: "▼", aria: "아래" }, { key: "up", label: "▲", aria: "위" }, { key: "right", label: "▶", aria: "오른쪽" }]}
-        help="올라오는 화살표가 맨 위 네모와 겹치는 순간 같은 방향키(← ↓ ↑ →)를 누르세요. 스마트폰은 화면의 네 줄을 직접 눌러도 돼요. 효과음을 켜야 음악이 들려요!"
+        pad={[{ key: "left", label: "◀", aria: tr("왼쪽") }, { key: "down", label: "▼", aria: tr("아래") }, { key: "up", label: "▲", aria: tr("위") }, { key: "right", label: "▶", aria: tr("오른쪽") }]}
+        help={tr("올라오는 화살표가 맨 위 네모와 겹치는 순간 같은 방향키(← ↓ ↑ →)를 누르세요. 스마트폰은 화면의 네 줄을 직접 눌러도 돼요. 효과음을 켜야 음악이 들려요!")}
       />
     </div>
   );

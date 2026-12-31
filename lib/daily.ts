@@ -1,3 +1,5 @@
+import { tr } from "./tr";
+
 /**
  * 재방문 기능(오늘의 퍼즐·연속 기록·내 기록 백업). 로그인 없이 이 기기의 브라우저에만 저장해요.
  */
@@ -103,7 +105,7 @@ export function exportRecords(): string {
 /** 백업 코드로 기록을 되돌려요. 성공하면 되돌린 항목 수를 돌려줘요. */
 export function importRecords(code: string): number {
   const json = JSON.parse(decodeURIComponent(escape(atob(code.trim())))) as { v: number; data: Record<string, string> };
-  if (json.v !== 1 || typeof json.data !== "object") throw new Error("형식이 맞지 않아요");
+  if (json.v !== 1 || typeof json.data !== "object") throw new Error(tr("형식이 맞지 않아요"));
   let n = 0;
   for (const [k, v] of Object.entries(json.data)) {
     if (!k.startsWith("minigames:") || typeof v !== "string") continue;

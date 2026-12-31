@@ -1,17 +1,18 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import type { ReactNode } from "react";
 
 export const LEVELS = [
-  { key: "easy", label: "쉬움" },
-  { key: "normal", label: "보통" },
-  { key: "hard", label: "어려움" },
+  { key: "easy", label: tr("쉬움") },
+  { key: "normal", label: tr("보통") },
+  { key: "hard", label: tr("어려움") },
 ] as const;
 export type LevelKey = (typeof LEVELS)[number]["key"];
 
 export function LevelTabs({ value, onChange, labels = LEVELS }: { value: string; onChange: (k: LevelKey) => void; labels?: readonly { key: LevelKey; label: string }[] }) {
   return (
-    <div className="tabs" role="group" aria-label="난이도">
+    <div className="tabs" role="group" aria-label={tr("난이도")}>
       {labels.map((l) => (
         <button key={l.key} type="button" className={`tab ${value === l.key ? "on" : ""}`} aria-pressed={value === l.key} onClick={() => onChange(l.key)}>
           {l.label}

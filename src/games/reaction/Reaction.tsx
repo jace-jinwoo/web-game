@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import ShareButton from "../../../components/ShareButton";
 import { useBest } from "../../../lib/useBest";
@@ -13,11 +14,11 @@ const ROUNDS = 5;
 const BEST_KEY = "minigames:reaction:best";
 
 function grade(ms: number): string {
-  if (ms < 200) return "⚡ 번개! 프로게이머급";
-  if (ms < 250) return "🐆 치타처럼 빨라요";
-  if (ms < 300) return "🐇 토끼 정도예요";
-  if (ms < 400) return "🚶 평범한 편이에요";
-  return "🐢 거북이… 졸리진 않으세요?";
+  if (ms < 200) return tr("⚡ 번개! 프로게이머급");
+  if (ms < 250) return tr("🐆 치타처럼 빨라요");
+  if (ms < 300) return tr("🐇 토끼 정도예요");
+  if (ms < 400) return tr("🚶 평범한 편이에요");
+  return tr("🐢 거북이… 졸리진 않으세요?");
 }
 
 export default function Reaction() {
@@ -75,23 +76,23 @@ export default function Reaction() {
   const avg = times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0;
 
   const label: Record<Phase, { big: string; small: string }> = {
-    idle: { big: "시작하려면 누르세요", small: `초록색으로 바뀌는 순간 최대한 빨리 누르세요. (${ROUNDS}번 측정)` },
-    wait: { big: "기다리세요…", small: "초록색이 되기 전에 누르면 실패예요" },
-    go: { big: "지금!", small: "" },
-    early: { big: "너무 일찍 눌렀어요 😅", small: "다시 누르면 같은 라운드를 이어서 해요" },
-    fast: { big: "너무 빨라요 ⚡", small: `${MIN_HUMAN_MS}ms 미만은 신호를 보기 전에 누른 것으로 보고 기록하지 않아요. 다시 누르면 이어서 해요` },
-    result: { big: `${last} ms`, small: `${times.length}/${ROUNDS} 완료 · 눌러서 다음 측정` },
-    done: { big: `평균 ${avg} ms`, small: "" },
+    idle: { big: tr("시작하려면 누르세요"), small: tr("초록색으로 바뀌는 순간 최대한 빨리 누르세요. ({0}번 측정)", ROUNDS) },
+    wait: { big: tr("기다리세요…"), small: tr("초록색이 되기 전에 누르면 실패예요") },
+    go: { big: tr("지금!"), small: "" },
+    early: { big: tr("너무 일찍 눌렀어요 😅"), small: tr("다시 누르면 같은 라운드를 이어서 해요") },
+    fast: { big: tr("너무 빨라요 ⚡"), small: tr("{0}ms 미만은 신호를 보기 전에 누른 것으로 보고 기록하지 않아요. 다시 누르면 이어서 해요", MIN_HUMAN_MS) },
+    result: { big: `${last} ms`, small: tr("{0}/{1} 완료 · 눌러서 다음 측정", times.length, ROUNDS) },
+    done: { big: tr("평균 {0} ms", avg), small: "" },
   };
 
   return (
     <div className="stack">
       <div className="stats">
         <span className="stat">
-          측정 <b>{times.length}</b> / {ROUNDS}
+          {tr("측정")}{" "}<b>{times.length}</b> / {ROUNDS}
         </span>
         <span className="stat">
-          내 최고 기록 <b>{best === null ? "-" : `${best} ms`}</b>
+          {tr("내 최고 기록")}{" "}<b>{best === null ? "-" : `${best} ms`}</b>
         </span>
       </div>
 
@@ -118,7 +119,7 @@ export default function Reaction() {
         <div className="chips">
           {times.map((t, i) => (
             <span key={i} className="chip">
-              {i + 1}회 · {t}ms
+              {tr("{0}회 · {1}ms", i + 1, t)}
             </span>
           ))}
         </div>
@@ -128,7 +129,7 @@ export default function Reaction() {
         <div className="result">
           <h2>{grade(avg)}</h2>
           <p className="muted">
-            평균 {avg}ms · 가장 빠른 기록 {Math.min(...times)}ms
+            {tr("평균 {0}ms · 가장 빠른 기록 {1}ms", avg, Math.min(...times))}
           </p>
           <div className="row" style={{ justifyContent: "center" }}>
             <button
@@ -138,9 +139,9 @@ export default function Reaction() {
                 setPhase("idle");
               }}
             >
-              다시 측정
+              {tr("다시 측정")}
             </button>
-            <ShareButton text={`내 반응속도는 평균 ${avg}ms! (가장 빠른 기록 ${Math.min(...times)}ms) 너도 재 볼래?`} path="/reaction" />
+            <ShareButton text={tr("내 반응속도는 평균 {0}ms! (가장 빠른 기록 {1}ms) 너도 재 볼래?", avg, Math.min(...times))} path="/reaction" />
           </div>
         </div>
       )}

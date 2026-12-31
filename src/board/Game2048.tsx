@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import { SCROLL_KEYS, gameKeyOk } from "../../lib/utils";
@@ -60,7 +61,7 @@ export default function Game2048({ slug, name }: { slug: string; name: string })
 
   return (
     <div className="stack">
-      <Stats items={[["점수", score.toLocaleString()], ["최고", (best ?? 0).toLocaleString()], ["최대 타일", Math.max(...g)]]} />
+      <Stats items={[[tr("점수"), score.toLocaleString()], [tr("최고"), (best ?? 0).toLocaleString()], [tr("최대 타일"), Math.max(...g)]]} />
       <div
         className="board-grid"
         style={{ gridTemplateColumns: "repeat(4, 1fr)", maxWidth: 400, background: "#bbada0", padding: 8, borderRadius: 12, gap: 8, touchAction: "none" }}
@@ -73,7 +74,7 @@ export default function Game2048({ slug, name }: { slug: string; name: string })
           if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
           move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : dy > 0 ? "D" : "U");
         }}
-        aria-label="2048 판 — 방향키나 밀기로 움직여요"
+        aria-label={tr("2048 판 — 방향키나 밀기로 움직여요")}
       >
         {g.map((v, i) => (
           <div key={i} className="cell-btn" style={{ background: v ? COLORS[v] ?? "#3c3a32" : "#cdc1b4", color: v > 4 ? "#fff" : "#776e65", border: "none", fontSize: v >= 1024 ? "clamp(16px,5vw,26px)" : "clamp(20px,6vw,34px)" }}>
@@ -83,14 +84,14 @@ export default function Game2048({ slug, name }: { slug: string; name: string })
       </div>
       <div className="row" style={{ justifyContent: "center" }}>
         {(["U", "L", "D", "R"] as const).map((d) => (
-          <button key={d} type="button" className="btn small" onClick={() => move(d)} aria-label={{ U: "위", L: "왼쪽", D: "아래", R: "오른쪽" }[d]}>
+          <button key={d} type="button" className="btn small" onClick={() => move(d)} aria-label={{ U: tr("위"), L: tr("왼쪽"), D: tr("아래"), R: tr("오른쪽") }[d]}>
             {{ U: "↑", L: "←", D: "↓", R: "→" }[d]}
           </button>
         ))}
       </div>
       {(over || (won && !keep)) && (
-        <Result title={over ? "더 움직일 수 없어요" : "🎉 2048 달성!"} onRetry={reset} share={{ text: `${name} ${score.toLocaleString()}점 (최대 ${Math.max(...g)})`, path: `/${slug}` }} extra={!over ? <button className="btn" type="button" onClick={() => setKeep(true)}>계속하기</button> : undefined}>
-          <p style={{ margin: 0 }}>{score.toLocaleString()}점</p>
+        <Result title={over ? tr("더 움직일 수 없어요") : tr("🎉 2048 달성!")} onRetry={reset} share={{ text: tr("{0} {1}점 (최대 {2})", name, score.toLocaleString(), Math.max(...g)), path: `/${slug}` }} extra={!over ? <button className="btn" type="button" onClick={() => setKeep(true)}>{tr("계속하기")}</button> : undefined}>
+          <p style={{ margin: 0 }}>{tr("{0}점", score.toLocaleString())}</p>
         </Result>
       )}
     </div>

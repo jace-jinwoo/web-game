@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useState } from "react";
 import Result from "../play/Result";
 import { dbBest, dbBoxLines, dbLines } from "./ai";
@@ -66,8 +67,8 @@ export default function DotsBoxes({ slug, name }: { slug: string; name: string }
   return (
     <div className="stack">
       <LevelTabs value={level} onChange={(k) => { setLevel(k); reset(SIZE[k]); }} labels={[{ key: "easy", label: "3×3" }, { key: "normal", label: "4×4" }, { key: "hard", label: "5×5" }]} />
-      <Stats items={[["나 🟦", me], ["컴퓨터 🟥", ai], ["전적", `${wld[0]}승 ${wld[1]}무 ${wld[2]}패`]]} />
-      <p className="muted" role="status" style={{ margin: 0 }}>{over ? "" : turn === 1 ? "내 차례 — 점 사이 선을 누르세요. 상자를 완성하면 한 번 더!" : "컴퓨터 차례…"}</p>
+      <Stats items={[[tr("나 🟦"), me], [tr("컴퓨터 🟥"), ai], [tr("전적"), tr("{0}승 {1}무 {2}패", wld[0], wld[1], wld[2])]]} />
+      <p className="muted" role="status" style={{ margin: 0 }}>{over ? "" : turn === 1 ? tr("내 차례 — 점 사이 선을 누르세요. 상자를 완성하면 한 번 더!") : tr("컴퓨터 차례…")}</p>
       <div style={{ position: "relative", width: "100%", maxWidth: 420, aspectRatio: "1", margin: "0 auto", padding: 14, boxSizing: "border-box" }}>
         <div style={{ position: "relative", width: "100%", height: "100%" }}>
           {boxes.map((v, k) => (
@@ -81,7 +82,7 @@ export default function DotsBoxes({ slug, name }: { slug: string; name: string }
               ? { left: `${c * cell}%`, top: `calc(${r * cell}% - 10px)`, width: `${cell}%`, height: 20 }
               : { left: `calc(${c * cell}% - 10px)`, top: `${r * cell}%`, width: 20, height: `${cell}%` };
             return (
-              <button key={i} type="button" aria-label={`${horiz ? "가로" : "세로"} 선`} disabled={!!v || turn !== 1 || over} onClick={() => play(i, 1)} style={{ position: "absolute", ...style, padding: 0, border: "none", background: "transparent", cursor: v ? "default" : "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <button key={i} type="button" aria-label={tr("{0} 선", horiz ? tr("가로") : tr("세로"))} disabled={!!v || turn !== 1 || over} onClick={() => play(i, 1)} style={{ position: "absolute", ...style, padding: 0, border: "none", background: "transparent", cursor: v ? "default" : "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <span style={{ display: "block", width: horiz ? "100%" : 6, height: horiz ? 6 : "100%", borderRadius: 3, background: v ? col(v) : "rgba(127,127,127,.25)" }} />
               </button>
             );
@@ -91,7 +92,7 @@ export default function DotsBoxes({ slug, name }: { slug: string; name: string }
           ))}
         </div>
       </div>
-      {over && <Result title={me > ai ? "🎉 승리!" : me === ai ? "🤝 무승부" : "😢 패배"} onRetry={() => reset()} share={{ text: `${name} ${me}:${ai}! 전적 ${wld[0]}승 ${wld[1]}무 ${wld[2]}패`, path: `/${slug}` }}><p style={{ margin: 0 }}>{me} : {ai}</p></Result>}
+      {over && <Result title={me > ai ? tr("🎉 승리!") : me === ai ? tr("🤝 무승부") : tr("😢 패배")} onRetry={() => reset()} share={{ text: tr("{0} {1}:{2}! 전적 {3}승 {4}무 {5}패", name, me, ai, wld[0], wld[1], wld[2]), path: `/${slug}` }}><p style={{ margin: 0 }}>{me} : {ai}</p></Result>}
     </div>
   );
 }

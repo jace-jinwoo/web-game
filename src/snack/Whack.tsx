@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import { Ready, SnackResult, press, useRecord, useTimed } from "./common";
 import { sfx } from "../play/sound";
@@ -54,21 +55,21 @@ export default function Whack({ slug, name }: { slug: string; name: string }) {
     setTimeout(() => setHit(null), 150);
     setHoles((hs) => hs.map((x, k) => (k === i ? null : x)));
   };
-  if (t.phase === "ready") return <Ready title="두더지 잡기" desc="30초 동안 튀어나오는 두더지를 잡으세요. 황금 두더지 +3, 폭탄 -3!" onStart={start} best={best} unit="점" />;
+  if (t.phase === "ready") return <Ready title={tr("두더지 잡기")} desc={tr("30초 동안 튀어나오는 두더지를 잡으세요. 황금 두더지 +3, 폭탄 -3!")} onStart={start} best={best} unit={tr("점")} />;
   return (
     <div className="stack">
       <div className="stats">
         <span className="stat">⏱️ <b>{t.left.toFixed(1)}</b></span>
-        <span className="stat">점수 <b>{score}</b></span>
+        <span className="stat">{tr("점수")}{" "}<b>{score}</b></span>
       </div>
       <div className="board-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)", maxWidth: 360, gap: 10 }}>
         {holes.map((h, i) => (
-          <button key={i} type="button" className="cell-btn" {...press(() => whack(i))} aria-label={`${i + 1}번 구멍`} style={{ borderRadius: "50%", background: hit === i ? "#ffcc80" : "#6d4c41", fontSize: "clamp(30px,10vw,52px)", border: "none" }}>
+          <button key={i} type="button" className="cell-btn" {...press(() => whack(i))} aria-label={tr("{0}번 구멍", i + 1)} style={{ borderRadius: "50%", background: hit === i ? "#ffcc80" : "#6d4c41", fontSize: "clamp(30px,10vw,52px)", border: "none" }}>
             {h ? (h.kind === "gold" ? "🌟" : h.kind === "bomb" ? "💣" : "🐹") : ""}
           </button>
         ))}
       </div>
-      {t.phase === "over" && <SnackResult name={name} slug={slug} score={score} unit="점" best={best} isNew={isNew} onRetry={start} />}
+      {t.phase === "over" && <SnackResult name={name} slug={slug} score={score} unit={tr("점")} best={best} isNew={isNew} onRetry={start} />}
     </div>
   );
 }

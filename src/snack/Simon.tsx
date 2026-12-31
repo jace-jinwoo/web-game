@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import { Ready, SnackResult, press, useRecord } from "./common";
 import { note, sfx } from "../play/sound";
@@ -63,16 +64,16 @@ export default function Simon({ slug, name }: { slug: string; name: string }) {
       setPhase("wait");
     } else setStep(step + 1);
   };
-  if (phase === "ready") return <Ready title="색깔 순서 기억" desc="불이 켜지는 순서를 기억했다가 똑같이 누르세요. 한 단계마다 하나씩 늘어나요." onStart={start} best={best} unit="단계" />;
+  if (phase === "ready") return <Ready title={tr("색깔 순서 기억")} desc={tr("불이 켜지는 순서를 기억했다가 똑같이 누르세요. 한 단계마다 하나씩 늘어나요.")} onStart={start} best={best} unit={tr("단계")} />;
   return (
     <div className="stack">
-      <p className="muted" role="status" style={{ margin: 0, textAlign: "center" }}>{phase === "input" ? `따라 누르세요 (${step}/${seq.length})` : phase === "over" ? "" : `잘 보세요… ${seq.length}단계`}</p>
+      <p className="muted" role="status" style={{ margin: 0, textAlign: "center" }}>{phase === "input" ? tr("따라 누르세요 ({0}/{1})", step, seq.length) : phase === "over" ? "" : tr("잘 보세요… {0}단계", seq.length)}</p>
       <div className="board-grid" style={{ gridTemplateColumns: "1fr 1fr", maxWidth: 320, gap: 12 }}>
         {PADS.map((c, i) => (
-          <button key={i} type="button" className="cell-btn" {...press(() => tapPad(i))} aria-label={`${i + 1}번 색`} style={{ background: c, opacity: lit === i ? 1 : 0.35, border: "none", borderRadius: 20, boxShadow: lit === i ? `0 0 24px ${c}` : "none" }} />
+          <button key={i} type="button" className="cell-btn" {...press(() => tapPad(i))} aria-label={tr("{0}번 색", i + 1)} style={{ background: c, opacity: lit === i ? 1 : 0.35, border: "none", borderRadius: 20, boxShadow: lit === i ? `0 0 24px ${c}` : "none" }} />
         ))}
       </div>
-      {phase === "over" && <SnackResult name={name} slug={slug} score={seq.length - 1} unit="단계" best={best} isNew={isNew} onRetry={start} />}
+      {phase === "over" && <SnackResult name={name} slug={slug} score={seq.length - 1} unit={tr("단계")} best={best} isNew={isNew} onRetry={start} />}
     </div>
   );
 }

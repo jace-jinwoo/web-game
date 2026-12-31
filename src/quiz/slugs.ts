@@ -17,3 +17,11 @@ export const QUIZ_TOPICS: Record<string, [string, string][]> = {
   "general-quiz": [["general-quiz", "종합"], ["food-quiz", "음식"], ["sports-quiz", "스포츠"], ["it-quiz", "컴퓨터·IT"]],
   "science-quiz": [["science-quiz", "종합"], ["animal-quiz", "동물"], ["space-quiz", "우주"], ["body-quiz", "우리 몸"]],
 };
+
+/** 영어·일본어에 없는 주제: 초성 힌트는 한글로만 풀 수 있어요 */
+export const topicsFor = (slug: string, lang: string) => {
+  const t = QUIZ_TOPICS[slug];
+  if (lang === "ko" || !t) return t;
+  const left = t.filter(([id]) => !id.startsWith("choseong") && !(id === "loanword"));
+  return left.length > 1 ? left : undefined;
+};

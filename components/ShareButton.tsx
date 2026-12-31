@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { gameLang, tr } from "../lib/tr";
+import { href } from "../lib/i18n/lang";
 
 const SITE = "https://minigame.jshowcase.com";
 
@@ -10,26 +12,26 @@ const SITE = "https://minigame.jshowcase.com";
  */
 export default function ShareButton({ text, path }: { text: string; path: string }) {
   const [msg, setMsg] = useState("");
-  const url = `${SITE}${path}`;
+  const url = `${SITE}${href(gameLang(), path)}`;
   const share = async () => {
     const full = `${text}\n${url}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "미니게임 놀이터", text, url });
+        await navigator.share({ title: tr("미니게임 놀이터"), text, url });
         return;
       }
       await navigator.clipboard.writeText(full);
-      setMsg("결과를 복사했어요. 친구에게 붙여 넣어 보세요!");
+      setMsg(tr("결과를 복사했어요. 친구에게 붙여 넣어 보세요!"));
     } catch (e) {
       if ((e as Error)?.name === "AbortError") return; // 사용자가 공유 창을 닫음
-      setMsg("복사할 수 없는 환경이에요. 주소창의 링크를 공유해 주세요.");
+      setMsg(tr("복사할 수 없는 환경이에요. 주소창의 링크를 공유해 주세요."));
     }
     window.setTimeout(() => setMsg(""), 3000);
   };
   return (
     <>
       <button className="btn" type="button" onClick={share}>
-        📤 결과 공유
+        {tr("📤 결과 공유")}
       </button>
       {msg && (
         <span className="muted" role="status" style={{ fontSize: 13, width: "100%", textAlign: "center" }}>

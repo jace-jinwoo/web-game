@@ -1,13 +1,16 @@
+import { tr } from "../../lib/tr";
+
 /** 장기 규칙과 컴퓨터. 칸 번호 = 줄*9+칸 (0번 줄이 상대 쪽 끝). 양수 = 나(초), 음수 = 컴퓨터(한) */
 export const K = 1, A = 2, E = 3, H = 4, R = 5, C = 6, P = 7;
-export const JNAME = ["", "궁", "사", "상", "마", "차", "포", "졸"];
+export const JKO = ["", "궁", "사", "상", "마", "차", "포", "졸"];
+export const JNAME = ["", tr("궁"), tr("사"), tr("상"), tr("마"), tr("차"), tr("포"), tr("졸")];
 export const POINT = [0, 0, 3, 3, 5, 13, 7, 2];
 const VAL = [0, 100000, 300, 310, 500, 1300, 720, 210];
 export const SETUPS = [
-  { key: "HEEH", label: "마상상마" },
-  { key: "EHHE", label: "상마마상" },
-  { key: "HEHE", label: "마상마상" },
-  { key: "EHEH", label: "상마상마" },
+  { key: "HEEH", label: tr("마상상마") },
+  { key: "EHHE", label: tr("상마마상") },
+  { key: "HEHE", label: tr("마상마상") },
+  { key: "EHEH", label: tr("상마상마") },
 ] as const;
 export type JM = { f: number; t: number };
 export type Bd = Int8Array;

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import { SCROLL_KEYS, gameKeyOk } from "../../lib/utils";
 import Result from "../play/Result";
@@ -83,16 +84,16 @@ export default function Sokoban({ slug, name }: { slug: string; name: string }) 
 
   return (
     <div className="stack">
-      <Stats items={[["판", `${lv + 1}/${SOK_LEVELS.length}`], ["밀기", `${pushes} (최소 ${SOK_LEVELS[lv].par})`], ["깬 판", save.cleared]]} />
+      <Stats items={[[tr("판"), `${lv + 1}/${SOK_LEVELS.length}`], [tr("밀기"), tr("{0} (최소 {1})", pushes, SOK_LEVELS[lv].par)], [tr("깬 판"), save.cleared]]} />
       <div className="row" style={{ justifyContent: "center" }}>
-        <button type="button" className="btn small" disabled={lv === 0} onClick={() => open(lv - 1)}>◀ 이전 판</button>
-        <button type="button" className="btn small" disabled={lv >= Math.min(save.cleared, SOK_LEVELS.length - 1)} onClick={() => open(lv + 1)}>다음 판 ▶</button>
-        <button type="button" className="btn small" disabled={!hist.length || won} onClick={undo}>↩ 되돌리기</button>
-        <button type="button" className="btn small" onClick={() => open(lv)}>↺ 처음부터</button>
+        <button type="button" className="btn small" disabled={lv === 0} onClick={() => open(lv - 1)}>{tr("◀ 이전 판")}</button>
+        <button type="button" className="btn small" disabled={lv >= Math.min(save.cleared, SOK_LEVELS.length - 1)} onClick={() => open(lv + 1)}>{tr("다음 판 ▶")}</button>
+        <button type="button" className="btn small" disabled={!hist.length || won} onClick={undo}>{tr("↩ 되돌리기")}</button>
+        <button type="button" className="btn small" onClick={() => open(lv)}>{tr("↺ 처음부터")}</button>
       </div>
       <div
         style={{ display: "grid", gridTemplateColumns: `repeat(${st.w}, 1fr)`, maxWidth: st.w * 48, width: "100%", margin: "0 auto", touchAction: "none", borderRadius: 10, overflow: "hidden" }}
-        aria-label="창고 — 방향키나 밀기로 움직여요"
+        aria-label={tr("창고 — 방향키나 밀기로 움직여요")}
         onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={(e) => {
           const t = touch.current;
@@ -114,15 +115,15 @@ export default function Sokoban({ slug, name }: { slug: string; name: string }) 
       </div>
       <div className="pad-grid" style={{ maxWidth: 220 }}>
         <span />
-        <button type="button" className="btn" onClick={() => go(0, -1)} aria-label="위">↑</button>
+        <button type="button" className="btn" onClick={() => go(0, -1)} aria-label={tr("위")}>↑</button>
         <span />
-        <button type="button" className="btn" onClick={() => go(-1, 0)} aria-label="왼쪽">←</button>
-        <button type="button" className="btn" onClick={() => go(0, 1)} aria-label="아래">↓</button>
-        <button type="button" className="btn" onClick={() => go(1, 0)} aria-label="오른쪽">→</button>
+        <button type="button" className="btn" onClick={() => go(-1, 0)} aria-label={tr("왼쪽")}>←</button>
+        <button type="button" className="btn" onClick={() => go(0, 1)} aria-label={tr("아래")}>↓</button>
+        <button type="button" className="btn" onClick={() => go(1, 0)} aria-label={tr("오른쪽")}>→</button>
       </div>
       {won && (
-        <Result title={pushes <= SOK_LEVELS[lv].par ? "🏆 최소 밀기로 성공!" : "🎉 상자를 모두 옮겼어요!"} onRetry={() => open(lv + 1 < SOK_LEVELS.length ? lv + 1 : 0)} retryLabel={lv + 1 < SOK_LEVELS.length ? "다음 판" : "첫 판부터"} share={{ text: `${name} ${lv + 1}판을 ${pushes}번 밀어서 성공!`, path: `/${slug}` }}>
-          <p style={{ margin: 0 }}>{pushes}번 밀기 (최소 {SOK_LEVELS[lv].par}번)</p>
+        <Result title={pushes <= SOK_LEVELS[lv].par ? tr("🏆 최소 밀기로 성공!") : tr("🎉 상자를 모두 옮겼어요!")} onRetry={() => open(lv + 1 < SOK_LEVELS.length ? lv + 1 : 0)} retryLabel={lv + 1 < SOK_LEVELS.length ? tr("다음 판") : tr("첫 판부터")} share={{ text: tr("{0} {1}판을 {2}번 밀어서 성공!", name, lv + 1, pushes), path: `/${slug}` }}>
+          <p style={{ margin: 0 }}>{tr("{0}번 밀기 (최소 {1}번)", pushes, SOK_LEVELS[lv].par)}</p>
         </Result>
       )}
     </div>

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { emoji, text } from "../arcade/util";
@@ -28,12 +29,12 @@ export class Land implements ArcadeGame {
   pct = 0;
   hue = 200;
   hurt = 0;
-  banner = new Banner("1단계", 1.2);
+  banner = new Banner(tr("1단계"), 1.2);
   constructor() {
     this.setup();
   }
   hud() {
-    return `${this.stage}단계 · 땅 ${this.pct}% / ${GOAL}% · ${"❤️".repeat(Math.max(0, this.lives))}`;
+    return tr("{0}단계 · 땅 {1}% / {2}% · {3}", this.stage, this.pct, GOAL, "❤️".repeat(Math.max(0, this.lives)));
   }
   setup() {
     this.g.fill(0);
@@ -49,7 +50,7 @@ export class Land implements ArcadeGame {
     });
     this.pct = 0;
     this.hue = (this.stage * 67 + 130) % 360;
-    this.banner.show(`${this.stage}단계`, 1.2);
+    this.banner.show(tr("{0}단계", this.stage), 1.2);
   }
   /** 선이 완성되면: 적이 갈 수 있는 빈 땅만 남기고 모두 내 땅으로 */
   close() {
@@ -190,5 +191,5 @@ export class Land implements ArcadeGame {
   }
 }
 export default function LandGrab({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} create={() => new Land()} pad={PAD4} help="방향키나 화면 밀기로 빈 땅에 선을 그어 내 땅까지 이으면, 적이 없는 쪽이 모두 내 땅! 긋는 중인 선에 적이 닿으면 목숨을 잃어요. 75%를 차지하면 다음 단계!" />;
+  return <CanvasGame slug={slug} name={name} create={() => new Land()} pad={PAD4} help={tr("방향키나 화면 밀기로 빈 땅에 선을 그어 내 땅까지 이으면, 적이 없는 쪽이 모두 내 땅! 긋는 중인 선에 적이 닿으면 목숨을 잃어요. 75%를 차지하면 다음 단계!")} />;
 }

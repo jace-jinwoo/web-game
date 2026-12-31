@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clear, roundRect, text } from "../arcade/util";
@@ -34,7 +35,7 @@ export class Jelly implements ArcadeGame {
     return 1 + Math.floor(this.popped / 30);
   }
   hud() {
-    return `${this.level()}단계 · 터뜨린 젤리 ${this.popped}`;
+    return tr("{0}단계 · 터뜨린 젤리 {1}", this.level(), this.popped);
   }
   pair() {
     const n = this.popped > 60 ? 5 : 4;
@@ -125,7 +126,7 @@ export class Jelly implements ArcadeGame {
       const n = this.marked.length;
       this.popped += n;
       this.score += n * 10 * (this.chain === 1 ? 1 : 2 ** this.chain) * gs.length;
-      if (this.chain > 1) this.label = { s: `${this.chain}연쇄!`, t: 1 };
+      if (this.chain > 1) this.label = { s: tr("{0}연쇄!", this.chain), t: 1 };
       sfx(this.chain > 1 ? "power" : "pop");
       this.phase = "pop";
       this.wait = 0.38;
@@ -200,12 +201,12 @@ export class Jelly implements ArcadeGame {
       this.jelly(ctx, c.x * C + C / 2, (c.y - 1) * C + C / 2, c.a);
       this.jelly(ctx, (c.x + ROT[c.r][0]) * C + C / 2, (c.y + ROT[c.r][1] - 1) * C + C / 2, c.b);
     }
-    text(ctx, "다음", JW * C + 45, 24, 15, "#fff", "center");
+    text(ctx, tr("다음"), JW * C + 45, 24, 15, "#fff", "center");
     this.jelly(ctx, JW * C + 45, 60, this.next[1]);
     this.jelly(ctx, JW * C + 45, 100, this.next[0]);
     if (this.label.t > 0) text(ctx, this.label.s, (JW * C) / 2, 200, 40, "#fff59d", "center");
   }
 }
 export default function JellyPop({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} create={() => new Jelly()} pad={padWith("⤓", "바닥까지 내리기")} help="←→ 이동, ↑ 회전, ↓ 빨리, 스페이스로 바닥까지! 같은 색 젤리 4개 이상이 붙으면 터지고, 떨어진 젤리가 또 터지면 연쇄로 점수가 확 올라요." />;
+  return <CanvasGame slug={slug} name={name} create={() => new Jelly()} pad={padWith("⤓", tr("바닥까지 내리기"))} help={tr("←→ 이동, ↑ 회전, ↓ 빨리, 스페이스로 바닥까지! 같은 색 젤리 4개 이상이 붙으면 터지고, 떨어진 젤리가 또 터지면 연쇄로 점수가 확 올라요.")} />;
 }

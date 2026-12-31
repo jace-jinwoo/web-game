@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import { Ready, SnackResult, press, useRecord, useTimed } from "./common";
 import { sfx } from "../play/sound";
@@ -40,19 +41,19 @@ export default function OddColor({ slug, name }: { slug: string; name: string })
       sfx("bad");
     }
   };
-  if (t.phase === "ready") return <Ready title="다른 색 찾기" desc="30초 동안 색이 살짝 다른 칸 하나를 찾아 누르세요. 갈수록 칸은 많아지고 차이는 작아져요. 틀리면 3초 감점." onStart={start} best={best} unit="단계" />;
+  if (t.phase === "ready") return <Ready title={tr("다른 색 찾기")} desc={tr("30초 동안 색이 살짝 다른 칸 하나를 찾아 누르세요. 갈수록 칸은 많아지고 차이는 작아져요. 틀리면 3초 감점.")} onStart={start} best={best} unit={tr("단계")} />;
   return (
     <div className="stack">
       <div className="stats">
         <span className="stat">⏱️ <b>{t.left.toFixed(1)}</b></span>
-        <span className="stat">단계 <b>{level}</b></span>
+        <span className="stat">{tr("단계")}{" "}<b>{level}</b></span>
       </div>
       <div className="board-grid" style={{ gridTemplateColumns: `repeat(${q.n}, 1fr)`, maxWidth: 380, gap: 4 }}>
         {Array.from({ length: q.n * q.n }, (_, i) => (
-          <button key={`${level}-${i}`} type="button" className="cell-btn" aria-label={`${i + 1}번 칸`} {...press(() => tap(i))} style={{ background: i === q.odd ? q.diff : q.base, border: "none" }} />
+          <button key={`${level}-${i}`} type="button" className="cell-btn" aria-label={tr("{0}번 칸", i + 1)} {...press(() => tap(i))} style={{ background: i === q.odd ? q.diff : q.base, border: "none" }} />
         ))}
       </div>
-      {t.phase === "over" && <SnackResult name={name} slug={slug} score={level} unit="단계" best={best} isNew={isNew} onRetry={start} />}
+      {t.phase === "over" && <SnackResult name={name} slug={slug} score={level} unit={tr("단계")} best={best} isNew={isNew} onRetry={start} />}
     </div>
   );
 }

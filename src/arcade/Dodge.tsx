@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clamp, dist, drawStars, makeStars, rand, text } from "./util";
@@ -17,7 +18,7 @@ export class Dodge implements ArcadeGame {
   spawn = 0;
   shield = 0;
   hud() {
-    return this.shield > 0 ? `🛡️ 보호막 ${this.shield.toFixed(1)}초` : `${Math.floor(this.t)}초 버팀`;
+    return this.shield > 0 ? tr("🛡️ 보호막 {0}초", this.shield.toFixed(1)) : tr("{0}초 버팀", Math.floor(this.t));
   }
   update(dt: number, inp: Input) {
     this.t += dt;
@@ -98,5 +99,5 @@ export class Dodge implements ArcadeGame {
   }
 }
 export default function DodgeGame({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} unit="점" create={() => new Dodge()} help="← → 키나 화면을 누른 채 좌우로 움직여 떨어지는 운석을 피하세요. 💎을 먹으면 3초 보호막!" />;
+  return <CanvasGame slug={slug} name={name} unit={tr("점")} create={() => new Dodge()} help={tr("← → 키나 화면을 누른 채 좌우로 움직여 떨어지는 운석을 피하세요. 💎을 먹으면 3초 보호막!")} />;
 }

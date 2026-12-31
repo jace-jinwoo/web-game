@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
@@ -34,7 +35,7 @@ export default function MakeTen({ slug, name }: { slug: string; name: string }) 
   };
   const restart = () => {
     setSolved(0);
-    setMsg("숫자 → 기호 → 숫자 순서로 눌러 계산해요. 네 숫자를 모두 써서 10을 만드세요!");
+    setMsg(tr("숫자 → 기호 → 숫자 순서로 눌러 계산해요. 네 숫자를 모두 써서 10을 만드세요!"));
     end.current = Date.now() + TIME * 1000;
     setLeft(TIME);
     setPhase("play");
@@ -62,7 +63,7 @@ export default function MakeTen({ slug, name }: { slug: string; name: string }) 
     const x = items[a];
     const y = items[k];
     const v = calc(x.v, op, y.v);
-    if (v === null) return setMsg("0으로는 나눌 수 없어요");
+    if (v === null) return setMsg(tr("0으로는 나눌 수 없어요"));
     const next = items.filter((_, i) => i !== a && i !== k);
     const made = { v, label: fmt(v), id: Date.now() };
     next.push(made);
@@ -74,11 +75,11 @@ export default function MakeTen({ slug, name }: { slug: string; name: string }) 
       if (Math.abs(v - 10) < 1e-9) {
         sfx("coin");
         setSolved((s) => s + 1);
-        setMsg(`🎉 정답! (${base.join(", ")})`);
+        setMsg(tr("🎉 정답! ({0})", base.join(", ")));
         setTimeout(load, 600);
       } else {
         sfx("bad");
-        setMsg(`${fmt(v)}이 됐어요. 되돌리기로 다시 해 보세요`);
+        setMsg(tr("{0}이 됐어요. 되돌리기로 다시 해 보세요", fmt(v)));
       }
     }
   };
@@ -90,14 +91,14 @@ export default function MakeTen({ slug, name }: { slug: string; name: string }) 
     setOp(null);
   };
   const skip = () => {
-    setMsg(`풀이 예: ${solveTarget(base)} = 10`);
+    setMsg(tr("풀이 예: {0} = 10", solveTarget(base)));
     end.current -= 10_000;
     load();
   };
 
   return (
     <div className="stack">
-      <Stats items={[["⏱️", `${left}초`], ["성공", solved], ["최고", best ?? "-"]]} />
+      <Stats items={[["⏱️", tr("{0}초", left)], [tr("성공"), solved], [tr("최고"), best ?? "-"]]} />
       <p className="muted small" role="status" style={{ margin: 0 }}>{msg}</p>
       <div className="row" style={{ justifyContent: "center", gap: 10 }}>
         {items.map((it, k) => (
@@ -114,10 +115,10 @@ export default function MakeTen({ slug, name }: { slug: string; name: string }) 
         ))}
       </div>
       <div className="row" style={{ justifyContent: "center" }}>
-        <button type="button" className="btn small" onClick={undo} disabled={!hist.length}>↩ 되돌리기</button>
-        <button type="button" className="btn small" onClick={skip}>건너뛰기 (-10초)</button>
+        <button type="button" className="btn small" onClick={undo} disabled={!hist.length}>{tr("↩ 되돌리기")}</button>
+        <button type="button" className="btn small" onClick={skip}>{tr("건너뛰기 (-10초)")}</button>
       </div>
-      {phase === "over" && <Result title="⏰ 시간 끝!" onRetry={restart} share={{ text: `${name} 2분 동안 ${solved}문제 성공!`, path: `/${slug}` }}><p style={{ margin: 0 }}>{solved}문제</p></Result>}
+      {phase === "over" && <Result title={tr("⏰ 시간 끝!")} onRetry={restart} share={{ text: tr("{0} 2분 동안 {1}문제 성공!", name, solved), path: `/${slug}` }}><p style={{ margin: 0 }}>{tr("{0}문제", solved)}</p></Result>}
     </div>
   );
 }

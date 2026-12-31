@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { rand, roundRect, text } from "./util";
@@ -46,7 +47,7 @@ export class Crossy implements ArcadeGame {
     return l;
   }
   hud() {
-    return `${this.score}칸 전진`;
+    return tr("{0}칸 전진", this.score);
   }
   update(dt: number, inp: Input) {
     let mv: [number, number] | null = null;
@@ -108,9 +109,9 @@ export class Crossy implements ArcadeGame {
     }
     const pyScreen = this.height - (this.py - (this.cam - 2) + 1) * S;
     text(ctx, "🐔", this.fx * S + S / 2, pyScreen + S / 2, 30, "#000", "center");
-    if (this.idle > 5) text(ctx, "🦅 서둘러요!", this.width / 2, 24, 16, "#fff", "center");
+    if (this.idle > 5) text(ctx, tr("🦅 서둘러요!"), this.width / 2, 24, 16, "#fff", "center");
   }
 }
 export default function CrossyGame({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} unit="칸" create={() => new Crossy()} help="↑ 키나 화면을 눌러 한 칸씩 앞으로! ← → ↓·스와이프로도 움직여요. 차를 피하고, 강에서는 통나무를 타세요. 너무 오래 멈추면 독수리가 와요!" />;
+  return <CanvasGame slug={slug} name={name} unit={tr("칸")} create={() => new Crossy()} help={tr("↑ 키나 화면을 눌러 한 칸씩 앞으로! ← → ↓·스와이프로도 움직여요. 차를 피하고, 강에서는 통나무를 타세요. 너무 오래 멈추면 독수리가 와요!")} />;
 }

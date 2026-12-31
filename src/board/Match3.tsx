@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
@@ -71,20 +72,20 @@ export default function Match3({ slug, name }: { slug: string; name: string }) {
     setBusy(true);
     setTimeout(() => resolve(t, 1, score), 120);
   };
-  if (!g.length) return <div className="game-loading">보석 놓는 중…</div>;
+  if (!g.length) return <div className="game-loading">{tr("보석 놓는 중…")}</div>;
 
   return (
     <div className="stack">
-      <Stats items={[["점수", score.toLocaleString()], ["남은 이동", left], ["최고", (best ?? 0).toLocaleString()]]} />
-      <p className="muted small" role="status" style={{ margin: 0 }}>{combo > 1 ? `🔥 ${combo}연쇄!` : "이웃한 두 보석을 차례로 눌러 자리를 바꿔요. 같은 그림 3개 이상이 줄 서면 터져요."}</p>
+      <Stats items={[[tr("점수"), score.toLocaleString()], [tr("남은 이동"), left], [tr("최고"), (best ?? 0).toLocaleString()]]} />
+      <p className="muted small" role="status" style={{ margin: 0 }}>{combo > 1 ? tr("🔥 {0}연쇄!", combo) : tr("이웃한 두 보석을 차례로 눌러 자리를 바꿔요. 같은 그림 3개 이상이 줄 서면 터져요.")}</p>
       <div className="board-grid" style={{ gridTemplateColumns: `repeat(${W}, 1fr)`, maxWidth: 440, gap: 3 }}>
         {g.map((v, i) => (
-          <button key={i} type="button" className={`cell-btn ${sel === i ? "hi" : ""}`} onClick={() => tap(i)} aria-label={`${Math.floor(i / W) + 1}행 ${(i % W) + 1}열`} style={{ transform: flash.has(i) ? "scale(0.3)" : undefined, transition: "transform .2s", fontSize: "clamp(18px,5.4vw,30px)" }}>
+          <button key={i} type="button" className={`cell-btn ${sel === i ? "hi" : ""}`} onClick={() => tap(i)} aria-label={tr("{0}행 {1}열", Math.floor(i / W) + 1, (i % W) + 1)} style={{ transform: flash.has(i) ? "scale(0.3)" : undefined, transition: "transform .2s", fontSize: "clamp(18px,5.4vw,30px)" }}>
             {v >= 0 ? GEMS[v] : ""}
           </button>
         ))}
       </div>
-      {over && <Result title="이동 횟수를 다 썼어요" onRetry={reset} share={{ text: `${name} ${MOVES}번 이동으로 ${score.toLocaleString()}점!`, path: `/${slug}` }}><p style={{ margin: 0 }}>{score.toLocaleString()}점</p></Result>}
+      {over && <Result title={tr("이동 횟수를 다 썼어요")} onRetry={reset} share={{ text: tr("{0} {1}번 이동으로 {2}점!", name, MOVES, score.toLocaleString()), path: `/${slug}` }}><p style={{ margin: 0 }}>{tr("{0}점", score.toLocaleString())}</p></Result>}
     </div>
   );
 }

@@ -1,14 +1,18 @@
 "use client";
 
+import { gameLang, tr, trk } from "../../lib/tr";
 import { useEffect, useMemo, useState } from "react";
 import Result from "../play/Result";
 import { sfx } from "../play/sound";
 import { LevelTabs, Stats, loadWLD, saveWLD, type LevelKey } from "../board/common";
-import { JNAME, K, P, SETUPS, jBestMove, jCheck, jDo, jInit, jLegal, jScore, type Bd, type JM } from "./janggi";
+import { JKO, JNAME, K, P, SETUPS, jBestMove, jCheck, jDo, jInit, jLegal, jScore, type Bd, type JM } from "./janggi";
 
 const CFG: Record<LevelKey, [number, number]> = { easy: [1, 300], normal: [3, 700], hard: [5, 1500] };
 const MAXPLY = 200;
 type St = { b: Bd; turn: 1 | -1; ply: number; last: JM | null };
+
+/** 말에 새기는 짧은 이름: 한국어 한 글자, 일본어 한자, 영어 세 글자 */
+const piece = (ko: string) => trk("j", ko);
 
 export default function Janggi({ slug, name }: { slug: string; name: string }) {
   const [level, setLevel] = useState<LevelKey>("normal");
@@ -70,9 +74,9 @@ export default function Janggi({ slug, name }: { slug: string; name: string }) {
   return (
     <div className="stack">
       <LevelTabs value={level} onChange={(k) => { setLevel(k); reset(); }} />
-      <Stats items={[["초(나)", ms], ["한(컴퓨터)", as], ["수", `${st.ply}/${MAXPLY}`], ["전적", `${wld[0]}승 ${wld[2]}패`]]} />
+      <Stats items={[[tr("초(나)"), ms], [tr("한(컴퓨터)"), as], [tr("수"), `${st.ply}/${MAXPLY}`], [tr("전적"), tr("{0}승 {1}패", wld[0], wld[2])]]} />
       <p className="muted" role="status" style={{ margin: 0 }}>
-        {end ? "" : st.turn === 1 ? (check ? "⚠️ 장군! 궁을 지키세요" : st.last === null && st.ply > 0 ? "컴퓨터가 한 수 쉬었어요. 내 차례예요" : "내 차례 (초록) — 말을 고르고 갈 자리를 누르세요") : check ? "장군! 컴퓨터가 막는 중…" : "컴퓨터 생각 중…"}
+        {end ? "" : st.turn === 1 ? (check ? tr("⚠️ 장군! 궁을 지키세요") : st.last === null && st.ply > 0 ? tr("컴퓨터가 한 수 쉬었어요. 내 차례예요") : tr("내 차례 (초록) — 말을 고르고 갈 자리를 누르세요")) : check ? tr("장군! 컴퓨터가 막는 중…") : tr("컴퓨터 생각 중…")}
       </p>
       <div style={{ position: "relative", width: "100%", maxWidth: 480, margin: "0 auto", background: "#e8b96a", borderRadius: 10, boxShadow: "0 4px 0 #a9752f" }}>
         <svg viewBox="0 0 90 100" style={{ display: "block", width: "100%" }} aria-hidden>
@@ -88,10 +92,10 @@ export default function Janggi({ slug, name }: { slug: string; name: string }) {
             const size = p === K ? "96%" : p === P || p === 2 ? "68%" : "84%";
             const lit = st.last && (st.last.f === i || st.last.t === i);
             return (
-              <button key={i} type="button" onClick={() => tap(i)} aria-label={`${Math.floor(i / 9) + 1}줄 ${(i % 9) + 1}칸 ${v ? `${v > 0 ? "내" : "상대"} ${v < 0 && p === P ? "병" : JNAME[p]}` : "빈자리"}${goals.has(i) ? ", 이동 가능" : ""}`} style={{ position: "relative", padding: 0, border: "none", background: lit ? "rgba(255,255,255,.28)" : "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+              <button key={i} type="button" onClick={() => tap(i)} aria-label={tr("{0}줄 {1}칸 {2}{3}", Math.floor(i / 9) + 1, (i % 9) + 1, v ? `${v > 0 ? tr("내") : tr("상대")} ${v < 0 && p === P ? tr("병") : JNAME[p]}` : tr("빈자리"), goals.has(i) ? tr(", 이동 가능") : "")} style={{ position: "relative", padding: 0, border: "none", background: lit ? "rgba(255,255,255,.28)" : "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                 {v !== 0 && (
-                  <span style={{ width: size, aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff3d6", color: v > 0 ? "#1b7a3d" : "#c62828", border: `2px solid ${sel === i ? "#ff6f00" : "#8d5a1d"}`, boxShadow: sel === i ? "0 0 0 3px rgba(255,111,0,.5)" : "0 2px 0 rgba(0,0,0,.35)", borderRadius: "30%", fontWeight: 900, fontSize: p === K ? "clamp(15px,4.8vw,25px)" : p === P || p === 2 ? "clamp(11px,3.4vw,17px)" : "clamp(13px,4.2vw,21px)" }}>
-                    {v < 0 && p === P ? "병" : JNAME[p]}
+                  <span style={{ width: size, aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff3d6", color: v > 0 ? "#1b7a3d" : "#c62828", border: `2px solid ${sel === i ? "#ff6f00" : "#8d5a1d"}`, boxShadow: sel === i ? "0 0 0 3px rgba(255,111,0,.5)" : "0 2px 0 rgba(0,0,0,.35)", borderRadius: "30%", fontWeight: 900, fontSize: gameLang() === "en" ? "clamp(9px,2.8vw,14px)" : p === K ? "clamp(15px,4.8vw,25px)" : p === P || p === 2 ? "clamp(11px,3.4vw,17px)" : "clamp(13px,4.2vw,21px)" }}>
+                    {v < 0 && p === P ? piece("병") : piece(JKO[p])}
                   </span>
                 )}
                 {goals.has(i) && <span style={{ position: "absolute", width: v ? "92%" : "30%", aspectRatio: "1", borderRadius: "50%", background: v ? "transparent" : "rgba(27,122,61,.75)", border: v ? "3px solid #ff3d00" : "none", boxSizing: "border-box" }} />}
@@ -101,24 +105,24 @@ export default function Janggi({ slug, name }: { slug: string; name: string }) {
         </div>
       </div>
       {end ? (
-        <Result title={end === "win" ? "🎉 승리!" : "😢 패배"} onRetry={() => reset()} share={{ text: `${name} 전적 ${wld[0]}승 ${wld[2]}패`, path: `/${slug}` }}>
-          <p style={{ margin: 0 }}>{st.ply >= MAXPLY ? `${MAXPLY}수가 지나 점수로 승부를 냈어요 (${ms} : ${as})` : end === "win" ? "외통! 상대 궁이 갈 곳이 없어요" : "외통! 궁이 갈 곳이 없어요"}</p>
+        <Result title={end === "win" ? tr("🎉 승리!") : tr("😢 패배")} onRetry={() => reset()} share={{ text: tr("{0} 전적 {1}승 {2}패", name, wld[0], wld[2]), path: `/${slug}` }}>
+          <p style={{ margin: 0 }}>{st.ply >= MAXPLY ? tr("{0}수가 지나 점수로 승부를 냈어요 ({1} : {2})", MAXPLY, ms, as) : end === "win" ? tr("외통! 상대 궁이 갈 곳이 없어요") : tr("외통! 궁이 갈 곳이 없어요")}</p>
         </Result>
       ) : (
         <div className="row" style={{ justifyContent: "center" }}>
-          <button type="button" className="btn small" onClick={undo} disabled={st.turn !== 1 || hist.length < 2}>↩ 무르기</button>
-          <button type="button" className="btn small" onClick={() => play(null)} disabled={st.turn !== 1 || check}>한 수 쉬기</button>
-          <button type="button" className="btn small" onClick={() => reset()}>새 판</button>
+          <button type="button" className="btn small" onClick={undo} disabled={st.turn !== 1 || hist.length < 2}>{tr("↩ 무르기")}</button>
+          <button type="button" className="btn small" onClick={() => play(null)} disabled={st.turn !== 1 || check}>{tr("한 수 쉬기")}</button>
+          <button type="button" className="btn small" onClick={() => reset()}>{tr("새 판")}</button>
         </div>
       )}
-      <div className="tabs" role="group" aria-label="상차림 고르기" style={{ marginBottom: 0 }}>
+      <div className="tabs" role="group" aria-label={tr("상차림 고르기")} style={{ marginBottom: 0 }}>
         {SETUPS.map((s) => (
           <button key={s.key} type="button" className={`tab ${setup === s.key ? "on" : ""}`} aria-pressed={setup === s.key} onClick={() => reset(s.key)}>{s.label}</button>
         ))}
       </div>
       <details className="panel small">
-        <summary>말 움직임</summary>
-        <p style={{ margin: "6px 0 0" }}>차 — 곧게 몇 칸이든 · 포 — 말 하나를 뛰어넘어 곧게(포는 넘거나 잡지 못함) · 마 — 한 칸 곧게 + 한 칸 대각선 · 상 — 한 칸 곧게 + 두 칸 대각선 · 졸·병 — 앞이나 옆으로 한 칸 · 궁·사 — 궁성 안에서 선을 따라 한 칸. 궁성의 대각선은 차·포·졸도 쓸 수 있어요. 마와 상은 가는 길이 막히면 못 가요.</p>
+        <summary>{tr("말 움직임")}</summary>
+        <p style={{ margin: "6px 0 0" }}>{tr("차 — 곧게 몇 칸이든 · 포 — 말 하나를 뛰어넘어 곧게(포는 넘거나 잡지 못함) · 마 — 한 칸 곧게 + 한 칸 대각선 · 상 — 한 칸 곧게 + 두 칸 대각선 · 졸·병 — 앞이나 옆으로 한 칸 · 궁·사 — 궁성 안에서 선을 따라 한 칸. 궁성의 대각선은 차·포·졸도 쓸 수 있어요. 마와 상은 가는 길이 막히면 못 가요.")}</p>
       </details>
     </div>
   );

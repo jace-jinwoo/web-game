@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clamp, text } from "../arcade/util";
@@ -13,12 +14,12 @@ const MOVES: Record<Act, [number, number, number, number, number]> = { punch: [0
 type Fighter = { x: number; y: number; vy: number; dir: 1 | -1; hp: number; act: Act | null; t: number; hit: boolean; stun: number; guard: boolean; duck: boolean; walk: number; gauge: number; col: string; belt: string; name: string };
 type Ctl = { move: number; jump: boolean; duck: boolean; act: Act | null };
 const RIVALS = [
-  { name: "동네 형", col: "#8d6e63", belt: "#fff" },
-  { name: "체육관 관장", col: "#546e7a", belt: "#fdd835" },
-  { name: "번개 주먹", col: "#fb8c00", belt: "#212121" },
-  { name: "그림자", col: "#37474f", belt: "#e53935" },
-  { name: "철벽 장군", col: "#6d4c41", belt: "#1e88e5" },
-  { name: "최강자 제로", col: "#6a1b9a", belt: "#ffd600" },
+  { name: tr("동네 형"), col: "#8d6e63", belt: "#fff" },
+  { name: tr("체육관 관장"), col: "#546e7a", belt: "#fdd835" },
+  { name: tr("번개 주먹"), col: "#fb8c00", belt: "#212121" },
+  { name: tr("그림자"), col: "#37474f", belt: "#e53935" },
+  { name: tr("철벽 장군"), col: "#6d4c41", belt: "#1e88e5" },
+  { name: tr("최강자 제로"), col: "#6a1b9a", belt: "#ffd600" },
 ];
 
 /** 1:1 격투: 체력을 먼저 0으로 만들면 승리. 이기면 더 강한 상대가 나와요. */
@@ -47,7 +48,7 @@ export class Fight implements ArcadeGame {
   round() {
     this.stage++;
     const r = RIVALS[(this.stage - 1) % RIVALS.length];
-    this.me = this.make(130, 1, "나", "#eceff1", "#212121");
+    this.me = this.make(130, 1, tr("나"), "#eceff1", "#212121");
     this.foe = this.make(390, -1, r.name, r.col, r.belt);
     this.balls = [];
     this.time = 60;
@@ -55,10 +56,10 @@ export class Fight implements ArcadeGame {
     this.ko = 0;
   }
   hud() {
-    return `${this.stage}번째 상대 · ${this.foe.name}`;
+    return tr("{0}번째 상대 · {1}", this.stage, this.foe.name);
   }
   result() {
-    return this.stage > RIVALS.length ? { title: "🏆 모든 상대를 이겼어요!", win: true } : { title: `💥 KO! ${this.stage - 1}명을 이겼어요`, win: false };
+    return this.stage > RIVALS.length ? { title: tr("🏆 모든 상대를 이겼어요!"), win: true } : { title: tr("💥 KO! {0}명을 이겼어요", this.stage - 1), win: false };
   }
   hurt(a: Fighter, d: Fighter, dmg: number, x: number) {
     const block = d.guard && d.y === 0;
@@ -68,7 +69,7 @@ export class Fight implements ArcadeGame {
     d.x = clamp(d.x + a.dir * (block ? 10 : 20), 24, W - 24);
     a.gauge = Math.min(100, a.gauge + (block ? 4 : 12));
     d.gauge = Math.min(100, d.gauge + 6);
-    this.fx.push({ x, y: G - 60 - d.y, t: 0.25, s: block ? "막음" : "팍!" });
+    this.fx.push({ x, y: G - 60 - d.y, t: 0.25, s: block ? tr("막음") : tr("팍!") });
     if (a === this.me && !block) this.score += dmg * 5;
     sfx(block ? "knock" : "hit");
   }
@@ -189,7 +190,7 @@ export class Fight implements ArcadeGame {
       }
     }
     for (const a of this.balls) for (const b of this.balls) if (a.own !== b.own && Math.abs(a.x - b.x) < 20 && a.x > 0) {
-      this.fx.push({ x: a.x, y: G - 58, t: 0.25, s: "펑!" });
+      this.fx.push({ x: a.x, y: G - 58, t: 0.25, s: tr("펑!") });
       a.x = b.x = -999;
       sfx("boom");
     }
@@ -291,8 +292,8 @@ export class Fight implements ArcadeGame {
     bar(20, this.me, false);
     bar(W - 220, this.foe, true);
     text(ctx, String(Math.ceil(this.time)), W / 2, 24, 24, "#fff", "center");
-    if (this.intro > 0) text(ctx, this.intro > 0.6 ? `${this.stage}번째: ${this.foe.name}` : "시작!", W / 2, 130, 32, "#fff", "center");
-    if (this.ko > 0) text(ctx, this.time <= 0 ? "시간 끝!" : "K.O.!", W / 2, 130, 48, "#ff5252", "center");
+    if (this.intro > 0) text(ctx, this.intro > 0.6 ? tr("{0}번째: {1}", this.stage, this.foe.name) : tr("시작!"), W / 2, 130, 32, "#fff", "center");
+    if (this.ko > 0) text(ctx, this.time <= 0 ? tr("시간 끝!") : "K.O.!", W / 2, 130, 48, "#ff5252", "center");
   }
 }
 export default function StreetFight({ slug, name }: { slug: string; name: string }) {
@@ -301,8 +302,8 @@ export default function StreetFight({ slug, name }: { slug: string; name: string
       slug={slug}
       name={name}
       create={() => new Fight()}
-      pad={padWith("🌀", "장풍", [{ key: "b", label: "👊", aria: "주먹" }, { key: "c", label: "🦵", aria: "발차기" }])}
-      help="←→ 이동(상대 반대쪽으로 움직이면 막기), ↑ 점프, ↓ 앉기, X 주먹, C 발차기, 스페이스 장풍(파란 게이지 40 필요). 여섯 명을 차례로 이겨 보세요!"
+      pad={padWith("🌀", tr("장풍"), [{ key: "b", label: "👊", aria: tr("주먹") }, { key: "c", label: "🦵", aria: tr("발차기") }])}
+      help={tr("←→ 이동(상대 반대쪽으로 움직이면 막기), ↑ 점프, ↓ 앉기, X 주먹, C 발차기, 스페이스 장풍(파란 게이지 40 필요). 여섯 명을 차례로 이겨 보세요!")}
     />
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clamp, clear, emoji, roundRect, text } from "../arcade/util";
@@ -82,7 +83,7 @@ export class Squirrel implements ArcadeGame {
   safe = 1.5;
   step = 0;
   hud() {
-    return `${this.stage}판 · ${"❤️".repeat(Math.max(0, this.lives))} · 먹이 ${this.l.nuts.filter((n) => !n.got).length}개 · ${Math.ceil(this.time)}초`;
+    return tr("{0}판 · {1} · 먹이 {2}개 · {3}초", this.stage, "❤️".repeat(Math.max(0, this.lives)), this.l.nuts.filter((n) => !n.got).length, Math.ceil(this.time));
   }
   home() {
     this.x = 30;
@@ -233,9 +234,9 @@ export class Squirrel implements ArcadeGame {
       ctx.restore();
     }
     roundRect(ctx, this.width / 2 - 44, 6, 88, 24, 12, "rgba(0,0,0,.4)");
-    text(ctx, `${this.stage}판`, this.width / 2, 19, 15, "#fff", "center");
+    text(ctx, tr("{0}판", this.stage), this.width / 2, 19, 15, "#fff", "center");
   }
 }
 export default function LadderSquirrel({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} create={() => new Squirrel()} pad={padWith("⤴", "점프")} help="←→ 이동, ↑↓ 사다리, 스페이스 점프! 틈과 뱀을 뛰어넘어 먹이를 모두 모으면 다음 판으로 가요. 틈으로 떨어지면 아래층에서 다시 올라가면 돼요." />;
+  return <CanvasGame slug={slug} name={name} create={() => new Squirrel()} pad={padWith("⤴", tr("점프"))} help={tr("←→ 이동, ↑↓ 사다리, 스페이스 점프! 틈과 뱀을 뛰어넘어 먹이를 모두 모으면 다음 판으로 가요. 틈으로 떨어지면 아래층에서 다시 올라가면 돼요.")} />;
 }

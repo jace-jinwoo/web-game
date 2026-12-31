@@ -1,7 +1,9 @@
+import { tr } from "../../lib/tr";
+
 /** 용사 이야기(턴제 RPG) 규칙: 성장·장비·전투·던전 만들기 */
 export type Hero = { v: 1; lv: number; exp: number; hp: number; mp: number; gold: number; potion: number; w: number; a: number; max: number; won: boolean };
-export const WEAPONS = [["나무 막대", 0, 0], ["녹슨 검", 3, 50], ["강철 검", 7, 150], ["기사의 검", 12, 360], ["불꽃 검", 18, 750], ["용사의 검", 26, 1500]] as const;
-export const ARMORS = [["천 옷", 0, 0], ["가죽 갑옷", 2, 45], ["사슬 갑옷", 5, 140], ["강철 갑옷", 8, 330], ["용비늘 갑옷", 12, 700], ["빛의 갑옷", 17, 1400]] as const;
+export const WEAPONS = [[tr("나무 막대"), 0, 0], [tr("녹슨 검"), 3, 50], [tr("강철 검"), 7, 150], [tr("기사의 검"), 12, 360], [tr("불꽃 검"), 18, 750], [tr("용사의 검"), 26, 1500]] as const;
+export const ARMORS = [[tr("천 옷"), 0, 0], [tr("가죽 갑옷"), 2, 45], [tr("사슬 갑옷"), 5, 140], [tr("강철 갑옷"), 8, 330], [tr("용비늘 갑옷"), 12, 700], [tr("빛의 갑옷"), 17, 1400]] as const;
 export const POTION = { price: 20, heal: 60 };
 export const mhp = (h: Hero) => 44 + (h.lv - 1) * 13;
 export const mmp = (h: Hero) => 12 + (h.lv - 1) * 3;
@@ -26,12 +28,12 @@ export function readHero(raw: string | null): Hero | null {
 }
 export type Mob = { n: string; e: string; hp: number; max: number; atk: number; def: number; exp: number; gold: number; boss: boolean };
 const MOBS: [string, string][][] = [
-  [["말랑이", "🟢"], ["들쥐", "🐀"], ["박쥐", "🦇"]],
-  [["독버섯", "🍄"], ["거대 거미", "🕷️"], ["늑대", "🐺"]],
-  [["해골 병사", "💀"], ["유령", "👻"], ["전갈", "🦂"]],
-  [["화염 도마뱀", "🦎"], ["도깨비", "👺"], ["골렘", "🗿"]],
+  [[tr("말랑이"), "🟢"], [tr("들쥐"), "🐀"], [tr("박쥐"), "🦇"]],
+  [[tr("독버섯"), "🍄"], [tr("거대 거미"), "🕷️"], [tr("늑대"), "🐺"]],
+  [[tr("해골 병사"), "💀"], [tr("유령"), "👻"], [tr("전갈"), "🦂"]],
+  [[tr("화염 도마뱀"), "🦎"], [tr("도깨비"), "👺"], [tr("골렘"), "🗿"]],
 ];
-const BOSS: [string, string][] = [["동굴의 주인 왕박쥐", "🦇"], ["어둠의 마왕", "👹"], ["되살아난 고대룡", "🐲"]];
+const BOSS: [string, string][] = [[tr("동굴의 주인 왕박쥐"), "🦇"], [tr("어둠의 마왕"), "👹"], [tr("되살아난 고대룡"), "🐲"]];
 export function makeMob(floor: number, boss: boolean, r = Math.random): Mob {
   const f = floor;
   const list = MOBS[Math.min(3, Math.floor((f - 1) / 3))];
@@ -55,35 +57,35 @@ export function fightTurn(h0: Hero, m0: Mob, cmd: Cmd, r = Math.random): Turn | 
   if (cmd === "hit") {
     const cri = r() < 0.1;
     dealt = Math.round(dmg(atk(h), m.def) * (cri ? 1.7 : 1));
-    log.push(`${cri ? "급소! " : ""}${m.n}에게 ${dealt} 피해`);
+    log.push(tr("{0}{1}에게 {2} 피해", cri ? tr("급소! ") : "", m.n, dealt));
   } else if (cmd === "fire") {
     if (h.mp < 5) return null;
     h.mp -= 5;
     dealt = Math.round(dmg(atk(h) * 1.9, m.def));
-    log.push(`불꽃 베기! ${m.n}에게 ${dealt} 피해`);
+    log.push(tr("불꽃 베기! {0}에게 {1} 피해", m.n, dealt));
   } else if (cmd === "cure") {
     if (h.mp < 6 || h.hp >= mhp(h)) return null;
     h.mp -= 6;
     const v = Math.min(mhp(h) - h.hp, Math.round(mhp(h) * 0.45));
     h.hp += v;
-    log.push(`치유 마법으로 체력 ${v} 회복`);
+    log.push(tr("치유 마법으로 체력 {0} 회복", v));
   } else if (cmd === "potion") {
     if (!h.potion || h.hp >= mhp(h)) return null;
     h.potion--;
     const v = Math.min(mhp(h) - h.hp, POTION.heal + h.lv * 4);
     h.hp += v;
-    log.push(`물약으로 체력 ${v} 회복`);
+    log.push(tr("물약으로 체력 {0} 회복", v));
   } else {
-    if (m.boss) log.push("보스에게서는 도망칠 수 없어요!");
-    else if (r() < 0.7) return { h, m, log: ["무사히 도망쳤어요"], end: "run", up, dealt, took };
-    else log.push("도망치지 못했어요!");
+    if (m.boss) log.push(tr("보스에게서는 도망칠 수 없어요!"));
+    else if (r() < 0.7) return { h, m, log: [tr("무사히 도망쳤어요")], end: "run", up, dealt, took };
+    else log.push(tr("도망치지 못했어요!"));
   }
   m.hp = Math.max(0, m.hp - dealt);
   if (m.hp <= 0) {
     end = "win";
     h.exp += m.exp;
     h.gold += m.gold;
-    log.push(`${m.n}을(를) 물리쳤어요! 경험치 ${m.exp}, 금화 ${m.gold}`);
+    log.push(tr("{0}을(를) 물리쳤어요! 경험치 {1}, 금화 {2}", m.n, m.exp, m.gold));
     while (h.exp >= need(h.lv)) {
       h.exp -= need(h.lv);
       h.lv++;
@@ -92,16 +94,16 @@ export function fightTurn(h0: Hero, m0: Mob, cmd: Cmd, r = Math.random): Turn | 
     if (up) {
       h.hp = mhp(h);
       h.mp = mmp(h);
-      log.push(`레벨 업! 레벨 ${h.lv}이(가) 됐어요`);
+      log.push(tr("레벨 업! 레벨 {0}이(가) 됐어요", h.lv));
     }
     return { h, m, log, end, up, dealt, took };
   }
   took = Math.round(dmg(m.atk, def(h)) * (r() < 0.06 ? 1.5 : 1));
   h.hp = Math.max(0, h.hp - took);
-  log.push(`${m.n}의 공격! ${took} 피해를 입었어요`);
+  log.push(tr("{0}의 공격! {1} 피해를 입었어요", m.n, took));
   if (h.hp <= 0) {
     end = "lose";
-    log.push("쓰러졌어요…");
+    log.push(tr("쓰러졌어요…"));
   }
   return { h, m, log, end, up, dealt, took };
 }

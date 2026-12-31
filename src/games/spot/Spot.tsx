@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../lib/tr";
 import { useEffect, useState } from "react";
 import type { MouseEvent } from "react";
 import { DIFF_COUNT, H, HIT_RADIUS, W, hitDiff, makeScene, rightView, type Item, type Scene } from "./logic";
@@ -38,7 +39,7 @@ export default function Spot() {
     return () => window.clearInterval(t);
   }, [scene, over]);
 
-  if (!scene) return <div className="panel center muted">그림을 그리는 중…</div>;
+  if (!scene) return <div className="panel center muted">{tr("그림을 그리는 중…")}</div>;
 
   const click = (e: MouseEvent<SVGSVGElement>) => {
     if (over) return;
@@ -75,7 +76,7 @@ export default function Spot() {
       className="sp-svg"
       onClick={click}
       role="img"
-      aria-label={side === "L" ? "원래 그림" : "틀린 곳이 있는 그림"}
+      aria-label={side === "L" ? tr("원래 그림") : tr("틀린 곳이 있는 그림")}
     >
       <rect width={W} height={H} rx={14} fill={scene.bg} />
       {scene.items.map((it) => {
@@ -116,16 +117,16 @@ export default function Spot() {
     <div className="stack">
       <div className="stats">
         <span className="stat">
-          찾은 곳 <b>{found.size}</b> / {DIFF_COUNT}
+          {tr("찾은 곳")}{" "}<b>{found.size}</b> / {DIFF_COUNT}
         </span>
         <span className="stat">
-          실수 <b>{miss}</b> / {MAX_MISS}
+          {tr("실수")}{" "}<b>{miss}</b> / {MAX_MISS}
         </span>
         <span className="stat">
-          ⏱ <b>{seconds}</b>초
+          ⏱ <b>{seconds}</b>{tr("초")}
         </span>
         <span className="stat">
-          힌트 <b>{hints}</b>
+          {tr("힌트")}{" "}<b>{hints}</b>
         </span>
       </div>
 
@@ -136,24 +137,24 @@ export default function Spot() {
 
       {over ? (
         <div className="result">
-          <h2>{won ? "🎉 모두 찾았어요!" : "😭 실수가 너무 많아요"}</h2>
+          <h2>{won ? tr("🎉 모두 찾았어요!") : tr("😭 실수가 너무 많아요")}</h2>
           <p className="muted">
-            {won ? `${seconds}초 · 실수 ${miss}번 · 힌트 ${hints}번` : "빨간 원이 놓친 곳이에요."}
+            {won ? tr("{0}초 · 실수 {1}번 · 힌트 {2}번", seconds, miss, hints) : tr("빨간 원이 놓친 곳이에요.")}
           </p>
           <button className="btn primary" onClick={start}>
-            새 그림
+            {tr("새 그림")}
           </button>
         </div>
       ) : (
         <div className="row">
           <button className="btn small" onClick={hint}>
-            💡 힌트
+            {tr("💡 힌트")}
           </button>
           <button className="btn small" onClick={start}>
-            🔄 다른 그림
+            {tr("🔄 다른 그림")}
           </button>
           <span className="muted" style={{ fontSize: 14 }}>
-            두 그림에서 다른 곳 {DIFF_COUNT}군데를 클릭하세요. 사라지거나 바뀌거나 커지거나 기울거나 옮겨진 그림을 찾아보세요.
+            {tr("두 그림에서 다른 곳 {0}군데를 클릭하세요. 사라지거나 바뀌거나 커지거나 기울거나 옮겨진 그림을 찾아보세요.", DIFF_COUNT)}
           </span>
         </div>
       )}

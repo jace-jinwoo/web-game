@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useState } from "react";
 import Result from "../play/Result";
 import { Stats, saveWLD } from "../board/common";
@@ -36,7 +37,7 @@ export default function OddEven({ slug, name }: { slug: string; name: string }) 
     const real = aiHand % 2 === 1;
     const b = Math.min(bet, m[0], m[1]);
     const win = odd === real;
-    finish(win ? [m[0] + b, m[1] - b] : [m[0] - b, m[1] + b], `컴퓨터 손 ${aiHand}개(${real ? "홀" : "짝"}) — 내가 ${odd ? "홀" : "짝"}에 ${b}개 → ${win ? "맞힘 +" : "틀림 -"}${b}`);
+    finish(win ? [m[0] + b, m[1] - b] : [m[0] - b, m[1] + b], tr("컴퓨터 손 {0}개({1}) — 내가 {2}에 {3}개 → {4}{5}", aiHand, real ? tr("홀") : tr("짝"), odd ? tr("홀") : tr("짝"), b, win ? tr("맞힘 +") : tr("틀림 -"), b));
   };
   const doHide = () => {
     // 컴퓨터는 무작위로 맞혀요 (사람처럼 직감에 맡겨요)
@@ -44,7 +45,7 @@ export default function OddEven({ slug, name }: { slug: string; name: string }) 
     const real = hide % 2 === 1;
     const b = Math.min(aiBet, m[0], m[1]);
     const aiWin = aiOdd === real;
-    finish(aiWin ? [m[0] - b, m[1] + b] : [m[0] + b, m[1] - b], `내 손 ${hide}개(${real ? "홀" : "짝"}) — 컴퓨터가 ${aiOdd ? "홀" : "짝"}에 ${b}개 → ${aiWin ? "컴퓨터가 맞힘 -" : "컴퓨터가 틀림 +"}${b}`);
+    finish(aiWin ? [m[0] - b, m[1] + b] : [m[0] + b, m[1] - b], tr("내 손 {0}개({1}) — 컴퓨터가 {2}에 {3}개 → {4}{5}", hide, real ? tr("홀") : tr("짝"), aiOdd ? tr("홀") : tr("짝"), b, aiWin ? tr("컴퓨터가 맞힘 -") : tr("컴퓨터가 틀림 +"), b));
   };
   const reset = () => {
     setM([10, 10]);
@@ -58,23 +59,23 @@ export default function OddEven({ slug, name }: { slug: string; name: string }) 
 
   return (
     <div className="stack">
-      <Stats items={[["라운드", `${Math.min(round, 20)}/20`], ["내 구슬", m[0]], ["컴퓨터 구슬", m[1]]]} />
+      <Stats items={[[tr("라운드"), `${Math.min(round, 20)}/20`], [tr("내 구슬"), m[0]], [tr("컴퓨터 구슬"), m[1]]]} />
       {!over && role === "guess" && (
         <div className="panel stack" style={{ alignItems: "center" }}>
-          <p style={{ margin: 0 }}>컴퓨터가 구슬을 손에 쥐었어요 ✊ 홀일까요, 짝일까요?</p>
-          <label className="row">걸 구슬 <input type="range" min={1} max={maxBet} value={Math.min(bet, maxBet)} onChange={(e) => setBet(Number(e.target.value))} /> <b>{Math.min(bet, maxBet)}개</b></label>
+          <p style={{ margin: 0 }}>{tr("컴퓨터가 구슬을 손에 쥐었어요 ✊ 홀일까요, 짝일까요?")}</p>
+          <label className="row">{tr("걸 구슬")}{" "}<input type="range" min={1} max={maxBet} value={Math.min(bet, maxBet)} onChange={(e) => setBet(Number(e.target.value))} /> <b>{tr("{0}개", Math.min(bet, maxBet))}</b></label>
           <div className="row">
-            <button className="btn primary" type="button" onClick={() => guess(true)}>홀</button>
-            <button className="btn primary" type="button" onClick={() => guess(false)}>짝</button>
+            <button className="btn primary" type="button" onClick={() => guess(true)}>{tr("홀")}</button>
+            <button className="btn primary" type="button" onClick={() => guess(false)}>{tr("짝")}</button>
           </div>
         </div>
       )}
       {!over && role === "hide" && (
         <div className="panel stack" style={{ alignItems: "center" }}>
-          <p style={{ margin: 0 }}>내가 숨길 차례예요. 컴퓨터는 <b>{Math.min(aiBet, maxBet)}개</b>를 걸었어요.</p>
-          <label className="row">손에 쥘 구슬 <input type="range" min={1} max={Math.max(1, m[0])} value={Math.min(hide, m[0])} onChange={(e) => setHide(Number(e.target.value))} /> <b>{hide}개</b></label>
+          <p style={{ margin: 0 }}>{tr("내가 숨길 차례예요. 컴퓨터는")}{" "}<b>{tr("{0}개", Math.min(aiBet, maxBet))}</b>{tr("를 걸었어요.")}</p>
+          <label className="row">{tr("손에 쥘 구슬")}{" "}<input type="range" min={1} max={Math.max(1, m[0])} value={Math.min(hide, m[0])} onChange={(e) => setHide(Number(e.target.value))} /> <b>{tr("{0}개", hide)}</b></label>
           <div style={{ fontSize: 28 }}>{"🔵".repeat(Math.min(hide, 20))}</div>
-          <button className="btn primary" type="button" onClick={doHide}>쥐었다! (컴퓨터가 맞혀요)</button>
+          <button className="btn primary" type="button" onClick={doHide}>{tr("쥐었다! (컴퓨터가 맞혀요)")}</button>
         </div>
       )}
       <ul className="panel small" style={{ margin: 0, paddingLeft: 24, minHeight: 40 }}>
@@ -82,7 +83,7 @@ export default function OddEven({ slug, name }: { slug: string; name: string }) 
           <li key={i} style={{ opacity: i ? 0.7 : 1 }}>{l}</li>
         ))}
       </ul>
-      {over && wld && <Result title={m[0] > m[1] ? "🎉 구슬을 더 많이 모았어요!" : m[0] === m[1] ? "🤝 무승부" : "😢 구슬을 잃었어요"} onRetry={reset} share={{ text: `${name} 구슬 ${m[0]}개로 마무리! 전적 ${wld[0]}승 ${wld[1]}무 ${wld[2]}패`, path: `/${slug}` }}><p style={{ margin: 0 }}>{m[0]} : {m[1]}</p></Result>}
+      {over && wld && <Result title={m[0] > m[1] ? tr("🎉 구슬을 더 많이 모았어요!") : m[0] === m[1] ? tr("🤝 무승부") : tr("😢 구슬을 잃었어요")} onRetry={reset} share={{ text: tr("{0} 구슬 {1}개로 마무리! 전적 {2}승 {3}무 {4}패", name, m[0], wld[0], wld[1], wld[2]), path: `/${slug}` }}><p style={{ margin: 0 }}>{m[0]} : {m[1]}</p></Result>}
     </div>
   );
 }

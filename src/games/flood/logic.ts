@@ -1,11 +1,13 @@
+import { tr } from "../../../lib/tr";
+
 export const PALETTE = ["#ff6b81", "#ffd166", "#3ddc97", "#4dabf7", "#b583ff", "#ff9f43"];
 
 export type FloodLevel = { key: string; label: string; size: number; colors: number; slack: number };
 
 export const FLOOD_LEVELS: FloodLevel[] = [
-  { key: "easy", label: "쉬움 (8×8 · 4색)", size: 8, colors: 4, slack: 4 },
-  { key: "normal", label: "보통 (12×12 · 5색)", size: 12, colors: 5, slack: 5 },
-  { key: "hard", label: "어려움 (16×16 · 6색)", size: 16, colors: 6, slack: 6 },
+  { key: "easy", label: tr("쉬움 (8×8 · 4색)"), size: 8, colors: 4, slack: 4 },
+  { key: "normal", label: tr("보통 (12×12 · 5색)"), size: 12, colors: 5, slack: 5 },
+  { key: "hard", label: tr("어려움 (16×16 · 6색)"), size: 16, colors: 6, slack: 6 },
 ];
 
 export function makeBoard(size: number, colors: number): number[] {

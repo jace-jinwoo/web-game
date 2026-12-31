@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import { SCROLL_KEYS, gameKeyOk } from "../../lib/utils";
@@ -77,7 +78,7 @@ const KEYMAP: Record<string, "left" | "right" | "up" | "down"> = {
   S: "down",
 };
 
-export default function CanvasGame({ slug, create, help, unit = "점", name, pad, recordKey = slug }: Props) {
+export default function CanvasGame({ slug, create, help, unit = tr("점"), name, pad, recordKey = slug }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<ArcadeGame | null>(null);
   const [phase, setPhase] = useState<"ready" | "play" | "pause" | "over">("ready");
@@ -295,15 +296,15 @@ export default function CanvasGame({ slug, create, help, unit = "점", name, pad
     <div className="cg stack">
       <div className="stats">
         <span className="stat">
-          점수 <b>{score.toLocaleString()}</b>
+          {tr("점수")}{" "}<b>{score.toLocaleString()}</b>
         </span>
         <span className="stat">
-          최고 <b>{best !== null ? best.toLocaleString() : "-"}</b>
+          {tr("최고")}{" "}<b>{best !== null ? best.toLocaleString() : "-"}</b>
         </span>
         {hud && <span className="stat">{hud}</span>}
         {phase === "play" && (
           <button className="btn small" type="button" onClick={() => setPhase("pause")}>
-            ⏸ 일시정지
+            {tr("⏸ 일시정지")}
           </button>
         )}
       </div>
@@ -315,44 +316,44 @@ export default function CanvasGame({ slug, create, help, unit = "점", name, pad
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          aria-label={`${name} 게임 화면`}
+          aria-label={tr("{0} 게임 화면", name)}
         />
         {phase === "ready" && (
           <div className="cg-overlay">
             <p>{help}</p>
             <button className="btn primary" type="button" onClick={start}>
-              ▶ 시작하기
+              {tr("▶ 시작하기")}
             </button>
-            <span className="muted small">Enter·스페이스로도 시작해요</span>
+            <span className="muted small">{tr("Enter·스페이스로도 시작해요")}</span>
           </div>
         )}
         {phase === "pause" && (
           <div className="cg-overlay">
-            <p>일시정지</p>
+            <p>{tr("일시정지")}</p>
             <button className="btn primary" type="button" onClick={() => setPhase("play")}>
-              ▶ 계속하기
+              {tr("▶ 계속하기")}
             </button>
           </div>
         )}
         {phase === "over" && (
           <div className="cg-overlay">
             <Result
-              title={endTitle || (isNewBest ? "🏆 최고 기록!" : "게임 끝")}
+              title={endTitle || (isNewBest ? tr("🏆 최고 기록!") : tr("게임 끝"))}
               quiet
               onRetry={start}
-              share={{ text: `${name} ${score.toLocaleString()}${unit}! 너도 도전해 볼래?`, path: `/${slug}` }}
+              share={{ text: tr("{0} {1}{2}! 너도 도전해 볼래?", name, score.toLocaleString(), unit), path: `/${slug}` }}
             >
               <p style={{ margin: 0 }}>
                 {score.toLocaleString()}
                 {unit}
-                {best !== null && !isNewBest ? ` · 최고 ${best.toLocaleString()}${unit}` : ""}
+                {best !== null && !isNewBest ? tr(" · 최고 {0}{1}", best.toLocaleString(), unit) : ""}
               </p>
             </Result>
           </div>
         )}
       </div>
       {pad && (
-        <div className="touch-pad" role="group" aria-label="조작 버튼">
+        <div className="touch-pad" role="group" aria-label={tr("조작 버튼")}>
           {pad.map((b) => (
             <button key={b.key} type="button" data-k={b.key} aria-label={b.aria} onPointerDown={padDown(b.key)} onPointerUp={padUp(b.key)} onPointerCancel={padUp(b.key)} onContextMenu={(e) => e.preventDefault()}>
               {b.label}

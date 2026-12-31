@@ -1,12 +1,27 @@
 "use client";
 
+import { tr, wordPack } from "../../../lib/tr";
 import { useEffect, useState } from "react";
 import { HANGMAN_WORDS, type HangmanWord } from "./data";
-import { CONSONANTS, MAX_WRONG, VOWELS, decompose, lettersOf, syllableShown } from "./logic";
+import { CONSONANTS, MAX_WRONG, VOWELS, decompose as decomposeKo } from "./logic";
 import { pickUnseen } from "../../../lib/seen";
 import { sfx } from "../../play/sound";
 
-const SEEN_KEY = "minigames:hangman:seen";
+/** 영어·일본어는 언어 파일의 낱말과 자판을 써요. 일본어의 탁점·반탁점·작은 글자는 기본 글자로 맞혀요(が → か). */
+const pack = wordPack();
+const ITEMS = pack?.hangman ?? HANGMAN_WORDS;
+const ROWS = pack?.keys ?? [CONSONANTS, VOWELS];
+const SEEN_KEY = `minigames:hangman:seen${pack ? `-${pack.lang}` : ""}`;
+const SMALL = "ぁぃぅぇぉっゃゅょ";
+const LARGE = "あいうえおつやゆよ";
+const decompose = (ch: string): string[] | null => {
+  if (!pack) return decomposeKo(ch);
+  if (pack.lang === "en") return [ch.toUpperCase()];
+  const base = ch.normalize("NFD")[0];
+  return [SMALL.includes(base) ? LARGE[SMALL.indexOf(base)] : base];
+};
+const syllableShown = (ch: string, guessed: ReadonlySet<string>) => (decompose(ch) ?? ["?"]).every((p) => guessed.has(p));
+const lettersOf = (word: string) => new Set([...word].flatMap((ch) => decompose(ch) ?? []));
 
 const BALLOONS = [[40, 62, "#ff6b81"], [72, 40, "#ffd166"], [104, 30, "#38d39f"], [136, 40, "#7c9cff"], [168, 62, "#c77dff"], [88, 74, "#ff9f43"], [122, 74, "#4dd0e1"]] as const;
 
@@ -15,7 +30,7 @@ function Figure({ wrong }: { wrong: number }) {
   const left = BALLOONS.length - wrong;
   const down = left <= 0 ? 34 : 0;
   return (
-    <svg viewBox="0 0 208 220" className="hm-figure" role="img" aria-label={`남은 풍선 ${left}개`}>
+    <svg viewBox="0 0 208 220" className="hm-figure" role="img" aria-label={tr("남은 풍선 {0}개", left)}>
       <path d="M0 205 H208" stroke="var(--muted)" strokeWidth={4} strokeLinecap="round" />
       {BALLOONS.map(([x, y, c], i) =>
         i < wrong ? (
@@ -43,13 +58,13 @@ export default function Hangman() {
   const [plays, setPlays] = useState(0);
 
   const next = () => {
-    setItem(pickUnseen(HANGMAN_WORDS, (w) => w.word, 1, SEEN_KEY)[0]);
+    setItem(pickUnseen(ITEMS, (w) => w.word, 1, SEEN_KEY)[0]);
     setGuessed(new Set());
   };
 
   useEffect(next, []);
 
-  if (!item) return <div className="panel center muted">낱말을 고르는 중…</div>;
+  if (!item) return <div className="panel center muted">{tr("낱말을 고르는 중…")}</div>;
 
   const needed = lettersOf(item.word);
   const wrong = [...guessed].filter((g) => !needed.has(g));
@@ -84,19 +99,19 @@ export default function Hangman() {
     <div className="stack">
       <div className="stats">
         <span className="stat">
-          분류 <b>{item.cat}</b>
+          {tr("분류")}{" "}<b>{item.cat}</b>
         </span>
         <span className="stat">
-          남은 기회 <b>{MAX_WRONG - wrong.length}</b> / {MAX_WRONG}
+          {tr("남은 기회")}{" "}<b>{MAX_WRONG - wrong.length}</b> / {MAX_WRONG}
         </span>
         <span className="stat">
-          전적 <b>{wins}</b>승 {plays - wins}패
+          {tr("전적")}{" "}<b>{wins}</b>{tr("승 {0}패", plays - wins)}
         </span>
       </div>
 
       <div className="panel hm-stage">
         <Figure wrong={wrong.length} />
-        <div className="hm-word" aria-label="낱말 맞히기 판">
+        <div className="hm-word" aria-label={tr("낱말 맞히기 판")}>
           {[...item.word].map((ch, i) => {
             const shown = syllableShown(ch, guessed) || lost;
             const parts = decompose(ch) ?? [];
@@ -111,18 +126,19 @@ export default function Hangman() {
 
       {over ? (
         <div className="result">
-          <h2>{won ? "🎉 맞혔어요!" : "😭 아쉬워요"}</h2>
-          <p style={{ fontSize: 22, fontWeight: 800, margin: "0 0 12px" }}>정답: {item.word}</p>
+          <h2>{won ? tr("🎉 맞혔어요!") : tr("😭 아쉬워요")}</h2>
+          <p style={{ fontSize: 22, fontWeight: 800, margin: "0 0 12px" }}>{tr("정답: {0}", item.word)}</p>
           <button className="btn primary" onClick={next}>
-            다음 낱말
+            {tr("다음 낱말")}
           </button>
         </div>
       ) : (
         <div className="stack">
-          <div className="hm-keys">{CONSONANTS.map(key)}</div>
-          <div className="hm-keys">{VOWELS.map(key)}</div>
+          {ROWS.map((row, i) => (
+            <div key={i} className="hm-keys">{row.map(key)}</div>
+          ))}
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-            자음과 모음을 하나씩 골라 보세요. 글자가 낱말에 들어 있으면 해당하는 칸이 채워지고(쌍자음·겹모음은 기본 글자 둘로 나눠 세요), 없으면 풍선이 하나씩 터져요.
+            {tr("자음과 모음을 하나씩 골라 보세요. 글자가 낱말에 들어 있으면 해당하는 칸이 채워지고(쌍자음·겹모음은 기본 글자 둘로 나눠 세요), 없으면 풍선이 하나씩 터져요.")}
           </p>
         </div>
       )}

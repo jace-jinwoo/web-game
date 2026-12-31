@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../../lib/tr";
 import { useEffect, useState } from "react";
 import ShareButton from "../../../components/ShareButton";
 import { FLOOD_LEVELS, PALETTE, fill, isFlooded, newGame, type FloodLevel } from "./logic";
@@ -47,11 +48,11 @@ export default function Flood() {
 
       <div className="stats">
         <span className="stat">
-          남은 횟수 <b>{Math.max(0, limit - moves)}</b> / {limit}
+          {tr("남은 횟수")}{" "}<b>{Math.max(0, limit - moves)}</b> / {limit}
         </span>
       </div>
 
-      <div className="fl-board" style={{ gridTemplateColumns: `repeat(${level.size}, 1fr)` }} aria-label="색 채우기 판">
+      <div className="fl-board" style={{ gridTemplateColumns: `repeat(${level.size}, 1fr)` }} aria-label={tr("색 채우기 판")}>
         {board.map((c, i) => (
           <i key={i} className={i === 0 ? "origin" : ""} style={{ background: PALETTE[c] }} />
         ))}
@@ -59,13 +60,13 @@ export default function Flood() {
 
       {won || lost ? (
         <div className="result">
-          <h2>{won ? "🎉 한 가지 색으로 통일!" : "😭 횟수를 모두 썼어요"}</h2>
-          <p className="muted">{won ? `${moves}번 만에 성공했어요. (제한 ${limit}번)` : "다시 도전해 보세요. 매번 풀 수 있는 판이에요."}</p>
+          <h2>{won ? tr("🎉 한 가지 색으로 통일!") : tr("😭 횟수를 모두 썼어요")}</h2>
+          <p className="muted">{won ? tr("{0}번 만에 성공했어요. (제한 {1}번)", moves, limit) : tr("다시 도전해 보세요. 매번 풀 수 있는 판이에요.")}</p>
           <div className="row" style={{ justifyContent: "center" }}>
             <button className="btn primary" onClick={() => start(level)}>
-              새 판
+              {tr("새 판")}
             </button>
-            {won && <ShareButton text={`색 채우기 ${level.label}를 ${moves}번 만에 성공! (제한 ${limit}번) 🎨`} path="/flood" />}
+            {won && <ShareButton text={tr("색 채우기 {0}를 {1}번 만에 성공! (제한 {2}번) 🎨", level.label, moves, limit)} path="/flood" />}
           </div>
         </div>
       ) : (
@@ -77,12 +78,12 @@ export default function Flood() {
                 style={{ background: col }}
                 disabled={board[0] === c}
                 onClick={() => pick(c)}
-                aria-label={`${c + 1}번 색`}
+                aria-label={tr("{0}번 색", c + 1)}
               />
             ))}
           </div>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-            왼쪽 위 칸에서 시작해요. 색을 고르면 이어진 영역이 그 색으로 바뀌며 번져 나가요. 판 전체를 한 색으로 만들면 이겨요.
+            {tr("왼쪽 위 칸에서 시작해요. 색을 고르면 이어진 영역이 그 색으로 바뀌며 번져 나가요. 판 전체를 한 색으로 만들면 이겨요.")}
           </p>
         </>
       )}

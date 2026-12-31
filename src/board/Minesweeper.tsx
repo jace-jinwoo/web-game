@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/tr";
 import { useEffect, useRef, useState } from "react";
 import { useBest } from "../../lib/useBest";
 import Result from "../play/Result";
@@ -74,13 +75,13 @@ export default function Minesweeper({ slug, name }: { slug: string; name: string
 
   return (
     <div className="stack">
-      <LevelTabs value={level} onChange={(k) => { setLevel(k); reset(k); }} labels={[{ key: "easy", label: "초급 9×9" }, { key: "normal", label: "중급 12×12" }, { key: "hard", label: "고급 14×16" }]} />
-      <Stats items={[["💣 남은 지뢰", mines - flag.filter(Boolean).length], ["⏱️", `${time}초`], ["최고", best ? `${best}초` : "-"]]} />
+      <LevelTabs value={level} onChange={(k) => { setLevel(k); reset(k); }} labels={[{ key: "easy", label: tr("초급 9×9") }, { key: "normal", label: tr("중급 12×12") }, { key: "hard", label: tr("고급 14×16") }]} />
+      <Stats items={[[tr("💣 남은 지뢰"), mines - flag.filter(Boolean).length], ["⏱️", tr("{0}초", time)], [tr("최고"), best ? tr("{0}초", best) : "-"]]} />
       <div className="row">
         <button type="button" className={`btn small ${flagMode ? "primary" : ""}`} onClick={() => setFlagMode((v) => !v)} aria-pressed={flagMode}>
-          🚩 깃발 모드 {flagMode ? "켜짐" : "꺼짐"}
+          {tr("🚩 깃발 모드 {0}", flagMode ? tr("켜짐") : tr("꺼짐"))}
         </button>
-        <span className="muted small">PC: 오른쪽 클릭 = 깃발</span>
+        <span className="muted small">{tr("PC: 오른쪽 클릭 = 깃발")}</span>
       </div>
       <div className="board-grid" style={{ gridTemplateColumns: `repeat(${w}, 1fr)`, gap: 2, maxWidth: w * 40 }}>
         {open.map((o, i) => {
@@ -95,7 +96,7 @@ export default function Minesweeper({ slug, name }: { slug: string; name: string
                 e.preventDefault();
                 act(i, true);
               }}
-              aria-label={o ? (field?.[i] ? "지뢰" : `숫자 ${n}`) : flag[i] ? "깃발" : "닫힌 칸"}
+              aria-label={o ? (field?.[i] ? tr("지뢰") : tr("숫자 {0}", n)) : flag[i] ? tr("깃발") : tr("닫힌 칸")}
               style={{ borderRadius: 4, fontSize: "clamp(12px,3.4vw,18px)", background: o ? (field?.[i] ? "#ef5350" : "var(--panel)") : "var(--panel2)", color: NUM[n] }}
             >
               {o ? (field?.[i] ? "💣" : n || "") : flag[i] ? "🚩" : ""}
@@ -104,8 +105,8 @@ export default function Minesweeper({ slug, name }: { slug: string; name: string
         })}
       </div>
       {state !== "play" && (
-        <Result title={state === "win" ? "🎉 지뢰를 모두 피했어요!" : "💥 펑! 지뢰를 밟았어요"} onRetry={() => reset()} share={state === "win" ? { text: `${name} ${CFG[level][0]}×${CFG[level][1]} ${time}초 클리어!`, path: `/${slug}` } : undefined}>
-          {state === "win" && <p style={{ margin: 0 }}>{time}초</p>}
+        <Result title={state === "win" ? tr("🎉 지뢰를 모두 피했어요!") : tr("💥 펑! 지뢰를 밟았어요")} onRetry={() => reset()} share={state === "win" ? { text: tr("{0} {1}×{2} {3}초 클리어!", name, CFG[level][0], CFG[level][1], time), path: `/${slug}` } : undefined}>
+          {state === "win" && <p style={{ margin: 0 }}>{tr("{0}초", time)}</p>}
         </Result>
       )}
     </div>

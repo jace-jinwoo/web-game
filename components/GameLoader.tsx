@@ -2,6 +2,10 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
+import { usePathname } from "next/navigation";
+import { splitPath } from "../lib/i18n/lang";
+import { uiTr } from "../lib/i18n/ui";
+import { setDict, setWords } from "../lib/tr";
 import { isChunkError, reloadOnce } from "../lib/chunkReload";
 import { QUIZ_SLUGS } from "../src/quiz/slugs";
 
@@ -9,17 +13,37 @@ import { QUIZ_SLUGS } from "../src/quiz/slugs";
  * 새 게임 로더: 게임마다 코드를 따로 나눠(코드 분할) 그 게임 페이지에서만 내려받아요.
  * 홈·다른 게임 페이지의 로딩 속도에 영향을 주지 않아요.
  */
-const loading = () => <div className="game-loading">게임을 불러오는 중…</div>;
-type Mod = { default: ComponentType<{ slug: string; name: string }> };
+function Loading() {
+  return <div className="game-loading">{uiTr(splitPath(usePathname()).lang)("게임을 불러오는 중…")}</div>;
+}
+const loading = () => <Loading />;
+/** 영어·일본어 화면이면 게임 코드보다 먼저 그 언어의 문구와 낱말을 채워요 (한국어는 바로 지나가요) */
+let ready: Promise<void> | null = null;
+export function withLang<T>(f: () => Promise<T>): Promise<T> {
+  const lang = document.documentElement.lang;
+  if (lang !== "en" && lang !== "ja") return f();
+  ready ??= (lang === "en" ? Promise.all([import("../lib/i18n/game.en"), import("../lib/i18n/words.en")]) : Promise.all([import("../lib/i18n/game.ja"), import("../lib/i18n/words.ja")])).then(
+    ([d, w]) => {
+      setDict(d.default);
+      setWords(w.default);
+    },
+    (e) => {
+      ready = null;
+      throw e;
+    },
+  );
+  return ready.then(f);
+}
+export type Mod = { default: ComponentType<{ slug: string; name: string }> };
 /** 불러오기가 실패하면 한 번 더 시도하고, 배포가 바뀌어 옛 조각이 없으면 페이지를 새로 고쳐요 */
 const retry = (f: () => Promise<Mod>) => () =>
-  f()
-    .catch(() => new Promise<Mod>((r) => setTimeout(() => r(f()), 800)))
+  withLang(f)
+    .catch(() => new Promise<Mod>((r) => setTimeout(() => r(withLang(f)), 800)))
     .catch((e) => {
       if (isChunkError(e) && reloadOnce()) return new Promise<Mod>(() => {});
       throw e;
     });
-const lazy = (f: () => Promise<Mod>) => dynamic(retry(f), { ssr: false, loading });
+export const lazy = (f: () => Promise<Mod>) => dynamic(retry(f), { ssr: false, loading });
 
 const Quiz = lazy(() => import("../src/quiz/QuizEntry"));
 
@@ -94,5 +118,5 @@ export const LOADER_SLUGS = Object.keys(GAMES);
 export default function GameLoader({ slug, name }: { slug: string; name: string }) {
   if (QUIZ_SLUGS.has(slug)) return <Quiz slug={slug} name={name} />;
   const C = GAMES[slug];
-  return C ? <C slug={slug} name={name} /> : <p className="muted">준비 중인 게임이에요.</p>;
+  return C ? <C slug={slug} name={name} /> : <p className="muted">-</p>;
 }

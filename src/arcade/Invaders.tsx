@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../lib/tr";
 import CanvasGame, { type ArcadeGame, type Input } from "../play/CanvasGame";
 import { sfx } from "../play/sound";
 import { clamp, drawStars, makeStars, rand, text } from "./util";
@@ -24,7 +25,7 @@ export class Invaders implements ArcadeGame {
     this.nextWave();
   }
   hud() {
-    return `웨이브 ${this.wave} · ${"❤️".repeat(Math.max(0, this.lives))}`;
+    return tr("웨이브 {0} · {1}", this.wave, "❤️".repeat(Math.max(0, this.lives)));
   }
   nextWave() {
     this.wave++;
@@ -107,5 +108,5 @@ export class Invaders implements ArcadeGame {
   }
 }
 export default function InvadersGame({ slug, name }: { slug: string; name: string }) {
-  return <CanvasGame slug={slug} name={name} create={() => new Invaders()} help="← → 로 움직이고 스페이스로 쏴요. 화면을 누르고 있으면 그쪽으로 움직이며 자동 발사! 외계인이 내려오기 전에 모두 물리치세요." />;
+  return <CanvasGame slug={slug} name={name} create={() => new Invaders()} help={tr("← → 로 움직이고 스페이스로 쏴요. 화면을 누르고 있으면 그쪽으로 움직이며 자동 발사! 외계인이 내려오기 전에 모두 물리치세요.")} />;
 }

@@ -19,7 +19,7 @@ export function choseong(s: string) {
 export type Q = { q: string; a: string; opts: string[]; x?: string };
 
 /** 정답과 겹치지 않는 오답을 pool 에서 n개 골라요 (항상 같은 결과가 나오도록 문제마다 고정된 순서로) */
-function pick(pool: string[], answer: string, n: number, seed: number): string[] {
+export function pick(pool: string[], answer: string, n: number, seed: number): string[] {
   const uniq = [...new Set(pool.filter((p) => p !== answer))];
   const out: string[] = [];
   for (let k = 0; k < uniq.length && out.length < n; k++) {
