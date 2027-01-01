@@ -115,16 +115,22 @@ export const siteViewport: Viewport = {
   initialScale: 1,
 };
 
-export default function SiteLayout({ lang, lost, children }: { lang: Lang; /** 404 화면 */ lost?: boolean; children: ReactNode }) {
+/**
+ * ads: 광고 스크립트를 넣을지. 기록·문의·약관처럼 콘텐츠가 아닌 화면에는 넣지 않아요(구글 광고 정책).
+ * 광고가 없는 화면은 최상위 레이아웃이 따로라서(폴더 이름 noads), 게임 화면에서 넘어올 때 페이지를 새로 열어 앞 화면의 광고가 따라오지 않아요.
+ */
+export default function SiteLayout({ lang, lost, ads = true, children }: { lang: Lang; /** 404 화면 */ lost?: boolean; ads?: boolean; children: ReactNode }) {
   const tr = uiTr(lang);
   return (
     <html lang={langInfo(lang).html}>
       <head>
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4185652173034768"
-          crossOrigin="anonymous"
-        />
+        {ads && (
+          <script
+            async
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4185652173034768"
+            crossOrigin="anonymous"
+          />
+        )}
       </head>
       <body>
         <SiteHeader lang={lang} lost={lost} />

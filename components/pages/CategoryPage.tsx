@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Group } from "../../lib/catalog/types";
+import { CATEGORY_GUIDES } from "../../lib/categoryGuides";
 import { href, langInfo, type Lang } from "../../lib/i18n/lang";
 import { siteOf } from "../../lib/i18n/site";
 import { uiTr } from "../../lib/i18n/ui";
@@ -12,6 +13,13 @@ export const groupKeys = (lang: Lang) => {
   const { games, groups, guides } = siteOf(lang);
   return (Object.keys(groups) as Group[]).filter((g) => games.some((x) => guides[x.slug]?.group === g));
 };
+
+/** 글 속 [이름](slug) 을 그 언어의 게임 주소로 연결해요 */
+const withLinks = (text: string, lang: Lang): ReactNode[] =>
+  text.split(/(\[[^\]]+\]\([\w-]+\))/).map((part, i) => {
+    const m = part.match(/^\[([^\]]+)\]\(([\w-]+)\)$/);
+    return m ? <Link key={i} href={href(lang, `/${m[2]}`)}>{m[1]}</Link> : part;
+  });
 
 export default function CategoryPage({ group, lang = "ko" }: { group: string; lang?: Lang }) {
   const tr = uiTr(lang);
@@ -84,6 +92,25 @@ export default function CategoryPage({ group, lang = "ko" }: { group: string; la
             </li>
           ))}
         </ul>
+        {CATEGORY_GUIDES[lang]?.[group as Group]?.map(({ h, body }) => {
+          const items = body.filter((b) => b.startsWith("- "));
+          const at = body.findIndex((b) => b.startsWith("- "));
+          const para = (b: string) => <p key={b}>{withLinks(b, lang)}</p>;
+          return (
+            <section key={h}>
+              <h2>{h}</h2>
+              {body.slice(0, at < 0 ? undefined : at).map(para)}
+              {items.length > 0 && (
+                <ul>
+                  {items.map((b) => (
+                    <li key={b}>{withLinks(b.slice(2), lang)}</li>
+                  ))}
+                </ul>
+              )}
+              {at >= 0 && body.slice(at + items.length).map(para)}
+            </section>
+          );
+        })}
         <h2>{tr("자주 묻는 질문")}</h2>
         {seo.faq.map(([q, a]) => (
           <details key={q} open>
