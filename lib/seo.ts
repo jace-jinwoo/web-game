@@ -20,7 +20,7 @@ export const SITE_HOST = "minigame.jshowcase.com";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? `https://${SITE_HOST}`).replace(/\/$/, "");
 
 /** 콘텐츠를 마지막으로 크게 고친 날 (sitemap lastmod, 구조화 데이터 dateModified). 게임·설명을 고치면 같이 바꿔 주세요. */
-export const CONTENT_UPDATED = "2026-12-31";
+export const CONTENT_UPDATED = "2027-01-01";
 
 /** 운영 배포인지 여부. 검색 노출을 막아야 하는 시험 빌드에서만 NEXT_PUBLIC_NOINDEX=1 로 빌드해요. */
 export const IS_PRODUCTION = process.env.NEXT_PUBLIC_NOINDEX !== "1";

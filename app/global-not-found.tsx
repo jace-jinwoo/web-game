@@ -18,7 +18,7 @@ export default function NotFound() {
     .map((s) => GAMES.find((g) => g.slug === s))
     .filter((g) => g !== undefined);
   return (
-    <SiteLayout lang="ko" lost>
+    <SiteLayout lang="ko" lost ads={false}>
     <main className="container center stack" style={{ paddingTop: 80 }}>
       <h1>페이지를 찾을 수 없어요 🔍</h1>
       <p className="muted">주소가 바뀌었거나 없는 게임이에요. 아래 게임은 어떠세요?</p>

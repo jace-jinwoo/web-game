@@ -3,7 +3,7 @@ import type { IntlLang } from "./lang";
 /**
  * 영어·일본어 소개·문의·약관·개인정보처리방침. `## 제목`, `- 목록`, [글자](주소) 만 써요.
  * {name} {url} {n} {email} {phone} {company} {ceo} {biz} {policy} {privacy} {updated} 는 실제 값으로 바뀌어요.
- * 한국어 원문(app/(ko)/terms, privacy)을 고치면 여기도 같이 고쳐 주세요. 해석이 다르면 한국어가 기준이에요.
+ * 한국어 원문(app/(ko-noads)/terms, privacy)을 고치면 여기도 같이 고쳐 주세요. 해석이 다르면 한국어가 기준이에요.
  */
 export type Doc = { title: string; description: string; body: string };
 export const DOCS: Record<IntlLang, Record<"about" | "contact" | "terms" | "privacy", Doc>> = {
